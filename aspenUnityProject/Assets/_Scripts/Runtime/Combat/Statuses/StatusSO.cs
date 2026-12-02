@@ -106,17 +106,17 @@ namespace _Scripts.Runtime.Combat.Statuses
 
         public List<StatusPoint> StatusTimeline => _statusTimeline;
 
-        [SerializeField] private List<StatusEffectSO> _effectsOnAdd = new();
-        public List<StatusEffectSO> EffectsOnAdd => _effectsOnAdd;
+        [SerializeReference] private List<StatusEffect> _effectsOnAdd = new();
+        public List<StatusEffect> EffectsOnAdd => _effectsOnAdd;
 
-        [SerializeField] private List<StatusEffectSO> _effectsOnTick = new();
-        public List<StatusEffectSO> EffectsOnTick => _effectsOnTick;
+        [SerializeReference] private List<StatusEffect> _effectsOnTick = new();
+        public List<StatusEffect> EffectsOnTick => _effectsOnTick;
 
-        [SerializeField] private List<StatusEffectSO> _effectsOnRemove = new();
-        public List<StatusEffectSO> EffectsOnRemove => _effectsOnRemove;
+        [SerializeReference] private List<StatusEffect> _effectsOnRemove = new();
+        public List<StatusEffect> EffectsOnRemove => _effectsOnRemove;
 
-        [SerializeField] private List<StatusEffectSO> _effectsOnTrigger = new();
-        public List<StatusEffectSO> EffectsOnTrigger => _effectsOnTrigger;
+        [SerializeReference] private List<StatusEffect> _effectsOnTrigger = new();
+        public List<StatusEffect> EffectsOnTrigger => _effectsOnTrigger;
 
 
         /// <summary>

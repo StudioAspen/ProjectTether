@@ -1,9 +1,10 @@
 using _Scripts.Runtime.Entities.Scripts.Combat;
 
-namespace _Scripts.Runtime.Combat.Statuses.StatusEffects.OnAdd
+namespace _Scripts.Runtime.Combat.Statuses.StatusEffects.OnRemove
 {
-    //generic buff add effect
-    public class AddBuffStatusEffectSO : StatusEffectSO
+    //generic buff removal effect
+    [System.Serializable]
+    public class RemoveBuffStatusEffect : StatusEffect
     {
         public override void Execute(StatusContext sc)
         {
@@ -12,14 +13,14 @@ namespace _Scripts.Runtime.Combat.Statuses.StatusEffects.OnAdd
             {
                 foreach (var sm in sc.StatusSOData.GetStatMultiplier(((AllyUnit)unit).CurrentSuit.GetClassType()))
                 {
-                    unit.MultiplyEStat(sm.stat, sm.multiplier);
+                    unit.RevertEStat(sm.stat, sm.multiplier);
                 }
             }
             else
             {
                 foreach (var sm in sc.StatusSOData.GenericStatsModified)
-                    unit.MultiplyEStat(sm.stat, sm.multiplier);
-            }
+                    unit.RevertEStat(sm.stat, sm.multiplier);
+            } 
 
         }
     }

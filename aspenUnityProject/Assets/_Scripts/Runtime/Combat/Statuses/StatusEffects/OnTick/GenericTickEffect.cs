@@ -2,7 +2,8 @@ using _Scripts.Runtime.Entities.Scripts.Combat;
 
 namespace _Scripts.Runtime.Combat.Statuses.StatusEffects.OnTick
 {
-    public class GenericTickEffectSO : StatusEffectSO
+    [System.Serializable]
+    public class GenericTickEffect : StatusEffect
     {
         public override void Execute(StatusContext sc)
         {

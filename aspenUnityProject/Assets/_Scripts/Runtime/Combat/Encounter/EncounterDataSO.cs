@@ -1,30 +1,79 @@
 using System;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Status_Effects;
+using LBG;
 using Sirenix.OdinInspector;
+#if UNITY_EDITOR
+using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities.Editor;
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Encounter
 {
-    [CreateAssetMenu(fileName = "NewEncounter", menuName = "Scriptable Objects/Combat/Encounter Data")]
+    [CreateAssetMenu(fileName = "New Encounter", menuName = "Scriptable Objects/Combat/Encounter Data")]
     public class EncounterDataSO : ScriptableObject
     {
         private const int TileCount = CubeTileCoordinates.TileCount;
         public const int TileMaxUnits = 4;
 
+#if UNITY_EDITOR
+        private const float EditorTileMinSize = 66f;
+        private const float EditorTileMaxSize = 96f;
+        private const float EditorTileSpacing = 4f;
+        private const float EditorTileRowSpacing = 3f;
+        private const float EditorGridHorizontalPadding = 110f;
+        private const int EditorGridColumnCount = CubeTileCoordinates.Radius * 2 + 1;
+#endif
+
         [System.Serializable]
         public class UnitListWrapper
         {
             public List<UnitDataSO> Units = new();
+
+            [SerializeReference, SubclassSelector(DrawBoxForListElements = true)]
+            public List<StatusEffect<Tile>> Terrain = new();
+
+            public bool HasTerrain => Terrain != null && Terrain.Exists(effect => effect != null);
+
+            public Faction CurrentFaction
+            {
+                get
+                {
+                    foreach (UnitDataSO unit in Units)
+                    {
+                        if (unit != null)
+                            return unit.Faction;
+                    }
+
+                    return Faction.Neutral;
+                }
+            }
+
+            public bool CanAcceptUnit(UnitDataSO unitData, int replacingUnitIndex = -1)
+            {
+                if (unitData == null)
+                    return true;
+
+                for (int i = 0; i < Units.Count; i++)
+                {
+                    if (i != replacingUnitIndex && Units[i] != null && Units[i].Faction != unitData.Faction)
+                        return false;
+                }
+
+                return true;
+            }
         }
         
-        private List<UnitListWrapper> _tileUnitLists = new();
+        // Keep the data in Odin's property tree so the selected tile's terrain can be drawn separately.
+        [SerializeField, HideIf("@true")] private List<UnitListWrapper> _tileUnitLists = new();
         public IReadOnlyList<UnitListWrapper> TileUnitLists => _tileUnitLists;
 
         #region Editor Layout
 #if UNITY_EDITOR
         [NonSerialized] private int _selectedTileIndex;
+        [NonSerialized] private PropertyTree _terrainPropertyTree;
         private static GUIStyle _tileTitleStyle;
         private static GUIStyle _tileUnitStyle;
 
@@ -38,10 +87,12 @@ namespace _Scripts.Runtime.Combat.Encounter
             EnsureTileData();
 
             SirenixEditorGUI.BeginBox("Encounter Layout");
-            EditorGUILayout.LabelField("Select a tile, then place up to four units on it.", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("Select a tile to edit its units and terrain. * indicates terrain.", EditorStyles.miniLabel);
 
             IReadOnlyList<Vector3Int> coordinatesByTileIndex = CubeTileCoordinates.GetAll();
-            float tileSize = Mathf.Clamp((EditorGUIUtility.currentViewWidth - 110f) / 5f - 4f, 56f, 88f);
+            float tileSize = Mathf.Clamp(
+                (EditorGUIUtility.currentViewWidth - EditorGridHorizontalPadding) / EditorGridColumnCount - EditorTileSpacing,
+                EditorTileMinSize, EditorTileMaxSize);
             // Draw negative z at the top so the inspector matches the combat board orientation.
             for (int z = -CubeTileCoordinates.Radius; z <= CubeTileCoordinates.Radius; z++)
             {
@@ -57,7 +108,7 @@ namespace _Scripts.Runtime.Combat.Encounter
                 }
 
                 DrawGridRow(rowTileIndices, tileSize);
-                EditorGUILayout.Space(3f);
+                EditorGUILayout.Space(EditorTileRowSpacing);
             }
 
             DrawSelectedTile(coordinatesByTileIndex);
@@ -66,15 +117,14 @@ namespace _Scripts.Runtime.Combat.Encounter
 
         private void DrawGridRow(List<int> tileIndices, float tileSize)
         {
-            const float spacing = 4f;
             Rect rowRect = EditorGUILayout.GetControlRect(false, tileSize);
-            float rowWidth = tileIndices.Count * tileSize + (tileIndices.Count - 1) * spacing;
+            float rowWidth = tileIndices.Count * tileSize + (tileIndices.Count - 1) * EditorTileSpacing;
             float startX = rowRect.x + (rowRect.width - rowWidth) * 0.5f;
 
             for (int i = 0; i < tileIndices.Count; i++)
             {
                 int tileIndex = tileIndices[i];
-                Rect tileRect = new Rect(startX + i * (tileSize + spacing), rowRect.y, tileSize, tileSize);
+                Rect tileRect = new Rect(startX + i * (tileSize + EditorTileSpacing), rowRect.y, tileSize, tileSize);
                 bool selected = DrawTileButton(tileRect, tileIndex);
                 if (selected)
                     _selectedTileIndex = tileIndex;
@@ -111,7 +161,7 @@ namespace _Scripts.Runtime.Combat.Encounter
             UnitListWrapper tile = _tileUnitLists[tileIndex];
             GUI.Label(
                 new Rect(rect.x + padding, rect.y + 2f, rect.width - padding * 2f, titleHeight),
-                $"Tile {tileIndex} ({tile.Units.Count}/{TileMaxUnits})",
+                $"[{tile.CurrentFaction.ToString()[0]}] Tile {tileIndex} ({tile.Units.Count}/{TileMaxUnits}){(tile.HasTerrain ? "*" : "")}",
                 GetTileTitleStyle());
 
             float contentTop = rect.y + titleHeight;
@@ -174,15 +224,23 @@ namespace _Scripts.Runtime.Combat.Encounter
             int ring = Mathf.Max(Mathf.Abs(coordinate.x), Mathf.Abs(coordinate.y), Mathf.Abs(coordinate.z));
 
             EditorGUILayout.Space(6f);
-            EditorGUILayout.LabelField($"Tile {_selectedTileIndex}  |  Ring {ring}", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField($"Tile {_selectedTileIndex}  |  Ring {ring}{(tile.HasTerrain ? "*" : "")}", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Faction", tile.CurrentFaction.ToString());
             EditorGUI.BeginChangeCheck();
             Undo.RecordObject(this, "Edit Encounter Layout");
 
             for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
             {
                 GUILayout.BeginHorizontal();
-                tile.Units[unitIndex] = (UnitDataSO)EditorGUILayout.ObjectField(
+                UnitDataSO selectedUnit = (UnitDataSO)EditorGUILayout.ObjectField(
                     $"Unit {unitIndex + 1}", tile.Units[unitIndex], typeof(UnitDataSO), false);
+                if (selectedUnit != tile.Units[unitIndex])
+                {
+                    if (tile.CanAcceptUnit(selectedUnit, unitIndex))
+                        tile.Units[unitIndex] = selectedUnit;
+                    else
+                        Debug.LogWarning($"Tile {_selectedTileIndex} only accepts {tile.CurrentFaction} units.", this);
+                }
 
                 if (GUILayout.Button("Remove", EditorStyles.miniButton, GUILayout.Width(58f)))
                 {
@@ -201,28 +259,34 @@ namespace _Scripts.Runtime.Combat.Encounter
             if (EditorGUI.EndChangeCheck())
                 EditorUtility.SetDirty(this);
 
+            EditorGUILayout.Space(6f);
+            DrawSelectedTileTerrain();
+        }
+
+        private void DrawSelectedTileTerrain()
+        {
+            _terrainPropertyTree ??= PropertyTree.Create(this);
+            _terrainPropertyTree.BeginDraw(true);
+            try
+            {
+                _terrainPropertyTree.RootProperty.Children[nameof(_tileUnitLists)]
+                    .Children[_selectedTileIndex].Children[nameof(UnitListWrapper.Terrain)].Draw();
+            }
+            finally
+            {
+                _terrainPropertyTree.EndDraw();
+            }
+        }
+
+        private void OnDisable()
+        {
+            _terrainPropertyTree?.Dispose();
+            _terrainPropertyTree = null;
         }
 
         private void EnsureTileData()
         {
-            if (_tileUnitLists == null)
-                _tileUnitLists = new List<UnitListWrapper>();
-
-            while (_tileUnitLists.Count < TileCount)
-                _tileUnitLists.Add(new UnitListWrapper());
-
-            if (_tileUnitLists.Count > TileCount)
-                _tileUnitLists.RemoveRange(TileCount, _tileUnitLists.Count - TileCount);
-
-            for (int i = 0; i < _tileUnitLists.Count; i++)
-            {
-                if (_tileUnitLists[i] == null)
-                    _tileUnitLists[i] = new UnitListWrapper();
-                if (_tileUnitLists[i].Units == null)
-                    _tileUnitLists[i].Units = new List<UnitDataSO>();
-                if (_tileUnitLists[i].Units.Count > TileMaxUnits)
-                    _tileUnitLists[i].Units.RemoveRange(TileMaxUnits, _tileUnitLists[i].Units.Count - TileMaxUnits);
-            }
+            Validate();
         }
 
 #endif
@@ -251,10 +315,20 @@ namespace _Scripts.Runtime.Combat.Encounter
                     _tileUnitLists[i] = listWrapper = new UnitListWrapper();
                 if (listWrapper.Units == null)
                     listWrapper.Units = new List<UnitDataSO>();
+                if (listWrapper.Terrain == null)
+                    listWrapper.Terrain = new List<StatusEffect<Tile>>();
 
                 // Truncate the list if more than TILE_MAX_UNITS
                 if (listWrapper.Units.Count > TileMaxUnits)
                     listWrapper.Units = listWrapper.Units.GetRange(0, TileMaxUnits);
+
+                Faction faction = listWrapper.CurrentFaction;
+                for (int unitIndex = listWrapper.Units.Count - 1; unitIndex >= 0; unitIndex--)
+                {
+                    UnitDataSO unit = listWrapper.Units[unitIndex];
+                    if (unit != null && unit.Faction != faction)
+                        listWrapper.Units.RemoveAt(unitIndex);
+                }
             }
         }
         
@@ -311,8 +385,15 @@ namespace _Scripts.Runtime.Combat.Encounter
                 Debug.LogWarning($"Can't add unit to full tile at tileIndex {tileIndex}");
                 return false;
             }
+
+            UnitListWrapper tile = _tileUnitLists[tileIndex];
+            if (!tile.CanAcceptUnit(unitData))
+            {
+                Debug.LogWarning($"Can't add {unitData.Faction} unit to {tile.CurrentFaction} tile at tileIndex {tileIndex}");
+                return false;
+            }
             
-            _tileUnitLists[tileIndex].Units.Add(unitData);
+            tile.Units.Add(unitData);
             return true;
         }
 

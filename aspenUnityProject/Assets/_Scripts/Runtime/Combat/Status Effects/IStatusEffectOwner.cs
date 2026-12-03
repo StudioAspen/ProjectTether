@@ -1,7 +1,7 @@
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
-    public interface IStatusEffectOwner
+    public interface IStatusEffectOwner<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
-        StatusEffectContainer StatusEffects { get; }
+        StatusEffectContainer<TOwner> StatusEffects { get; }
     }
 }

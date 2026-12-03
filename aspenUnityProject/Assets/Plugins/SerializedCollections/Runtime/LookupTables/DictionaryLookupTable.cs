@@ -84,5 +84,63 @@ namespace AYellowpaper.SerializedCollections
             entry.Key = (TKey) key;
             _dictionary._serializedList.Add(entry);
         }
+
+#if UNITY_EDITOR
+        public bool ApplyEditorSettings(SerializedDictionaryAttribute settings, System.Action beforeChange)
+        {
+            if (settings == null || (!settings.AutoPopulateEnum && settings.Order == SerializedDictionaryOrder.Manual))
+                return false;
+
+            var entries = new List<SerializedKeyValuePair<TKey, TValue>>(_dictionary._serializedList);
+            var enumKeys = typeof(TKey).IsEnum
+                ? typeof(TKey).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                    .OrderBy(field => field.MetadataToken).Select(field => (TKey)field.GetValue(null)).Distinct().ToArray()
+                : new TKey[0];
+
+            if (settings.AutoPopulateEnum)
+            {
+                var existingKeys = new HashSet<TKey>(entries.Select(entry => entry.Key));
+                foreach (var key in enumKeys)
+                {
+                    if (existingKeys.Add(key))
+                        entries.Add(new SerializedKeyValuePair<TKey, TValue>(key, default));
+                }
+            }
+
+            switch (settings.Order)
+            {
+                case SerializedDictionaryOrder.KeyAscending:
+                    entries = entries.OrderBy(entry => entry.Key, GetKeyComparer()).ToList();
+                    break;
+                case SerializedDictionaryOrder.KeyDescending:
+                    entries = entries.OrderByDescending(entry => entry.Key, GetKeyComparer()).ToList();
+                    break;
+                case SerializedDictionaryOrder.EnumDeclaration when typeof(TKey).IsEnum:
+                    var enumOrder = enumKeys.Select((key, index) => (key, index)).ToDictionary(pair => pair.key, pair => pair.index);
+                    entries = entries.OrderBy(entry => enumOrder.TryGetValue(entry.Key, out int index) ? index : int.MaxValue).ToList();
+                    break;
+            }
+
+            if (entries.SequenceEqual(_dictionary._serializedList))
+                return false;
+
+            beforeChange?.Invoke();
+            _dictionary._serializedList = entries;
+            _dictionary.OnAfterDeserialize();
+            return true;
+        }
+
+        private static IComparer<TKey> GetKeyComparer()
+        {
+            if (typeof(TKey) == typeof(string))
+                return (IComparer<TKey>)System.StringComparer.Ordinal;
+            if (typeof(System.IComparable).IsAssignableFrom(typeof(TKey)) ||
+                typeof(System.IComparable<TKey>).IsAssignableFrom(typeof(TKey)))
+                return Comparer<TKey>.Default;
+
+            return Comparer<TKey>.Create((left, right) =>
+                System.StringComparer.Ordinal.Compare(left?.ToString(), right?.ToString()));
+        }
+#endif
     }
 }

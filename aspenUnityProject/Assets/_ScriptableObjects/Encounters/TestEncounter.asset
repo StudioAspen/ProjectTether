@@ -12,3 +12,47 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc74228e44674d649feffd3909e476e6, type: 3}
   m_Name: TestEncounter
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.EncounterSO
+  _tileUnitLists:
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units:
+    - {fileID: 11400000, guid: 0cb739adfd18fe041a0576e5807cba02, type: 2}
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units:
+    - {fileID: 11400000, guid: 639853b0c28f57049ab8607109930915, type: 2}
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  - Units: []
+    Terrain: []
+  references:
+    version: 2
+    RefIds: []

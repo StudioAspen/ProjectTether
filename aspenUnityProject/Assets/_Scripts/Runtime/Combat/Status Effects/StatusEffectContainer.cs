@@ -2,34 +2,34 @@ using System.Collections.Generic;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
-    public class StatusEffectContainer
+    public class StatusEffectContainer<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
-        private readonly IStatusEffectOwner _owner;
-        private List<StatusEffect> _effects = new();
+        private readonly TOwner _owner;
+        private List<StatusEffect<TOwner>> _effects = new();
         
-        public IReadOnlyList<StatusEffect> Effects => _effects;
+        public IReadOnlyList<StatusEffect<TOwner>> Effects => _effects;
 
-        public StatusEffectContainer(IStatusEffectOwner owner)
+        public StatusEffectContainer(TOwner owner)
         {
             _owner = owner;
         }
 
-        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect
+        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect<TOwner>
         {
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
-            runtimeInstance.Init(_owner, source);
             _effects.Add(runtimeInstance);
+            runtimeInstance.Init(_owner, source);
             
             return runtimeInstance;
         }
 
-        public void RemoveStatusEffect(StatusEffect statusEffect)
+        public void RemoveStatusEffect(StatusEffect<TOwner> statusEffect, bool triggerOnRemoveCallback = true)
         {
-            if (!_effects.Contains(statusEffect))
+            if (!_effects.Remove(statusEffect))
                 return;
-            
-            statusEffect.OnRemove();
-            _effects.Remove(statusEffect);
+    
+            if (triggerOnRemoveCallback)
+                statusEffect.OnRemove();
         }
     }
 }

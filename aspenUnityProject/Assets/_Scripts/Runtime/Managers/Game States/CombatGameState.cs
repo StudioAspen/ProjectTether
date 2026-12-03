@@ -12,9 +12,7 @@ namespace _Scripts.Runtime.Managers.Game_States
 
            InputManager.Instance.LockCursor(false);
            
-           SceneReference battleScene = GameManager.Instance.BattleScene;
-           if (battleScene != null && battleScene.State == SceneReferenceState.Regular)
-               GameManager.ChangeScene(battleScene.Name);
+           GameManager.ChangeScene(GameManager.Instance.BattleScene.Name);
        }
        
        public override void Update()

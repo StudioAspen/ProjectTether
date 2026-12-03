@@ -43,6 +43,10 @@ namespace AYellowpaper.SerializedCollections.Editor
         internal string SearchText { get; private set; } = string.Empty;
         internal SearchListState SearchState { get; private set; }
         internal DefaultListState DefaultState { get; private set; }
+        internal bool CanReorder => (_dictionaryAttribute?.AllowReorder ?? true) &&
+                                    (_dictionaryAttribute?.Order ?? SerializedDictionaryOrder.Manual) == SerializedDictionaryOrder.Manual;
+        private bool CanAdd => _dictionaryAttribute?.AllowAdd ?? true;
+        private bool CanRemove => _dictionaryAttribute?.AllowRemove ?? true;
 
         private class SingleEditingData
         {
@@ -94,6 +98,7 @@ namespace AYellowpaper.SerializedCollections.Editor
             _keyGeneratorsWithWindow = keyGenerators.Where(x => x.NeedsWindow).ToList();
             _keyGeneratorsWithoutWindow = keyGenerators.Where(x => !x.NeedsWindow).ToList();
 
+            ApplyEditorSettings();
             UpdateAfterInput();
         }
 
@@ -102,11 +107,49 @@ namespace AYellowpaper.SerializedCollections.Editor
             _totalRect = position;
             _label = new GUIContent(label);
 
+            ApplyEditorSettings();
             EditorGUI.BeginChangeCheck();
             DoList(position);
             if (EditorGUI.EndChangeCheck())
             {
                 ListProperty.serializedObject.ApplyModifiedProperties();
+                ApplyEditorSettings();
+            }
+        }
+
+        private void ApplyEditorSettings()
+        {
+            if (_dictionaryAttribute == null ||
+                (!_dictionaryAttribute.AutoPopulateEnum && _dictionaryAttribute.Order == SerializedDictionaryOrder.Manual))
+                return;
+
+            // Flush pending serialized edits before reading the backing dictionary.
+            ListProperty.serializedObject.ApplyModifiedProperties();
+            bool changed = false;
+            foreach (var targetObject in ListProperty.serializedObject.targetObjects)
+            {
+                var dictionary = SCEditorUtility.GetPropertyValue(ListProperty, targetObject);
+                if (dictionary == null)
+                    continue;
+
+                var lookupTable = GetLookupTable(dictionary);
+                if (!lookupTable.ApplyEditorSettings(_dictionaryAttribute,
+                        () => Undo.RecordObject(targetObject, "Apply Dictionary Settings")))
+                    continue;
+
+                changed = true;
+                EditorUtility.SetDirty(targetObject);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(targetObject);
+            }
+
+            if (changed)
+            {
+                ListProperty.serializedObject.Update();
+                if (SearchText.Length > 0)
+                    SearchState.PerformSearch(SearchText);
+                UpdateSingleEditing();
+                UpdatePaging();
+                ReorderableList.ClearSelection();
             }
         }
 
@@ -267,7 +310,9 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private ReorderableList MakeList()
         {
-            var list = new ReorderableList(_pagedIndices, typeof(int), true, true, true, true);
+            var list = new ReorderableList(_pagedIndices, typeof(int), CanReorder, true, true, true);
+            list.onCanAddCallback = _ => CanAdd;
+            list.onCanRemoveCallback = currentList => CanRemove && currentList.index >= 0 && currentList.index < _pagedIndices.Count;
             list.onAddCallback += OnAdd;
             list.onRemoveCallback += OnRemove;
             list.onReorderCallbackWithDetails += OnReorder;
@@ -393,15 +438,15 @@ namespace AYellowpaper.SerializedCollections.Editor
             if (GUI.Button(rect, EditorGUIUtility.IconContent("pane options@2x"), EditorStyles.iconButton))
             {
                 var gm = new GenericMenu();
-                SCEditorUtility.AddGenericMenuItem(gm, false, ListProperty.minArraySize > 0, new GUIContent("Clear"), () => QueueAction(ClearList));
-                SCEditorUtility.AddGenericMenuItem(gm, false, true, new GUIContent("Remove Conflicts"), () => QueueAction(RemoveConflicts));
-                SCEditorUtility.AddGenericMenuItem(gm, false, _keyGeneratorsWithWindow.Count > 0, new GUIContent("Bulk Edit..."), () => OpenKeysGeneratorSelectorWindow(screenRect));
+                SCEditorUtility.AddGenericMenuItem(gm, false, CanRemove && ListProperty.minArraySize > 0, new GUIContent("Clear"), () => QueueAction(ClearList));
+                SCEditorUtility.AddGenericMenuItem(gm, false, CanRemove && _singleEditingData.IsValid, new GUIContent("Remove Conflicts"), () => QueueAction(RemoveConflicts));
+                SCEditorUtility.AddGenericMenuItem(gm, false, (CanAdd || CanRemove) && _singleEditingData.IsValid && _keyGeneratorsWithWindow.Count > 0, new GUIContent("Bulk Edit..."), () => OpenKeysGeneratorSelectorWindow(screenRect));
                 if (_keyGeneratorsWithoutWindow.Count > 0)
                 {
                     gm.AddSeparator(string.Empty);
                     foreach (var generatorData in _keyGeneratorsWithoutWindow)
                     {
-                        SCEditorUtility.AddGenericMenuItem(gm, false, true, new GUIContent(generatorData.Name), OnPopulatorDataSelected, generatorData);
+                        SCEditorUtility.AddGenericMenuItem(gm, false, CanAdd && _singleEditingData.IsValid, new GUIContent(generatorData.Name), OnPopulatorDataSelected, generatorData);
                     }
                 }
                 gm.AddSeparator(string.Empty);
@@ -496,6 +541,10 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private void ApplyPopulator(IEnumerable<object> elements, ModificationType modificationType)
         {
+            if ((modificationType == ModificationType.Add && !CanAdd) ||
+                ((modificationType == ModificationType.Remove || modificationType == ModificationType.Confine) && !CanRemove))
+                return;
+
             foreach (var targetObject in ListProperty.serializedObject.targetObjects)
             {
                 Undo.RecordObject(targetObject, "Populate");
@@ -548,12 +597,18 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private void ClearList()
         {
+            if (!CanRemove)
+                return;
+
             ListProperty.ClearArray();
             ListProperty.serializedObject.ApplyModifiedProperties();
         }
 
         private void RemoveConflicts()
         {
+            if (!CanRemove)
+                return;
+
             foreach (var targetObject in ListProperty.serializedObject.targetObjects)
             {
                 Undo.RecordObject(targetObject, "Remove Conflicts");
@@ -641,7 +696,8 @@ namespace AYellowpaper.SerializedCollections.Editor
             }
 
             var keyDisplayData = _propertyData.GetElementData(SerializedDictionaryDrawer.KeyFlag);
-            DrawGroupedElement(keyRect, 20, keyProperty, keyDisplayData.EffectiveDisplayType);
+            using (new EditorGUI.DisabledScope(_dictionaryAttribute?.ReadOnlyKeys ?? false))
+                DrawGroupedElement(keyRect, 20, keyProperty, keyDisplayData.EffectiveDisplayType);
 
             EditorGUI.DrawRect(lineRect, new Color(36 / 255f, 36 / 255f, 36 / 255f));
             GUI.color = prevColor;
@@ -708,6 +764,9 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private void OnAdd(ReorderableList list)
         {
+            if (!CanAdd)
+                return;
+
             int targetIndex = list.selectedIndices.Count > 0 && list.selectedIndices[0] >= 0 ? list.selectedIndices[0] : 0;
             int actualTargetIndex = targetIndex < _pagedIndices.Count ? _pagedIndices[targetIndex] : 0;
             _activeState.InserElementAt(actualTargetIndex);
@@ -715,12 +774,18 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private void OnReorder(ReorderableList list, int oldIndex, int newIndex)
         {
+            if (!CanReorder)
+                return;
+
             UpdatePaging();
             ListProperty.MoveArrayElement(_pagedIndices[oldIndex], _pagedIndices[newIndex]);
         }
 
         private void OnRemove(ReorderableList list)
         {
+            if (!CanRemove || list.index < 0 || list.index >= _pagedIndices.Count)
+                return;
+
             _activeState.RemoveElementAt(_pagedIndices[list.index]);
             UpdatePaging();
         }

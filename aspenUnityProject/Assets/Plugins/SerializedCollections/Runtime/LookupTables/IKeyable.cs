@@ -16,5 +16,8 @@ namespace AYellowpaper.SerializedCollections
         object GetKeyAt(int index);
         int GetCount();
         void RemoveDuplicates();
+#if UNITY_EDITOR
+        bool ApplyEditorSettings(SerializedDictionaryAttribute settings, System.Action beforeChange);
+#endif
     }
 }

@@ -85,8 +85,10 @@ namespace _Scripts.Runtime.Managers
             
             OnGameStateChanged?.Invoke(newState);
         }
-
-        //primarily for pause screens, menu screens, and other states that can transition to any other state 
+        
+        /// <summary>
+        /// Primarily for pause screens, menu screens, and other states that can transition to any other state
+        /// </summary>
         public void ReturnGameState()
         {
             if (PreviousGameState == null)

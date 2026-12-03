@@ -1,37 +1,30 @@
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
     [System.Serializable]
-    public abstract class StatusEffect
+    public abstract class StatusEffect<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
-        public IStatusEffectOwner Owner { get; private set; }
+        public TOwner Owner { get; private set; }
         public IStatusEffectSource Source { get; private set; }
 
-        public T GetRuntimeInstance<T>() where T : StatusEffect
+        public T GetRuntimeInstance<T>() where T : StatusEffect<TOwner>
         {
-            return MemberwiseClone() as T;
+            return (T)MemberwiseClone();
         }
         
-        public void Init(IStatusEffectOwner owner, IStatusEffectSource source)
+        public void Init(TOwner owner, IStatusEffectSource source)
         {
             Owner = owner;
             Source = source;
             
             OnApply();
         }
+        
+        private protected abstract void OnApply();
+        public abstract void OnRemove();
 
-        private protected virtual void OnApply()
+        private protected void RemoveSelfFromOwner(bool triggerOnRemoveCallback)
         {
-            
-        }
-
-        public virtual void OnRemove()
-        {
-            
-        }
-
-        private protected void RemoveSelfFromOwner()
-        {
-            Owner.StatusEffects.RemoveStatusEffect(this);
+            Owner.StatusEffects.RemoveStatusEffect(this, triggerOnRemoveCallback);
         }
     }
 }

@@ -41,6 +41,7 @@ namespace _Scripts.Runtime.Combat
         public CombatManager(EncounterDataSO encounterData)
         {
             _encounterData = encounterData;
+            
             InitializeTiles();
         }
 
@@ -57,9 +58,9 @@ namespace _Scripts.Runtime.Combat
                     units.Add(newUnit);
                 }
 
-                Vector3Int position = CubeTileCoordinates.GetCoordinate(tileIndex);
-                Tile newTile = new Tile(position, units);
-                _tiles.Add(position, newTile);
+                Vector3Int cubeCoordinates = CubeTileCoordinates.GetCoordinate(tileIndex);
+                Tile newTile = new Tile(cubeCoordinates, units);
+                _tiles.Add(cubeCoordinates, newTile);
             }
         }
     }

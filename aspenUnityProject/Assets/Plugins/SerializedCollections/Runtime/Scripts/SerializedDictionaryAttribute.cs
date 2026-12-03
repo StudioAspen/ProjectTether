@@ -6,11 +6,30 @@ using UnityEngine;
 
 namespace AYellowpaper.SerializedCollections
 {
+    public enum SerializedDictionaryOrder
+    {
+        Manual,
+        KeyAscending,
+        KeyDescending,
+        /// <summary>Enum source declaration order, independent of the numeric values.</summary>
+        EnumDeclaration
+    }
+
     [Conditional("UNITY_EDITOR")]
     public class SerializedDictionaryAttribute : Attribute
     {
         public readonly string KeyName;
         public readonly string ValueName;
+
+        /// <summary>Automatic ordering disables drag reordering; non-comparable keys sort by their text.</summary>
+        public SerializedDictionaryOrder Order { get; set; } = SerializedDictionaryOrder.Manual;
+        public bool AllowReorder { get; set; } = true;
+        public bool AllowAdd { get; set; } = true;
+        public bool AllowRemove { get; set; } = true;
+        public bool ReadOnlyKeys { get; set; }
+
+        /// <summary>Add missing enum keys with default values when the dictionary is inspected.</summary>
+        public bool AutoPopulateEnum { get; set; }
 
         public SerializedDictionaryAttribute(string keyName = null, string valueName = null)
         {

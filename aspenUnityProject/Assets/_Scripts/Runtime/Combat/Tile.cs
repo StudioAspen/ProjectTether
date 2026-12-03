@@ -4,21 +4,29 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
 {
-    public class Tile : IStatusEffectOwner, IStatusEffectSource
+    public class Tile : IStatusEffectOwner<Tile>, IStatusEffectSource
     {
-        public readonly Vector3Int Position;
+        public readonly Vector3Int CubeCoordinates;
         
         private List<Unit> _units;
         public IReadOnlyList<Unit> Units => _units;
         
-        public StatusEffectContainer StatusEffects { get; private set; }
+        public Faction CurrentFaction { get; private set; }
+        
+        public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
-        public Tile(Vector3Int position, List<Unit> units)
+        public Tile(Vector3Int cubeCoordinates, List<Unit> units)
         {
-            Position = position;
+            CubeCoordinates = cubeCoordinates;
             
             _units = units;
-            StatusEffects = new StatusEffectContainer(this);
+            
+            // Assume faction of the first unit
+            CurrentFaction = Faction.Neutral;
+            if (_units.Count > 0)
+                CurrentFaction = _units[0].Data.Faction;
+            
+            StatusEffects = new StatusEffectContainer<Tile>(this);
         }
     }
 }

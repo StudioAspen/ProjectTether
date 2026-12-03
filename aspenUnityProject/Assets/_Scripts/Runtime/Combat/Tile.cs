@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Status_Effects;
 using UnityEngine;
 
@@ -27,6 +28,28 @@ namespace _Scripts.Runtime.Combat
                 CurrentFaction = _units[0].Data.Faction;
             
             StatusEffects = new StatusEffectContainer<Tile>(this);
+        }
+
+        public bool TryAddUnit(Unit unit)
+        {
+            if (_units.Count >= EncounterDataSO.TileMaxUnits)
+                return false;
+
+            _units.Add(unit);
+            return true;
+        }
+
+        public void RemoveUnit(Unit unit)
+        {
+            _units.Remove(unit);
+        }
+        
+        public void MoveUnit(Unit unit, Tile targetTile)
+        {
+            if (!targetTile.TryAddUnit(unit))
+                return;
+            
+            RemoveUnit(unit);
         }
     }
 }

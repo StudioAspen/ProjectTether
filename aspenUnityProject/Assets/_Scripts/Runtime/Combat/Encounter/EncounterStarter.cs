@@ -20,6 +20,7 @@ namespace _Scripts.Runtime.Combat.Encounter
             
             GameSession.Instance.SetCurrentEncounterData(_encounterData);
             GameManager.Instance.ChangeGameState(GameManager.State.Combat);
+            GameManager.ChangeScene(GameManager.Instance.BattleScene.Name);
         }
     }
 }

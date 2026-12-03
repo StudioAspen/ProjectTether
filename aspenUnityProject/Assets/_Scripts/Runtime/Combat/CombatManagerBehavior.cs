@@ -29,6 +29,12 @@ namespace _Scripts.Runtime.Combat
             
             CombatManager = new CombatManager(currentEncounterData);
         }
+
+        [Button("Start Battle")]
+        public void StartBattle()
+        {
+            CombatManager?.StartBattle();
+        }
     }
     
     public class CombatManager
@@ -62,6 +68,11 @@ namespace _Scripts.Runtime.Combat
                 Tile newTile = new Tile(cubeCoordinates, units);
                 _tiles.Add(cubeCoordinates, newTile);
             }
+        }
+
+        public void StartBattle()
+        {
+            
         }
     }
 }

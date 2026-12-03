@@ -8,7 +8,7 @@ namespace _Scripts.Runtime.Combat
     /// The canonical center-out tile ordering used by combat runtime and encounter data.
     /// Tile indices in encounter assets map to these cube coordinates.
     /// </summary>
-    public static class CombatTileCoordinates
+    public static class CubeTileCoordinates
     {
         public const int Radius = 2;
         public const int TileCount = 3 * Radius * (Radius + 1) + 1;
@@ -47,26 +47,46 @@ namespace _Scripts.Runtime.Combat
 
             for (int ring = 1; ring <= Radius; ring++)
             {
-                current += CubeCoordDirections.NE.Vector();
+                current += CubeCoordinateDirections.NE.Vector();
                 coordinates.Add(current);
 
                 for (int southEastSteps = ring - 1; southEastSteps > 0; southEastSteps--)
                 {
-                    current += CubeCoordDirections.SE.Vector();
+                    current += CubeCoordinateDirections.SE.Vector();
                     coordinates.Add(current);
                 }
 
-                for (int direction = (int)CubeCoordDirections.S; direction < 6; direction++)
+                for (int direction = (int)CubeCoordinateDirections.S; direction < 6; direction++)
                 {
                     for (int steps = ring; steps > 0; steps--)
                     {
-                        current += ((CubeCoordDirections)direction).Vector();
+                        current += ((CubeCoordinateDirections)direction).Vector();
                         coordinates.Add(current);
                     }
                 }
             }
 
             return coordinates.AsReadOnly();
+        }
+        
+        public static List<Vector3Int> GetNeighboringCoordinates(Vector3Int position)
+        {
+            List<Vector3Int> neighbors = new List<Vector3Int>(6);
+
+            for (int direction = 0; direction < 6; direction++)
+            {
+                Vector3Int neighbor = position + ((CubeCoordinateDirections)direction).Vector();
+                if (TryGetTileIndex(neighbor, out _))
+                    neighbors.Add(neighbor);
+            }
+
+            return neighbors;
+        }
+
+        public static int GetDistanceBetween(Vector3Int from, Vector3Int to)
+        {
+            Vector3Int difference = to - from;
+            return (Mathf.Abs(difference.x) + Mathf.Abs(difference.y) + Mathf.Abs(difference.z)) / 2;
         }
     }
 }

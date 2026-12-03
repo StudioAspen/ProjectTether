@@ -1,14 +1,13 @@
 using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
-using _Scripts.Runtime.Entities.Scripts.Overworld;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Encounter
 {
     public class EncounterStarter : MonoBehaviour
     {
-        [SerializeField, Required] private EncounterSO _encounterData;
+        [SerializeField, Required] private EncounterDataSO _encounterData;
 
         [Button("Start Encounter"), EnableIf("@UnityEngine.Application.isPlaying")]
         public void StartEncounter()

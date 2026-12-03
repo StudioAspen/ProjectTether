@@ -1,29 +1,28 @@
 using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
-using UnityEngine;
-#if UNITY_EDITOR
-using UnityEditor;
 using Sirenix.Utilities.Editor;
-#endif
+using UnityEditor;
+using UnityEngine;
 
-//misc directory is temp name? 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Encounter
 {
-    [CreateAssetMenu(fileName = "NewEncounter", menuName = "Scriptable Objects/Misc/Encounter")]
-    public class EncounterSO : ScriptableObject
+    [CreateAssetMenu(fileName = "NewEncounter", menuName = "Scriptable Objects/Combat/Encounter Data")]
+    public class EncounterDataSO : ScriptableObject
     {
-        public const int TILE_COUNT = CombatTileCoordinates.TileCount;
-        public const int TILE_MAX_UNITS = 4;
+        private const int TileCount = CubeTileCoordinates.TileCount;
+        public const int TileMaxUnits = 4;
 
         [System.Serializable]
         public class UnitListWrapper
         {
-            public List<UnitSO> Units = new();
+            public List<UnitDataSO> Units = new();
         }
         
-        [field: SerializeField, HideInInspector] public List<UnitListWrapper> Tiles { get; private set; } = new List<UnitListWrapper>();
+        private List<UnitListWrapper> _tileUnitLists = new();
+        public IReadOnlyList<UnitListWrapper> TileUnitLists => _tileUnitLists;
 
+        #region Editor Layout
 #if UNITY_EDITOR
         [NonSerialized] private int _selectedTileIndex;
         private static GUIStyle _tileTitleStyle;
@@ -41,19 +40,19 @@ namespace _Scripts.Runtime.Combat
             SirenixEditorGUI.BeginBox("Encounter Layout");
             EditorGUILayout.LabelField("Select a tile, then place up to four units on it.", EditorStyles.miniLabel);
 
-            IReadOnlyList<Vector3Int> coordinatesByTileIndex = CombatTileCoordinates.GetAll();
+            IReadOnlyList<Vector3Int> coordinatesByTileIndex = CubeTileCoordinates.GetAll();
             float tileSize = Mathf.Clamp((EditorGUIUtility.currentViewWidth - 110f) / 5f - 4f, 56f, 88f);
             // Draw negative z at the top so the inspector matches the combat board orientation.
-            for (int z = -CombatTileCoordinates.Radius; z <= CombatTileCoordinates.Radius; z++)
+            for (int z = -CubeTileCoordinates.Radius; z <= CubeTileCoordinates.Radius; z++)
             {
                 List<int> rowTileIndices = new List<int>();
-                for (int x = -CombatTileCoordinates.Radius; x <= CombatTileCoordinates.Radius; x++)
+                for (int x = -CubeTileCoordinates.Radius; x <= CubeTileCoordinates.Radius; x++)
                 {
                     int y = -x - z;
-                    if (Mathf.Abs(y) > CombatTileCoordinates.Radius)
+                    if (Mathf.Abs(y) > CubeTileCoordinates.Radius)
                         continue;
 
-                    if (CombatTileCoordinates.TryGetTileIndex(new Vector3Int(x, y, z), out int tileIndex))
+                    if (CubeTileCoordinates.TryGetTileIndex(new Vector3Int(x, y, z), out int tileIndex))
                         rowTileIndices.Add(tileIndex);
                 }
 
@@ -109,20 +108,20 @@ namespace _Scripts.Runtime.Combat
 
             float padding = Mathf.Max(2f, rect.width * 0.04f);
             float titleHeight = rect.height * 0.20f;
-            UnitListWrapper tile = Tiles[tileIndex];
+            UnitListWrapper tile = _tileUnitLists[tileIndex];
             GUI.Label(
                 new Rect(rect.x + padding, rect.y + 2f, rect.width - padding * 2f, titleHeight),
-                $"Tile {tileIndex} ({tile.Units.Count}/{TILE_MAX_UNITS})",
+                $"Tile {tileIndex} ({tile.Units.Count}/{TileMaxUnits})",
                 GetTileTitleStyle());
 
             float contentTop = rect.y + titleHeight;
-            float unitLineHeight = (rect.height - titleHeight - 2f) / TILE_MAX_UNITS;
+            float unitLineHeight = (rect.height - titleHeight - 2f) / TileMaxUnits;
             for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
             {
-                UnitSO unit = tile.Units[unitIndex];
-                string unitName = unit == null
+                UnitDataSO unitData = tile.Units[unitIndex];
+                string unitName = unitData == null
                     ? "(Empty)"
-                    : unit.name;
+                    : unitData.name;
 
                 GUI.Label(
                     new Rect(
@@ -169,8 +168,8 @@ namespace _Scripts.Runtime.Combat
 
         private void DrawSelectedTile(IReadOnlyList<Vector3Int> coordinatesByTileIndex)
         {
-            _selectedTileIndex = Mathf.Clamp(_selectedTileIndex, 0, TILE_COUNT - 1);
-            UnitListWrapper tile = Tiles[_selectedTileIndex];
+            _selectedTileIndex = Mathf.Clamp(_selectedTileIndex, 0, TileCount - 1);
+            UnitListWrapper tile = _tileUnitLists[_selectedTileIndex];
             Vector3Int coordinate = coordinatesByTileIndex[_selectedTileIndex];
             int ring = Mathf.Max(Mathf.Abs(coordinate.x), Mathf.Abs(coordinate.y), Mathf.Abs(coordinate.z));
 
@@ -182,8 +181,8 @@ namespace _Scripts.Runtime.Combat
             for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
             {
                 GUILayout.BeginHorizontal();
-                tile.Units[unitIndex] = (UnitSO)EditorGUILayout.ObjectField(
-                    $"Unit {unitIndex + 1}", tile.Units[unitIndex], typeof(UnitSO), false);
+                tile.Units[unitIndex] = (UnitDataSO)EditorGUILayout.ObjectField(
+                    $"Unit {unitIndex + 1}", tile.Units[unitIndex], typeof(UnitDataSO), false);
 
                 if (GUILayout.Button("Remove", EditorStyles.miniButton, GUILayout.Width(58f)))
                 {
@@ -193,7 +192,7 @@ namespace _Scripts.Runtime.Combat
                 GUILayout.EndHorizontal();
             }
 
-            using (new EditorGUI.DisabledScope(tile.Units.Count >= TILE_MAX_UNITS))
+            using (new EditorGUI.DisabledScope(tile.Units.Count >= TileMaxUnits))
             {
                 if (GUILayout.Button("+ Add Unit", GUILayout.Height(30f)))
                     tile.Units.Add(null);
@@ -206,27 +205,28 @@ namespace _Scripts.Runtime.Combat
 
         private void EnsureTileData()
         {
-            if (Tiles == null)
-                Tiles = new List<UnitListWrapper>();
+            if (_tileUnitLists == null)
+                _tileUnitLists = new List<UnitListWrapper>();
 
-            while (Tiles.Count < TILE_COUNT)
-                Tiles.Add(new UnitListWrapper());
+            while (_tileUnitLists.Count < TileCount)
+                _tileUnitLists.Add(new UnitListWrapper());
 
-            if (Tiles.Count > TILE_COUNT)
-                Tiles.RemoveRange(TILE_COUNT, Tiles.Count - TILE_COUNT);
+            if (_tileUnitLists.Count > TileCount)
+                _tileUnitLists.RemoveRange(TileCount, _tileUnitLists.Count - TileCount);
 
-            for (int i = 0; i < Tiles.Count; i++)
+            for (int i = 0; i < _tileUnitLists.Count; i++)
             {
-                if (Tiles[i] == null)
-                    Tiles[i] = new UnitListWrapper();
-                if (Tiles[i].Units == null)
-                    Tiles[i].Units = new List<UnitSO>();
-                if (Tiles[i].Units.Count > TILE_MAX_UNITS)
-                    Tiles[i].Units.RemoveRange(TILE_MAX_UNITS, Tiles[i].Units.Count - TILE_MAX_UNITS);
+                if (_tileUnitLists[i] == null)
+                    _tileUnitLists[i] = new UnitListWrapper();
+                if (_tileUnitLists[i].Units == null)
+                    _tileUnitLists[i].Units = new List<UnitDataSO>();
+                if (_tileUnitLists[i].Units.Count > TileMaxUnits)
+                    _tileUnitLists[i].Units.RemoveRange(TileMaxUnits, _tileUnitLists[i].Units.Count - TileMaxUnits);
             }
         }
 
 #endif
+        #endregion
         
         private void OnValidate()
         {
@@ -235,33 +235,33 @@ namespace _Scripts.Runtime.Combat
 
         public void Validate()
         {
-            if (Tiles == null)
-                Tiles = new List<UnitListWrapper>();
+            if (_tileUnitLists == null)
+                _tileUnitLists = new List<UnitListWrapper>();
 
-            while (Tiles.Count < TILE_COUNT)
-                Tiles.Add(new UnitListWrapper());
+            while (_tileUnitLists.Count < TileCount)
+                _tileUnitLists.Add(new UnitListWrapper());
             
-            if (Tiles.Count > TILE_COUNT)
-                Tiles = Tiles.GetRange(0, TILE_COUNT);
+            if (_tileUnitLists.Count > TileCount)
+                _tileUnitLists = _tileUnitLists.GetRange(0, TileCount);
 
-            for (int i = 0; i < Tiles.Count; i++)
+            for (int i = 0; i < _tileUnitLists.Count; i++)
             {
-                UnitListWrapper listWrapper = Tiles[i];
+                UnitListWrapper listWrapper = _tileUnitLists[i];
                 if (listWrapper == null)
-                    Tiles[i] = listWrapper = new UnitListWrapper();
+                    _tileUnitLists[i] = listWrapper = new UnitListWrapper();
                 if (listWrapper.Units == null)
-                    listWrapper.Units = new List<UnitSO>();
+                    listWrapper.Units = new List<UnitDataSO>();
 
                 // Truncate the list if more than TILE_MAX_UNITS
-                if (listWrapper.Units.Count > TILE_MAX_UNITS)
-                    listWrapper.Units = listWrapper.Units.GetRange(0, TILE_MAX_UNITS);
+                if (listWrapper.Units.Count > TileMaxUnits)
+                    listWrapper.Units = listWrapper.Units.GetRange(0, TileMaxUnits);
             }
         }
         
         [Button("Clear Empty Units", ButtonSizes.Large)]
         public void CleanNullUnits()
         {
-            foreach (UnitListWrapper listWrapper in Tiles)
+            foreach (UnitListWrapper listWrapper in _tileUnitLists)
             {
                 // Remove null units starting from the end
                 for (int i = listWrapper.Units.Count - 1; i >= 0; i--)
@@ -275,26 +275,26 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Creates a runtime instance of this encounter with the same units, but can be modified
         /// </summary>
-        public EncounterSO CreateRuntimeCopy()
+        public EncounterDataSO CreateRuntimeCopy()
         {
-            EncounterSO copy = ScriptableObject.CreateInstance<EncounterSO>();
-            copy.Tiles = new List<UnitListWrapper>(Tiles);
+            EncounterDataSO copy = ScriptableObject.CreateInstance<EncounterDataSO>();
+            copy._tileUnitLists = new List<UnitListWrapper>(_tileUnitLists);
             return copy;
         }
         
         /// <summary>
         /// Creates a runtime instance of an encounter with empty data
         /// </summary>
-        public static EncounterSO CreateEmptyRuntimeInstance()
+        public static EncounterDataSO CreateEmptyRuntimeInstance()
         {
-            EncounterSO instance = ScriptableObject.CreateInstance<EncounterSO>();
+            EncounterDataSO instance = ScriptableObject.CreateInstance<EncounterDataSO>();
             instance.Validate();
             return instance;
         }
         
-        public bool TryAddUnit(int tileIndex, UnitSO unitData)
+        public bool TryAddUnit(int tileIndex, UnitDataSO unitData)
         {
-            if (tileIndex < 0 || tileIndex >= TILE_COUNT)
+            if (tileIndex < 0 || tileIndex >= TileCount)
             {
                 Debug.LogWarning($"Can't add unit in invalid tileIndex {tileIndex}");
                 return false;
@@ -306,19 +306,19 @@ namespace _Scripts.Runtime.Combat
                 return false;
             }
 
-            if (Tiles[tileIndex].Units.Count >= TILE_MAX_UNITS)
+            if (_tileUnitLists[tileIndex].Units.Count >= TileMaxUnits)
             {
                 Debug.LogWarning($"Can't add unit to full tile at tileIndex {tileIndex}");
                 return false;
             }
             
-            Tiles[tileIndex].Units.Add(unitData);
+            _tileUnitLists[tileIndex].Units.Add(unitData);
             return true;
         }
 
-        public bool TryRemoveUnit(int tileIndex, UnitSO unitData)
+        public bool TryRemoveUnit(int tileIndex, UnitDataSO unitData)
         {
-            if (tileIndex < 0 || tileIndex >= TILE_COUNT)
+            if (tileIndex < 0 || tileIndex >= TileCount)
             {
                 Debug.LogWarning($"Can't remove unit in invalid tileIndex {tileIndex}");
                 return false;
@@ -330,13 +330,13 @@ namespace _Scripts.Runtime.Combat
                 return false;
             }
 
-            if (!Tiles[tileIndex].Units.Contains(unitData))
+            if (!_tileUnitLists[tileIndex].Units.Contains(unitData))
             {
                 Debug.LogWarning($"Can't remove nonexistent unit {unitData.name} at tileIndex {tileIndex}");
                 return false;
             }
             
-            Tiles[tileIndex].Units.Remove(unitData);
+            _tileUnitLists[tileIndex].Units.Remove(unitData);
             return true;
         }
     }

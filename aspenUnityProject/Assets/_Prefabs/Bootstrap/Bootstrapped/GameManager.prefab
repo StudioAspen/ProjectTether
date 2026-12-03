@@ -52,5 +52,5 @@ MonoBehaviour:
     asset: {fileID: 102900000, guid: 87f9b0c3d1add544aba4d6514002b689, type: 3}
     guid: 87f9b0c3d1add544aba4d6514002b689
   <BattleScene>k__BackingField:
-    asset: {fileID: 102900000, guid: ec2ff38a236ca1d41b49776a7377bbd3, type: 3}
-    guid: ec2ff38a236ca1d41b49776a7377bbd3
+    asset: {fileID: 0}
+    guid: ""

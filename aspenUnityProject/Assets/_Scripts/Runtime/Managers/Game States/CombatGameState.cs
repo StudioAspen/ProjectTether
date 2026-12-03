@@ -1,4 +1,4 @@
-using UnityEngine;
+using Eflatun.SceneReference;
 
 namespace _Scripts.Runtime.Managers.Game_States
 {
@@ -12,7 +12,9 @@ namespace _Scripts.Runtime.Managers.Game_States
 
            InputManager.Instance.LockCursor(false);
            
-           GameManager.ChangeScene(GameManager.Instance.BattleScene.Name);
+           SceneReference battleScene = GameManager.Instance.BattleScene;
+           if (battleScene != null && battleScene.State == SceneReferenceState.Regular)
+               GameManager.ChangeScene(battleScene.Name);
        }
        
        public override void Update()

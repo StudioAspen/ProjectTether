@@ -41238,7 +41238,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a5cc301310d4405ac2310514a6ba26b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.EncounterStarter
-  _encounterData: {fileID: 11400000, guid: 7f720d9acf3fe13439d6cb193f3479e9, type: 2}
+  _encounterData: {fileID: 0}
 --- !u!4 &984959526
 Transform:
   m_ObjectHideFlags: 0

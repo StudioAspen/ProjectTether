@@ -17,8 +17,6 @@ namespace _Scripts.Runtime.Persistent_Data
 
         [field: SerializeField, ReadOnly] public string CurrentOverworldEnemyId { get; private set; }
 
-        [field: SerializeField, ReadOnly] public bool IsDesignerMode { get; private set; }
-
         protected override void Awake()
         {
             base.Awake();
@@ -49,7 +47,6 @@ namespace _Scripts.Runtime.Persistent_Data
 
             CurrentEncounterData = null;
             CurrentOverworldEnemyId = null;
-            IsDesignerMode = false;
         }
 
         public void Save()
@@ -134,6 +131,5 @@ namespace _Scripts.Runtime.Persistent_Data
         }
 
         public void ClearCurrentOverworldEnemyId() => CurrentOverworldEnemyId = null;
-        public void SetDesignerMode(bool isDesignerMode) => IsDesignerMode = isDesignerMode;
     }
 }

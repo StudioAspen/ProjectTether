@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Entities.Scripts;
-using _Scripts.Runtime.Entities.Scripts.Combat;
-using AYellowpaper.SerializedCollections;
 using Sirenix.OdinInspector;
 using UnityEngine;
 #if UNITY_EDITOR
@@ -22,7 +19,7 @@ namespace _Scripts.Runtime.Combat
         [System.Serializable]
         public class UnitListWrapper
         {
-            public List<UnitDataSO> Units = new();
+            public List<UnitSO> Units = new();
         }
         
         [field: SerializeField, HideInInspector] public List<UnitListWrapper> Tiles { get; private set; } = new List<UnitListWrapper>();
@@ -33,7 +30,7 @@ namespace _Scripts.Runtime.Combat
         private static GUIStyle _tileUnitStyle;
 
         /// <summary>
-        /// Shows the encounter's 19 serialized tile slots in the same center-out spiral used by CombatManager,
+        /// Shows the encounter's 19 serialized tile slots in the canonical center-out spiral,
         /// arranged spatially as a three-ring hex grid.
         /// </summary>
         [OnInspectorGUI]
@@ -122,10 +119,10 @@ namespace _Scripts.Runtime.Combat
             float unitLineHeight = (rect.height - titleHeight - 2f) / TILE_MAX_UNITS;
             for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
             {
-                UnitDataSO unit = tile.Units[unitIndex];
+                UnitSO unit = tile.Units[unitIndex];
                 string unitName = unit == null
                     ? "(Empty)"
-                    : string.IsNullOrWhiteSpace(unit.Name) ? unit.name : unit.Name;
+                    : unit.name;
 
                 GUI.Label(
                     new Rect(
@@ -185,8 +182,8 @@ namespace _Scripts.Runtime.Combat
             for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
             {
                 GUILayout.BeginHorizontal();
-                tile.Units[unitIndex] = (UnitDataSO)EditorGUILayout.ObjectField(
-                    $"Unit {unitIndex + 1}", tile.Units[unitIndex], typeof(UnitDataSO), false);
+                tile.Units[unitIndex] = (UnitSO)EditorGUILayout.ObjectField(
+                    $"Unit {unitIndex + 1}", tile.Units[unitIndex], typeof(UnitSO), false);
 
                 if (GUILayout.Button("Remove", EditorStyles.miniButton, GUILayout.Width(58f)))
                 {
@@ -223,7 +220,7 @@ namespace _Scripts.Runtime.Combat
                 if (Tiles[i] == null)
                     Tiles[i] = new UnitListWrapper();
                 if (Tiles[i].Units == null)
-                    Tiles[i].Units = new List<UnitDataSO>();
+                    Tiles[i].Units = new List<UnitSO>();
                 if (Tiles[i].Units.Count > TILE_MAX_UNITS)
                     Tiles[i].Units.RemoveRange(TILE_MAX_UNITS, Tiles[i].Units.Count - TILE_MAX_UNITS);
             }
@@ -253,7 +250,7 @@ namespace _Scripts.Runtime.Combat
                 if (listWrapper == null)
                     Tiles[i] = listWrapper = new UnitListWrapper();
                 if (listWrapper.Units == null)
-                    listWrapper.Units = new List<UnitDataSO>();
+                    listWrapper.Units = new List<UnitSO>();
 
                 // Truncate the list if more than TILE_MAX_UNITS
                 if (listWrapper.Units.Count > TILE_MAX_UNITS)
@@ -295,26 +292,7 @@ namespace _Scripts.Runtime.Combat
             return instance;
         }
         
-        /// <summary>
-        /// Creates a Encounter data runtime instance from battle sim configuration
-        /// </summary>
-        public static EncounterSO CreateRuntimeInstanceFromBattleSim(List<BattlefieldTile> tiles)
-        {
-            EncounterSO encounterData = CreateEmptyRuntimeInstance();
-           
-            for (int tileIndex = 0; tileIndex < tiles.Count; tileIndex++)
-            {
-                if (tiles[tileIndex].FilledSlots.Count < 1)
-                    continue;
-
-                foreach (UnitPieceSlot unitSlot in tiles[tileIndex].FilledSlots)
-                    encounterData.TryAddUnit(tileIndex, unitSlot.Piece.Sim.Data);
-            }
-
-            return encounterData;
-        }
-
-        public bool TryAddUnit(int tileIndex, UnitDataSO unitData)
+        public bool TryAddUnit(int tileIndex, UnitSO unitData)
         {
             if (tileIndex < 0 || tileIndex >= TILE_COUNT)
             {
@@ -338,7 +316,7 @@ namespace _Scripts.Runtime.Combat
             return true;
         }
 
-        public bool TryRemoveUnit(int tileIndex, UnitDataSO unitData)
+        public bool TryRemoveUnit(int tileIndex, UnitSO unitData)
         {
             if (tileIndex < 0 || tileIndex >= TILE_COUNT)
             {

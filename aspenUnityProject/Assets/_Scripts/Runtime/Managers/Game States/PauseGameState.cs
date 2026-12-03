@@ -1,3 +1,4 @@
+using _Scripts.Runtime.Pause;
 using _Scripts.Runtime.UI;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace _Scripts.Runtime.Managers.Game_States
 
             InputManager.Instance.LockCursor(false);
             
-            Menu.Focus(PersistentMenuManager.Instance.PauseMenu);
+            PauseMenuManager.Instance.OpenPauseMenu();
         }
 
         public override void Update()

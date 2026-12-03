@@ -28,9 +28,8 @@ namespace _Scripts.Runtime.Managers
         private Dictionary<State, GameState> _gameStates = new();
 
         [field: SerializeField, ReadOnly] public State CurrentGameState { get; private set; }
-        
-        [ShowInInspector]
-        private readonly Stack<State> _previousGameStates = new Stack<State>();
+        public State? PreviousGameState { get; private set; }
+        [ShowInInspector, ReadOnly] private State _previousGameState => PreviousGameState ?? CurrentGameState;
         
         [field: Header("Scenes")]
         [field: SerializeField] public SceneReference MainMenuScene { get; private set; }
@@ -57,10 +56,13 @@ namespace _Scripts.Runtime.Managers
             InputManager.Instance.Actions.Global.Pause.performed += Input_OnPause;
         }
 
-        //don't know if this matters with a singleton but who knows 
+
         void OnDisable()
         {
-            InputManager.Instance.Actions.Global.Pause.performed -= Input_OnPause;
+            if (InputManager.Instance != null)
+            {
+                InputManager.Instance.Actions.Global.Pause.performed -= Input_OnPause;
+            }
         }
         
         void Update()
@@ -74,9 +76,9 @@ namespace _Scripts.Runtime.Managers
                 return;
             
             _gameStates[CurrentGameState]?.Exit();
-            
+
             if (_gameStates[CurrentGameState] != null)
-                _previousGameStates.Push(CurrentGameState);
+                PreviousGameState = CurrentGameState;
             
             CurrentGameState = newState;
             _gameStates[CurrentGameState]?.Enter();
@@ -87,12 +89,12 @@ namespace _Scripts.Runtime.Managers
         //primarily for pause screens, menu screens, and other states that can transition to any other state 
         public void ReturnGameState()
         {
-            if (_previousGameStates.Count < 1)
+            if (PreviousGameState == null)
               return;
             
             _gameStates[CurrentGameState]?.Exit();
-            
-            CurrentGameState = _previousGameStates.Pop();
+
+            CurrentGameState = PreviousGameState.Value;
             _gameStates[CurrentGameState]?.Enter(); 
             
             OnGameStateChanged?.Invoke(CurrentGameState);
@@ -128,6 +130,7 @@ namespace _Scripts.Runtime.Managers
             if (CurrentGameState != State.MainMenu)
                 return;
             
+            ChangeScene(OverworldScene.Name);
             ChangeGameState(State.Overworld);
         }
 

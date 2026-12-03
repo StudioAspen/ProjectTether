@@ -42,7 +42,7 @@ namespace _Scripts.Runtime.Managers.Helpers
             if (gameObject.scene.path != _editorStartingScene.path)
                 return;
 
-            Debug.Log($"Editor scene {_editorStartingScene.name} started, automatically changing game state state to {_startingState}");
+            Debug.Log($"Editor scene {_editorStartingScene.name} started, automatically changing game state to {_startingState}");
             GameManager.Instance.ChangeGameState(_startingState);
 #endif
         }

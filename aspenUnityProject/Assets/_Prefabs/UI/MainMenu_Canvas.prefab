@@ -394,9 +394,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 926320303055715350}
-        m_TargetAssemblyTypeName: _Scripts.Runtime.Managers.Helpers.PersistentMenuHelper,
-          Assembly-CSharp
-        m_MethodName: FocusSettingsMenu
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Settings.SettingsMenuOpener, Assembly-CSharp
+        m_MethodName: OpenSettingsMenu
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -415,7 +414,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3812277340496058247}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a50db25bd2784e5fbb96f80da872f5f4, type: 3}
+  m_Script: {fileID: 11500000, guid: 8507564837db4e97856dc07b8c857c78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Managers.Helpers.PersistentMenuHelper
 --- !u!1 &3990928895566637687
@@ -1010,7 +1009,7 @@ MonoBehaviour:
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 55
 --- !u!225 &1266368102843245861
 CanvasGroup:
   m_ObjectHideFlags: 0

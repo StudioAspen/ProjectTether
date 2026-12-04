@@ -5,6 +5,8 @@ namespace _Scripts.Runtime.Combat
 {
     public class Unit : IStatusEffectOwner<Unit>, IStatusEffectSource
     {
+        public readonly Tile Tile;
+        
         public UnitDataSO Data { get; private set; }
         
         private Dictionary<Stat, BuffableFloat> _stats = new();
@@ -15,8 +17,9 @@ namespace _Scripts.Runtime.Combat
         public StatusEffectContainer<Unit> StatusEffects { get; private set; }
         
 
-        public Unit(UnitDataSO data)
+        public Unit(Tile tile, UnitDataSO data)
         {
+            Tile = tile;
             Data = data;
             
             // Create runtime buffable stats copy from the data

@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Scenes/Overworld.unity
     guid: 87f9b0c3d1add544aba4d6514002b689
+  - enabled: 1
+    path: Assets/_Scenes/Combat.unity
+    guid: c7e7537a34e886c47bce44c996579c5d
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 4ded4a164995149758509c33687e656c, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

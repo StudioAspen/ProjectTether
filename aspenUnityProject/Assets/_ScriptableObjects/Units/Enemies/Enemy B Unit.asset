@@ -15,7 +15,7 @@ MonoBehaviour:
   <DisplayName>k__BackingField: Enemy B
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
-  <Prefab>k__BackingField: {fileID: 0}
+  <Prefab>k__BackingField: {fileID: 7880707203047334937, guid: 628dda089724a35469685dc8710fe60d, type: 3}
   <Faction>k__BackingField: 2
   _baseStats:
     _serializedList:

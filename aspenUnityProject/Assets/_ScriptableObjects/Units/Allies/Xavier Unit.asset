@@ -15,7 +15,7 @@ MonoBehaviour:
   <DisplayName>k__BackingField: Xavier
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
-  <Prefab>k__BackingField: {fileID: 0}
+  <Prefab>k__BackingField: {fileID: 7739134591273967323, guid: 5f09f3149c064744e95f7ee3930da827, type: 3}
   <Faction>k__BackingField: 1
   _baseStats:
     _serializedList:

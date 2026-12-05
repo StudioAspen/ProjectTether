@@ -15,7 +15,7 @@ MonoBehaviour:
   <DisplayName>k__BackingField: Serenity
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
-  <Prefab>k__BackingField: {fileID: 0}
+  <Prefab>k__BackingField: {fileID: 8181545276273327056, guid: 77afde482d5103347848410d51e14d16, type: 3}
   <Faction>k__BackingField: 1
   _baseStats:
     _serializedList:

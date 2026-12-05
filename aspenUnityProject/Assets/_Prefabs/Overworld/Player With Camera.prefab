@@ -530,7 +530,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 8acc59d05f813ec43a2aacc0a0e0333c, type: 2}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_Name
-      value: CharacterD
+      value: Xavier
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_IsActive
@@ -639,7 +639,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 69fc0ae82b7e27148bf12c6f2ebbdf3e, type: 2}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_Name
-      value: CharacterA
+      value: Nikita
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_IsActive
@@ -880,7 +880,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: dc02032e458b24349a97f96970a33d07, type: 2}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_Name
-      value: CharacterC
+      value: Husky
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_IsActive
@@ -1055,7 +1055,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 9e6972571b66e6a4eaf45e02683b7956, type: 2}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_Name
-      value: CharacterB
+      value: Serenity
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7417bbf1b76105f40910e12619133421, type: 3}
       propertyPath: m_IsActive

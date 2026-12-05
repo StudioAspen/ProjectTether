@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Status_Effects;
 using UnityEngine;
+using Terrain = _Scripts.Runtime.Combat.Status_Effects.Terrain.Terrain;
 
 namespace _Scripts.Runtime.Combat
 {
@@ -17,14 +18,30 @@ namespace _Scripts.Runtime.Combat
         
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
-        public Tile(CombatManager combatManager, Vector3Int cubeCoordinates)
+        private Terrain _terrain;
+
+        public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, Terrain terrain)
         {
             CombatManager = combatManager;
             CubeCoordinates = cubeCoordinates;
             
             StatusEffects = new StatusEffectContainer<Tile>(this);
+            if (terrain != null)
+                _terrain = StatusEffects.ApplyStatusEffect(terrain, this);
         }
 
+        public void Dispose()
+        {
+            foreach (Unit unit in _units)
+                unit.Dispose();
+        }
+
+        /// <summary>
+        /// Adds a unit if this tile has capacity and is neutral or matches the unit's faction.
+        /// Sets this tile's faction to the added unit's faction on success.
+        /// </summary>
+        /// <param name="unit">The unit to add to this tile.</param>
+        /// <returns>True if the unit was added, or false if the tile is full or has an incompatible faction.</returns>
         public bool TryAddUnit(Unit unit)
         {
             if (CurrentFaction != Faction.Neutral && CurrentFaction != unit.Data.Faction)
@@ -38,6 +55,11 @@ namespace _Scripts.Runtime.Combat
             return true;
         }
 
+        /// <summary>
+        /// Removes the supplied unit from this tile's unit list if present.
+        /// Resets this tile's faction to neutral when no units remain.
+        /// </summary>
+        /// <param name="unit">The unit to remove from this tile.</param>
         public void RemoveUnit(Unit unit)
         {
             _units.Remove(unit);
@@ -46,6 +68,12 @@ namespace _Scripts.Runtime.Combat
                 CurrentFaction = Faction.Neutral;
         }
         
+        /// <summary>
+        /// Attempts to add the unit to the target tile, then removes it from this tile if accepted.
+        /// Leaves this tile's unit list unchanged if the target tile rejects the unit.
+        /// </summary>
+        /// <param name="unit">The unit to transfer from this tile.</param>
+        /// <param name="targetTile">The tile that should receive the unit.</param>
         public void MoveUnit(Unit unit, Tile targetTile)
         {
             if (!targetTile.TryAddUnit(unit))

@@ -44,4 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dae7dcef6ec14b21901a0637467e9009, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.CombatManagerBehavior
+  _globalUnitTurnPriority: {fileID: 11400000, guid: 2567ea9d2a45310438e766b7740e179d, type: 2}
   _fallbackEncounterData: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
+  <PredictedTurnsPerUnit>k__BackingField: 10

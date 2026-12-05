@@ -29,10 +29,7 @@ namespace _Scripts.Runtime.Combat
             BaseValue = newBaseValue;
         }
 
-        public void OnBeforeSerialize()
-        {
-
-        }
+        public void OnBeforeSerialize() { }
 
         public void OnAfterDeserialize()
         {

@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Encounter;
+using UnityEngine;
+
+namespace _Scripts.Runtime.Combat
+{
+    public class CombatManager
+    {
+        private EncounterDataSO _encounterData;
+
+        private Dictionary<Vector3Int, Tile> _tiles = new();
+        public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
+
+        private List<Unit> _deadUnits = new();
+
+        public TurnOrderQueue TurnOrderQueue { get; }
+
+        public CombatManager(EncounterDataSO encounterData, GlobalUnitTurnPrioritySO globalUnitTurnPriority, int predictedTurnsPerUnit)
+        {
+            _encounterData = encounterData;
+            
+            InitializeTiles();
+            TurnOrderQueue = new TurnOrderQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
+        }
+
+        public void Dispose()
+        {
+            foreach (Tile tile in _tiles.Values)
+                tile.Dispose();
+            
+            foreach (Unit unit in _deadUnits)
+                unit.Dispose();
+        }
+
+        /// <summary>
+        /// Creates runtime tiles at the encounter's cube coordinates and populates them with new unit instances.
+        /// Skips missing unit data and logs a warning when a tile cannot accept a unit.
+        /// </summary>
+        private void InitializeTiles()
+        {
+            for (int tileIndex = 0; tileIndex < _encounterData.TileUnitLists.Count; tileIndex++)
+            {
+                EncounterDataSO.UnitListWrapper unitListWrapper = _encounterData.TileUnitLists[tileIndex];
+                Vector3Int cubeCoordinates = CubeTileCoordinates.GetCoordinate(tileIndex);
+                
+                Tile tile = new Tile(this, cubeCoordinates, unitListWrapper.Terrain);
+                
+                foreach (UnitDataSO unitData in unitListWrapper.Units)
+                {
+                    if (unitData == null)
+                        continue;
+                    
+                    if (!tile.TryAddUnit(new Unit(tile, unitData)))
+                        Debug.LogWarning($"Could not add {unitData.name} to tile {tileIndex}.");
+                }
+                
+                _tiles.Add(cubeCoordinates, tile);
+            }
+        }
+
+        public void StartBattle()
+        {
+            
+        }
+
+        /// <summary>
+        /// Collects all units currently on combat tiles in cube-coordinate order, preserving each tile's unit order.
+        /// Units removed from their tiles, including registered dead units, are excluded.
+        /// </summary>
+        /// <returns>A new list containing the units currently on combat tiles.</returns>
+        public List<Unit> GetAllUnits()
+        {
+            List<Unit> units = new();
+            // Keep encounter tile/unit order deterministic for enemy tie priorities.
+            foreach (Vector3Int coordinate in CubeTileCoordinates.GetAll())
+            {
+                if (_tiles.TryGetValue(coordinate, out Tile tile))
+                    units.AddRange(tile.Units);
+            }
+
+            return units;
+        }
+
+        /// <summary>
+        /// Removes a dead unit from its tile, stores it in the dead-unit list, and rebuilds the turn queue.
+        /// Leaves combat state unchanged if the unit is still alive.
+        /// </summary>
+        /// <param name="unit">The unit whose death is being registered.</param>
+        public void RegisterUnitDeath(Unit unit)
+        {
+            if (!unit.Health.IsDead)
+            {
+                Debug.LogWarning($"Unit {unit.Data.DisplayName} didn't actually die, skipping death register");
+                return;
+            }
+            
+            unit.Tile.RemoveUnit(unit);
+            _deadUnits.Add(unit);
+            
+            TurnOrderQueue.UpdateQueue();
+        }
+    }
+}

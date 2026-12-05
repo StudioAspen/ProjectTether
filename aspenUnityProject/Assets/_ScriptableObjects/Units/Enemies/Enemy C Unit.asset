@@ -10,26 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073ee5bcce3e4b62abb4f4f0423d32d3, type: 3}
-  m_Name: Ally Unit
+  m_Name: Enemy C Unit
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.UnitDataSO
-  <DisplayName>k__BackingField: Ally
+  <DisplayName>k__BackingField: Enemy C
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
   <Prefab>k__BackingField: {fileID: 0}
-  <Faction>k__BackingField: 1
+  <Faction>k__BackingField: 2
   _baseStats:
     _serializedList:
     - Key: 0
-      Value: 0
+      Value: 10
     - Key: 1
-      Value: 0
+      Value: 10
     - Key: 2
-      Value: 0
+      Value: 10
     - Key: 3
-      Value: 0
+      Value: 10
     - Key: 4
-      Value: 0
+      Value: 10
     - Key: 5
-      Value: 0
+      Value: 15
     - Key: 6
-      Value: 0
+      Value: 10

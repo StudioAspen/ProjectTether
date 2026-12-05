@@ -19,6 +19,10 @@ namespace _Scripts.Runtime.Combat
             CurrentValue = MaxValue.GetIntValue();
         }
 
+        /// <summary>
+        /// Takes damage and handles death if current health drops to 0 or lower
+        /// </summary>
+        /// <param name="damage">The damage to take</param>
         public void TakeDamage(int damage)
         {
             if (IsDead)
@@ -37,6 +41,10 @@ namespace _Scripts.Runtime.Combat
             }
         }
 
+        /// <summary>
+        /// Heals for an amount
+        /// </summary>
+        /// <param name="amount">The amount to heal</param>
         public void Heal(int amount)
         {
             if (IsDead)
@@ -49,6 +57,14 @@ namespace _Scripts.Runtime.Combat
             OnHeal?.Invoke(amount);
             if (CurrentValue >= MaxValue.GetIntValue())
                 CurrentValue = MaxValue.GetIntValue();
+        }
+
+        /// <summary>
+        /// Kills by taking remaining current health damage
+        /// </summary>
+        public void Kill()
+        {
+            TakeDamage(CurrentValue);
         }
     }
 }

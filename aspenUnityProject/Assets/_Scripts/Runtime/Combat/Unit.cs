@@ -16,7 +16,6 @@ namespace _Scripts.Runtime.Combat
         
         public StatusEffectContainer<Unit> StatusEffects { get; private set; }
         
-
         public Unit(Tile tile, UnitDataSO data)
         {
             Tile = tile;
@@ -30,8 +29,22 @@ namespace _Scripts.Runtime.Combat
             }
             
             Health = new Health(_stats[Stat.HP]);
+            Health.OnDeath += OnDeath;
             
             StatusEffects = new StatusEffectContainer<Unit>(this);
+        }
+
+        public void Dispose()
+        {
+            Health.OnDeath -= OnDeath;
+        }
+
+        /// <summary>
+        /// Called when current health reaches 0
+        /// </summary>
+        private void OnDeath()
+        {
+            Tile.CombatManager.RegisterUnitDeath(this);
         }
     }
 }

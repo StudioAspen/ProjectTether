@@ -14,6 +14,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             _owner = owner;
         }
 
+        /// <summary>
+        /// Creates a runtime copy of the supplied effect and adds it to this container.
+        /// Initializes the copy with this container's owner and the supplied source, invoking OnApply.
+        /// </summary>
+        /// <typeparam name="T">The type of status effect to apply.</typeparam>
+        /// <param name="statusEffect">The effect to copy for this application.</param>
+        /// <param name="source">The source responsible for applying the effect.</param>
+        /// <returns>The initialized runtime copy of the supplied effect.</returns>
         public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect<TOwner>
         {
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
@@ -23,6 +31,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             return runtimeInstance;
         }
 
+        /// <summary>
+        /// Removes the supplied runtime effect from this container, optionally invoking OnRemove afterward.
+        /// Does nothing if the effect is not in this container.
+        /// </summary>
+        /// <param name="statusEffect">The runtime effect instance to remove.</param>
+        /// <param name="triggerOnRemoveCallback">Whether to invoke OnRemove after removal. Defaults to true.</param>
         public void RemoveStatusEffect(StatusEffect<TOwner> statusEffect, bool triggerOnRemoveCallback = true)
         {
             if (!_effects.Remove(statusEffect))

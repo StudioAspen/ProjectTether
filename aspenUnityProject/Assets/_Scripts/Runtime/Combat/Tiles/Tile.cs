@@ -16,6 +16,11 @@ namespace _Scripts.Runtime.Combat.Tiles
         public IReadOnlyList<Unit> Units => _units;
         
         public Faction CurrentFaction { get; private set; }
+
+        /// <summary>
+        /// Override that controls whether units can be added to this tile
+        /// </summary>
+        public bool IsUnitAcceptanceOverridden { get; private set; }
         
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
@@ -48,6 +53,9 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// <returns>True if the unit was added, or false if the tile is full or has an incompatible faction.</returns>
         public bool TryAddUnit(Unit unit)
         {
+            if (IsUnitAcceptanceOverridden)
+                return false;
+            
             if (CurrentFaction != Faction.Neutral && CurrentFaction != unit.Data.Faction)
                 return false;
             
@@ -92,6 +100,11 @@ namespace _Scripts.Runtime.Combat.Tiles
             RemoveUnit(unit);
             unit.NotifyMove(targetTile);
             return true;
+        }
+
+        public void OverrideUnitAcceptance(bool isUnitAcceptanceOverridden)
+        {
+            IsUnitAcceptanceOverridden = isUnitAcceptanceOverridden;
         }
     }
 }

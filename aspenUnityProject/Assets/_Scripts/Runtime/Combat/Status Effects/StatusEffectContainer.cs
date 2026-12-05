@@ -5,9 +5,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects
     public class StatusEffectContainer<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
         private readonly TOwner _owner;
-        private List<StatusEffect<TOwner>> _effects = new();
+        private List<StatusEffectSO<TOwner>> _effects = new();
         
-        public IReadOnlyList<StatusEffect<TOwner>> Effects => _effects;
+        public IReadOnlyList<StatusEffectSO<TOwner>> Effects => _effects;
 
         public StatusEffectContainer(TOwner owner)
         {
@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// <param name="statusEffect">The effect to copy for this application.</param>
         /// <param name="source">The source responsible for applying the effect.</param>
         /// <returns>The initialized runtime copy of the supplied effect.</returns>
-        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect<TOwner>
+        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffectSO<TOwner>
         {
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
             _effects.Add(runtimeInstance);
@@ -32,18 +32,37 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         }
 
         /// <summary>
-        /// Removes the supplied runtime effect from this container, optionally invoking OnRemove afterward.
+        /// Removes the supplied runtime effect, optionally invoking OnRemove before destroying the clone.
         /// Does nothing if the effect is not in this container.
         /// </summary>
         /// <param name="statusEffect">The runtime effect instance to remove.</param>
         /// <param name="triggerOnRemoveCallback">Whether to invoke OnRemove after removal. Defaults to true.</param>
-        public void RemoveStatusEffect(StatusEffect<TOwner> statusEffect, bool triggerOnRemoveCallback = true)
+        public void RemoveStatusEffect(StatusEffectSO<TOwner> statusEffect, bool triggerOnRemoveCallback = true)
         {
             if (!_effects.Remove(statusEffect))
                 return;
     
-            if (triggerOnRemoveCallback)
-                statusEffect.OnRemove();
+            // Try-block to ensure that if the status effect throws exception when removed, it's still destroyed
+            try
+            {
+                if (triggerOnRemoveCallback)
+                    statusEffect.OnRemove();
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(statusEffect);
+            }
+        }
+
+        /// <summary>
+        /// Destroys all remaining runtime clones without invoking OnRemove during owner teardown.
+        /// </summary>
+        public void Dispose()
+        {
+            foreach (StatusEffectSO<TOwner> effect in _effects)
+                UnityEngine.Object.Destroy(effect);
+
+            _effects.Clear();
         }
     }
 }

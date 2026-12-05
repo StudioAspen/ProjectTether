@@ -37,6 +37,7 @@ namespace _Scripts.Runtime.Combat
         public void Dispose()
         {
             Health.OnDeath -= OnDeath;
+            StatusEffects.Dispose();
         }
 
         /// <summary>

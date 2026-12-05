@@ -14,71 +14,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.EncounterSO
   _tileUnitLists:
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 11400000, guid: 6e97e4e30cf04504d8ed51dfb8a75b31, type: 2}
   - Units:
     - {fileID: 11400000, guid: 00a0f96d354f2d44c95e3391ca6e3002, type: 2}
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units:
     - {fileID: 11400000, guid: 0cb739adfd18fe041a0576e5807cba02, type: 2}
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units:
     - {fileID: 11400000, guid: 5f26a55ce2fb32a4f9357667d5284ed6, type: 2}
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units:
     - {fileID: 11400000, guid: 639853b0c28f57049ab8607109930915, type: 2}
     - {fileID: 11400000, guid: 75b29d147b02bed46b71acb3c9269657, type: 2}
     - {fileID: 11400000, guid: ae6129f5cde380a46a8f7dba865b3bca, type: 2}
     - {fileID: 11400000, guid: 593219f3c4d18de4d82bc55b87cc2e55, type: 2}
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
+    Terrain: {fileID: 0}
   - Units: []
-    Terrain:
-      rid: -2
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    Terrain: {fileID: 0}

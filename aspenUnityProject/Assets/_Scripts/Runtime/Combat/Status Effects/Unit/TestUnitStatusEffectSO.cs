@@ -1,6 +1,6 @@
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit
 {
-    public class TestUnitStatusEffect : StatusEffect<Combat.Unit>
+    public class TestUnitStatusEffectSO : StatusEffectSO<Combat.Unit>
     {
         private protected override void OnApply()
         {

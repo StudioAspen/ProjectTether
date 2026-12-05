@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Status_Effects.Terrain;
 using Sirenix.OdinInspector;
 #if UNITY_EDITOR
 using Sirenix.OdinInspector.Editor;
@@ -7,7 +8,6 @@ using Sirenix.Utilities.Editor;
 using UnityEditor;
 #endif
 using UnityEngine;
-using Terrain = _Scripts.Runtime.Combat.Status_Effects.Terrain.Terrain;
 
 namespace _Scripts.Runtime.Combat.Encounter
 {
@@ -31,7 +31,7 @@ namespace _Scripts.Runtime.Combat.Encounter
         {
             public List<UnitDataSO> Units = new();
 
-            [SerializeReference] public Terrain Terrain;
+            [InlineEditor(InlineEditorObjectFieldModes.Foldout)] public TerrainSO Terrain;
 
             public bool HasTerrain => Terrain != null;
 

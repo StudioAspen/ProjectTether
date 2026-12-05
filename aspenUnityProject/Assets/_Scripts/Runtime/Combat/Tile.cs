@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Status_Effects;
+using _Scripts.Runtime.Combat.Status_Effects.Terrain;
 using UnityEngine;
-using Terrain = _Scripts.Runtime.Combat.Status_Effects.Terrain.Terrain;
 
 namespace _Scripts.Runtime.Combat
 {
@@ -18,9 +18,9 @@ namespace _Scripts.Runtime.Combat
         
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
-        private Terrain _terrain;
+        private TerrainSO _terrain;
 
-        public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, Terrain terrain)
+        public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, TerrainSO terrain)
         {
             CombatManager = combatManager;
             CubeCoordinates = cubeCoordinates;
@@ -34,6 +34,9 @@ namespace _Scripts.Runtime.Combat
         {
             foreach (Unit unit in _units)
                 unit.Dispose();
+
+            StatusEffects.Dispose();
+            _terrain = null;
         }
 
         /// <summary>

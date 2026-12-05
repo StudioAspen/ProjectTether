@@ -54,7 +54,9 @@ namespace _Scripts.Runtime.Combat.Tiles
             if (_units.Count >= EncounterDataSO.TileMaxUnits)
                 return false;
 
+            unit.SetTile(this);
             _units.Add(unit);
+            
             CurrentFaction = unit.Data.Faction;
             return true;
         }
@@ -78,12 +80,18 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// </summary>
         /// <param name="unit">The unit to transfer from this tile.</param>
         /// <param name="targetTile">The tile that should receive the unit.</param>
-        public void MoveUnit(Unit unit, Tile targetTile)
+        /// <returns>Whether the move was successful</returns>
+        public bool MoveUnit(Unit unit, Tile targetTile)
         {
+            if (targetTile == this)
+                return false;
+            
             if (!targetTile.TryAddUnit(unit))
-                return;
+                return false;
             
             RemoveUnit(unit);
+            unit.NotifyMove(targetTile);
+            return true;
         }
     }
 }

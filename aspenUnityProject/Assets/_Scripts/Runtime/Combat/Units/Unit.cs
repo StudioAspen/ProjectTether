@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
@@ -6,7 +7,7 @@ namespace _Scripts.Runtime.Combat.Units
 {
     public class Unit : IStatusEffectOwner<Unit>, IStatusEffectSource
     {
-        public readonly Tile Tile;
+        public Tile Tile { get; private set; }
         
         public UnitDataSO Data { get; private set; }
         
@@ -17,9 +18,12 @@ namespace _Scripts.Runtime.Combat.Units
         
         public StatusEffectContainer<Unit> StatusEffects { get; private set; }
         
-        public Unit(Tile tile, UnitDataSO data)
+        public event Action OnTurnStart = delegate { };
+        public event Action OnTurnEnd = delegate { };
+        public event Action<Tile> OnMove = delegate { };
+        
+        public Unit(UnitDataSO data)
         {
-            Tile = tile;
             Data = data;
             
             // Create runtime buffable stats copy from the data
@@ -41,6 +45,26 @@ namespace _Scripts.Runtime.Combat.Units
             StatusEffects.Dispose();
         }
 
+        public void SetTile(Tile tile)
+        {
+            Tile = tile;
+        }
+
+        public void NotifyTurnStarted()
+        {
+            OnTurnStart?.Invoke();
+        }
+
+        public void NotifyTurnEnded()
+        {
+            OnTurnEnd?.Invoke();
+        }
+
+        public void NotifyMove(Tile tile)
+        {
+            OnMove?.Invoke(tile);
+        }
+        
         /// <summary>
         /// Called when current health reaches 0
         /// </summary>

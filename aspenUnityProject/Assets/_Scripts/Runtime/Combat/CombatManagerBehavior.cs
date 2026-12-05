@@ -22,10 +22,16 @@ namespace _Scripts.Runtime.Combat
         
         [Header("Scene Setup")]
         [SerializeField] private List<TileBehavior> _tileBehaviors = new();
+        public IReadOnlyList<TileBehavior> TileBehaviors => _tileBehaviors;
         private List<UnitBehavior> _unitBehaviors = new();
         
+        [field: Header("Config")]
+        [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
+        [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
+        
         [Header("Debug")]
-        [ShowInInspector] private List<UnitDataSO> _debugQueue => CombatManager?.TurnOrderQueue.UnitQueue.Take(PredictedTurnsPerUnit).Select(unit => unit.Data).ToList();
+        [ShowInInspector] private UnitDataSO _currentTurnUnit => CombatManager?.CurrentTurnUnit?.Data;
+        [ShowInInspector] private List<UnitDataSO> _debugQueue => CombatManager?.TurnQueue.UnitQueue.Take(PredictedTurnsPerUnit).Select(unit => unit.Data).ToList();
 
         private void Awake()
         {
@@ -63,7 +69,7 @@ namespace _Scripts.Runtime.Combat
                     continue;
                 
                 TileBehavior tileBehavior = _tileBehaviors[tileIndex];
-                tileBehavior.Init(tile);
+                tileBehavior.Init(tile, this);
 
                 for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
                 {
@@ -76,20 +82,48 @@ namespace _Scripts.Runtime.Combat
                         continue;
                     }
 
-                    Vector3 spawnPosition = tileBehavior.UnitSpawnPoints[unitIndex].position;
-                    UnitBehavior spawnedUnit = Instantiate(prefab, spawnPosition, Quaternion.LookRotation(-spawnPosition, Vector3.up));
+                    Transform spawnPoint = tileBehavior.GetAvailableUnitSpawnPoint();
+                    
+                    UnitBehavior spawnedUnit = Instantiate(prefab, spawnPoint.position, Quaternion.LookRotation(-spawnPoint.position, Vector3.up));
                     spawnedUnit.transform.SetParent(tileBehavior.transform);
                     
                     _unitBehaviors.Add(spawnedUnit);
-                    spawnedUnit.Init(unit);
+                    spawnedUnit.Init(unit, tileBehavior);
+                    tileBehavior.FillUnitSpawnPoint(spawnPoint, spawnedUnit);
                 }
             }
         }
         
-        [Button("Start Battle")]
-        public void StartBattle()
+        [Button("Start Next Turn")]
+        public void StartNextTurn()
         {
-            CombatManager?.StartBattle();
+            CombatManager?.StartNextTurn();
+        }
+
+        [Button("End Current Turn")]
+        public void EndCurrentTurn()
+        {
+            CombatManager?.EndCurrentTurn();
+        }
+
+        [Button("Move Current Unit")]
+        public void MoveCurrentUnit(CubeCoordinateDirections direction)
+        {
+            Unit currentUnit = CombatManager?.CurrentTurnUnit;
+            if (currentUnit == null)
+            {
+                Debug.LogWarning($"Current turn unit is null");
+                return;
+            }
+            
+            Vector3Int targetTileCoordinates = currentUnit.Tile.CubeCoordinates + direction.Vector();
+            if (!CombatManager.Tiles.TryGetValue(targetTileCoordinates, out Tile targetTile))
+            {
+                Debug.LogWarning($"Move target tile coordinate is null");
+                return;
+            }
+            
+            CombatManager?.MoveUnit(CombatManager.CurrentTurnUnit, targetTile);
         }
     }
 }

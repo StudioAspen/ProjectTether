@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Tiles
@@ -6,13 +7,46 @@ namespace _Scripts.Runtime.Combat.Tiles
     public class TileBehavior : MonoBehaviour
     {
         public Tile Tile { get; private set; }
+        public CombatManagerBehavior CombatManagerBehavior { get; private set; }
         
         [SerializeField] private List<Transform> _unitSpawnPoints = new();
-        public IReadOnlyList<Transform> UnitSpawnPoints => _unitSpawnPoints;
+        private Dictionary<Transform, UnitBehavior> _occupiedSpawnPoints = new();
 
-        public void Init(Tile tile)
+        public void Init(Tile tile, CombatManagerBehavior combatManagerBehavior)
         {
             Tile = tile;
+            CombatManagerBehavior = combatManagerBehavior;
+            
+            foreach (Transform spawnPoint in _unitSpawnPoints)
+                _occupiedSpawnPoints.Add(spawnPoint, null);
+        }
+
+        public Transform GetAvailableUnitSpawnPoint()
+        {
+            foreach (Transform spawnPoint in _unitSpawnPoints)
+            {
+                if(_occupiedSpawnPoints[spawnPoint] == null)
+                    return spawnPoint;
+            }
+
+            return null;
+        }
+
+        public void FillUnitSpawnPoint(Transform spawnPoint, UnitBehavior unitBehavior)
+        {
+            _occupiedSpawnPoints[spawnPoint] = unitBehavior;
+        }
+
+        public void FreeUnitFromSpawnPoint(UnitBehavior unitBehavior)
+        {
+            foreach (Transform spawnPoint in _occupiedSpawnPoints.Keys)
+            {
+                if (_occupiedSpawnPoints[spawnPoint] == unitBehavior)
+                {
+                    _occupiedSpawnPoints[spawnPoint] = null;
+                    return;
+                }
+            }
         }
     }
 }

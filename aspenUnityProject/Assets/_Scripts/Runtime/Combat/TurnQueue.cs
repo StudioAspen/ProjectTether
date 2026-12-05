@@ -3,7 +3,7 @@ using _Scripts.Runtime.Combat.Units;
 
 namespace _Scripts.Runtime.Combat
 {
-    public class TurnOrderQueue
+    public class TurnQueue
     {
         private readonly CombatManager _combatManager;
         private readonly GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
@@ -17,7 +17,7 @@ namespace _Scripts.Runtime.Combat
 
         private float _currentTime;
 
-        public TurnOrderQueue(CombatManager combatManager, GlobalUnitTurnPrioritySO globalUnitTurnPriority, int predictedTurnsPerUnit)
+        public TurnQueue(CombatManager combatManager, GlobalUnitTurnPrioritySO globalUnitTurnPriority, int predictedTurnsPerUnit)
         {
             _combatManager = combatManager;
             _globalUnitTurnPriority = globalUnitTurnPriority;
@@ -71,18 +71,16 @@ namespace _Scripts.Runtime.Combat
                         unitTurnTimes.Add(turnTime, units);
                     }
                     
-                    // Sort by faction, then by the faction's global unit priority list.
-                    int insertIndex = units.BinarySearch(unit, _unitComparer);
-                    if(insertIndex < 0)
-                        insertIndex = ~insertIndex; // When item isn't found, binary search applies ~, so we need to apply it again to recover that position
-                    
-                    units.Insert(insertIndex, unit);
+                    units.Add(unit);
                 }
             }
             
             _unitQueue.Clear();
-            foreach(List<Unit> units in unitTurnTimes.Values)
+            foreach (List<Unit> units in unitTurnTimes.Values)
+            {
+                units.Sort(_unitComparer); // Sort by faction, then by the faction's global unit priority list.
                 _unitQueue.AddRange(units);
+            }
         }
 
         /// <summary>

@@ -46,7 +46,72 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.UnitBehavior
   _animator: {fileID: 1519802852040574009}
-  _idleAnimation: {fileID: -203655887218126122, guid: 3d19e6c5548dd72498274cf1c76823f6, type: 3}
+  _currentAnimationState: 0
+  _animations:
+    _serializedList:
+    - Key: 0
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 3a417969dfb51934c976bc36dcf5c805, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 1
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 3d19e6c5548dd72498274cf1c76823f6, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 2
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 3a2dc37ee0c568849bb8e2ac843ae742, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 3
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 4
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: b4a7b9150b36d3a44bcaa6a8164784b1, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 5
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 5ff9f033617fc1a47a80c6fed8f32ed1, type: 3}
+        _NormalizedStartTime: NaN
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &9206272340172680043
 PrefabInstance:
   m_ObjectHideFlags: 0

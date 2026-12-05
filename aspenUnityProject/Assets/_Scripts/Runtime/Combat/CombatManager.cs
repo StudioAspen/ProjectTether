@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Tiles;
@@ -15,14 +16,17 @@ namespace _Scripts.Runtime.Combat
 
         private List<Unit> _deadUnits = new();
 
-        public TurnOrderQueue TurnOrderQueue { get; }
+        public TurnQueue TurnQueue { get; }
+        public Unit CurrentTurnUnit { get; private set; }
+        public event Action<Unit> OnTurnStart = delegate { };
+        public event Action<Unit> OnTurnEnd = delegate { };
 
         public CombatManager(EncounterDataSO encounterData, GlobalUnitTurnPrioritySO globalUnitTurnPriority, int predictedTurnsPerUnit)
         {
             _encounterData = encounterData;
             
-            InitializeTiles();
-            TurnOrderQueue = new TurnOrderQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
+            InitializeBattlefield();
+            TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
         }
 
         public void Dispose()
@@ -38,7 +42,7 @@ namespace _Scripts.Runtime.Combat
         /// Creates runtime tiles at the encounter's cube coordinates and populates them with new unit instances.
         /// Skips missing unit data and logs a warning when a tile cannot accept a unit.
         /// </summary>
-        private void InitializeTiles()
+        private void InitializeBattlefield()
         {
             for (int tileIndex = 0; tileIndex < _encounterData.TileUnitLists.Count; tileIndex++)
             {
@@ -52,7 +56,7 @@ namespace _Scripts.Runtime.Combat
                     if (unitData == null)
                         continue;
                     
-                    if (!tile.TryAddUnit(new Unit(tile, unitData)))
+                    if (!tile.TryAddUnit(new Unit(unitData)))
                         Debug.LogWarning($"Could not add {unitData.name} to tile {tileIndex}.");
                 }
                 
@@ -60,9 +64,38 @@ namespace _Scripts.Runtime.Combat
             }
         }
 
-        public void StartBattle()
+        public void StartNextTurn()
         {
+            EndCurrentTurn();
             
+            CurrentTurnUnit = TurnQueue.ConsumeNextUnitTurn();
+            if (CurrentTurnUnit == null)
+            {
+                Debug.LogError($"Current turn has no units in queue to select from");
+                return;
+            }
+            
+            OnTurnStart?.Invoke(CurrentTurnUnit);
+            CurrentTurnUnit.NotifyTurnStarted();
+        }
+
+        public void EndCurrentTurn()
+        {
+            if (CurrentTurnUnit == null)
+                return;
+
+            CurrentTurnUnit.NotifyTurnEnded();
+            OnTurnEnd?.Invoke(CurrentTurnUnit);
+            CurrentTurnUnit = null;
+        }
+
+        public void MoveUnit(Unit unit, Tile tile)
+        {
+            if (!unit.Tile.MoveUnit(unit, tile))
+            {
+                Debug.LogWarning($"Failed to move unit {unit.Data.DisplayName} to tile at {tile.CubeCoordinates}");
+                return;
+            }
         }
 
         /// <summary>
@@ -99,7 +132,7 @@ namespace _Scripts.Runtime.Combat
             unit.Tile.RemoveUnit(unit);
             _deadUnits.Add(unit);
             
-            TurnOrderQueue.UpdateQueue();
+            TurnQueue.UpdateQueue();
         }
     }
 }

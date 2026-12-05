@@ -47,7 +47,7 @@ namespace _Scripts.Runtime.Combat.Tiles
 
             for (int ring = 1; ring <= Radius; ring++)
             {
-                current += CubeCoordinateDirections.NE.Vector();
+                current += CubeCoordinateDirections.E.Vector();
                 coordinates.Add(current);
 
                 for (int southEastSteps = ring - 1; southEastSteps > 0; southEastSteps--)
@@ -56,7 +56,7 @@ namespace _Scripts.Runtime.Combat.Tiles
                     coordinates.Add(current);
                 }
 
-                for (int direction = (int)CubeCoordinateDirections.S; direction < 6; direction++)
+                for (int direction = (int)CubeCoordinateDirections.SW; direction < 6; direction++)
                 {
                     for (int steps = ring; steps > 0; steps--)
                     {

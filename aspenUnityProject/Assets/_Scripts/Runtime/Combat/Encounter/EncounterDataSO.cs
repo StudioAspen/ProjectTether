@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Status_Effects;
-using LBG;
 using Sirenix.OdinInspector;
 #if UNITY_EDITOR
 using Sirenix.OdinInspector.Editor;
@@ -9,6 +7,7 @@ using Sirenix.Utilities.Editor;
 using UnityEditor;
 #endif
 using UnityEngine;
+using Terrain = _Scripts.Runtime.Combat.Status_Effects.Terrain.Terrain;
 
 namespace _Scripts.Runtime.Combat.Encounter
 {
@@ -32,10 +31,9 @@ namespace _Scripts.Runtime.Combat.Encounter
         {
             public List<UnitDataSO> Units = new();
 
-            [SerializeReference, SubclassSelector(DrawBoxForListElements = true)]
-            public List<StatusEffect<Tile>> Terrain = new();
+            [SerializeReference] public Terrain Terrain;
 
-            public bool HasTerrain => Terrain != null && Terrain.Exists(effect => effect != null);
+            public bool HasTerrain => Terrain != null;
 
             public Faction CurrentFaction
             {
@@ -315,8 +313,6 @@ namespace _Scripts.Runtime.Combat.Encounter
                     _tileUnitLists[i] = listWrapper = new UnitListWrapper();
                 if (listWrapper.Units == null)
                     listWrapper.Units = new List<UnitDataSO>();
-                if (listWrapper.Terrain == null)
-                    listWrapper.Terrain = new List<StatusEffect<Tile>>();
 
                 // Truncate the list if more than TILE_MAX_UNITS
                 if (listWrapper.Units.Count > TileMaxUnits)

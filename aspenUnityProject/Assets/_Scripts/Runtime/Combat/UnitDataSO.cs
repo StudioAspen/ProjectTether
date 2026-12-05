@@ -20,7 +20,12 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField] public Faction Faction { get; private set; } = Faction.Neutral;
         
         [SerializeField, SerializedDictionary("Stat", "Base Value",
-            Order = SerializedDictionaryOrder.EnumDeclaration, AllowAdd = false, AllowRemove = false, AutoPopulateEnum = true)]
+            Order = SerializedDictionaryOrder.EnumDeclaration,
+            AllowAdd = false, 
+            AllowRemove = false, 
+            AutoPopulateEnum = true,
+            ReadOnlyKeys = true
+            )]
         private SerializedDictionary<Stat, int> _baseStats = new();
         public IReadOnlyDictionary<Stat, int> BaseStats => _baseStats;
     }

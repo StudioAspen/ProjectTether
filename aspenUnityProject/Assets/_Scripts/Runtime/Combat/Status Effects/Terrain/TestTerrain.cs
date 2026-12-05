@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Terrain
 {
-    public class TestTerrainStatusEffect : StatusEffect<Tile>
+    [System.Serializable]
+    public class TestTerrain : Terrain
     {
         [SerializeField] private float _testFloat;
         

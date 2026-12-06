@@ -92,20 +92,20 @@ namespace AYellowpaper.SerializedCollections
                 return false;
 
             var entries = new List<SerializedKeyValuePair<TKey, TValue>>(_dictionary._serializedList);
-            var enumKeys = typeof(TKey).IsEnum
+            var enumFields = typeof(TKey).IsEnum
                 ? typeof(TKey).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                    .OrderBy(field => field.MetadataToken).Select(field => (TKey)field.GetValue(null)).Distinct().ToArray()
-                : new TKey[0];
+                    .OrderBy(field => field.MetadataToken).ToArray()
+                : new System.Reflection.FieldInfo[0];
+            var enumNames = enumFields.Select(field => field.Name).ToList();
+            var enumValues = enumFields.Select(field => (TKey)field.GetValue(null)).ToList();
+            var enumKeys = enumValues.Distinct().ToArray();
+            bool synchronizeEnum = settings.AutoPopulateEnum && typeof(TKey).IsEnum;
+            bool schemaChanged = synchronizeEnum &&
+                (!enumNames.SequenceEqual(_dictionary._enumKeyNames) ||
+                 !enumValues.SequenceEqual(_dictionary._enumKeyValues));
 
-            if (settings.AutoPopulateEnum)
-            {
-                var existingKeys = new HashSet<TKey>(entries.Select(entry => entry.Key));
-                foreach (var key in enumKeys)
-                {
-                    if (existingKeys.Add(key))
-                        entries.Add(new SerializedKeyValuePair<TKey, TValue>(key, default));
-                }
-            }
+            if (synchronizeEnum)
+                entries = SynchronizeEnumEntries(entries, enumNames, enumValues);
 
             switch (settings.Order)
             {
@@ -121,13 +121,59 @@ namespace AYellowpaper.SerializedCollections
                     break;
             }
 
-            if (entries.SequenceEqual(_dictionary._serializedList))
+            if (!schemaChanged && entries.SequenceEqual(_dictionary._serializedList))
                 return false;
 
             beforeChange?.Invoke();
             _dictionary._serializedList = entries;
+            if (synchronizeEnum)
+            {
+                _dictionary._enumKeyNames = enumNames;
+                _dictionary._enumKeyValues = enumValues;
+            }
             _dictionary.OnAfterDeserialize();
             return true;
+        }
+
+        private List<SerializedKeyValuePair<TKey, TValue>> SynchronizeEnumEntries(
+            List<SerializedKeyValuePair<TKey, TValue>> entries, List<string> names, List<TKey> values)
+        {
+            var currentByName = names.Select((name, index) => (name, value: values[index]))
+                .ToDictionary(pair => pair.name, pair => pair.value);
+            var validKeys = new HashSet<TKey>(values);
+            var previousNames = new HashSet<string>(_dictionary._enumKeyNames);
+            var previousByValue = _dictionary._enumKeyValues
+                .Select((value, index) => (value, name: _dictionary._enumKeyNames[index]))
+                .GroupBy(pair => pair.value).ToDictionary(group => group.Key, group => group.Select(pair => pair.name));
+            // A new name at the same numeric key is treated as a rename. A surviving name
+            // that moved into a removed member's numeric key must keep its own value instead.
+            var renamedKeys = new HashSet<TKey>(names.Select((name, index) => (name, value: values[index]))
+                .Where(pair => !previousNames.Contains(pair.name)).Select(pair => pair.value));
+            var result = new List<SerializedKeyValuePair<TKey, TValue>>();
+            var seen = new HashSet<TKey>();
+            foreach (var entry in entries)
+            {
+                var key = entry.Key;
+                if (previousByValue.TryGetValue(key, out var oldNames))
+                {
+                    var survivingName = oldNames.FirstOrDefault(currentByName.ContainsKey);
+                    if (survivingName != null)
+                        key = currentByName[survivingName];
+                    else if (!renamedKeys.Contains(key))
+                        continue;
+                }
+
+                if (validKeys.Contains(key) && seen.Add(key))
+                    result.Add(new SerializedKeyValuePair<TKey, TValue>(key, entry.Value));
+            }
+
+            foreach (var key in values)
+            {
+                if (seen.Add(key))
+                    result.Add(new SerializedKeyValuePair<TKey, TValue>(key, default));
+            }
+
+            return result;
         }
 
         private static IComparer<TKey> GetKeyComparer()

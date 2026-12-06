@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
 {
-    [CreateAssetMenu(fileName = "Global Unit Turn Priority", menuName = "Scriptable Objects/Combat/Global Unit Turn Priority")]
+    [CreateAssetMenu(fileName = "Global Unit Turn Priority", menuName = "Scriptable Objects/Combat/Global/Unit Turn Priority")]
     public class GlobalUnitTurnPrioritySO : ScriptableObject
     {
         [InfoBox("Higher priority units are at the top, lower are at the bottom. Units not specified here will default to an unpredictable order.")]

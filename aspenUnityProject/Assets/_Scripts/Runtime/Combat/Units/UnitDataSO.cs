@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Classes;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Units
 {
-    [CreateAssetMenu(fileName = "New Unit", menuName = "Scriptable Objects/Combat/Unit Data")]
+    [CreateAssetMenu(fileName = "New Unit", menuName = "Scriptable Objects/Combat/Unit")]
     public class UnitDataSO : ScriptableObject
     {
         [field: Header("Display")]
@@ -28,5 +29,7 @@ namespace _Scripts.Runtime.Combat.Units
             )]
         private SerializedDictionary<Stat, int> _baseStats = new();
         public IReadOnlyDictionary<Stat, int> BaseStats => _baseStats;
+        
+        [field: SerializeField] public ClassData DefaultClassData { get; private set; }
     }
 }

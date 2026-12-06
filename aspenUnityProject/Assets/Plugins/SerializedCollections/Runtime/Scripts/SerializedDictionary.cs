@@ -12,6 +12,13 @@ namespace AYellowpaper.SerializedCollections
         internal List<SerializedKeyValuePair<TKey, TValue>> _serializedList = new List<SerializedKeyValuePair<TKey, TValue>>();
         
 #if UNITY_EDITOR
+        // The previous enum declaration lets auto-population preserve values when implicit
+        // numeric keys shift after an insertion, removal, or reorder of enum members.
+        [SerializeField, HideInInspector]
+        internal List<string> _enumKeyNames = new List<string>();
+        [SerializeField, HideInInspector]
+        internal List<TKey> _enumKeyValues = new List<TKey>();
+
         internal IKeyable LookupTable
         {
             get
@@ -32,6 +39,8 @@ namespace AYellowpaper.SerializedCollections
 #if UNITY_EDITOR
             foreach (var kvp in serializedDictionary._serializedList)
                 _serializedList.Add(new SerializedKeyValuePair<TKey, TValue>(kvp.Key, kvp.Value));
+            _enumKeyNames.AddRange(serializedDictionary._enumKeyNames);
+            _enumKeyValues.AddRange(serializedDictionary._enumKeyValues);
 #endif
         }
 

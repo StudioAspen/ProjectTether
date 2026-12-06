@@ -25,10 +25,6 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Speed: Determines turn order
         /// </summary>
-        SPE,
-        /// <summary>
-        /// Luck
-        /// </summary>
-        LCK
+        SPE
     }
 }

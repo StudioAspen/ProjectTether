@@ -94,19 +94,19 @@ namespace _Scripts.Runtime.Combat
             }
         }
         
-        [Button("Start Next Turn")]
+        [Button("Start Next Turn", ButtonSizes.Large)]
         public void StartNextTurn()
         {
             CombatManager?.StartNextTurn();
         }
 
-        [Button("End Current Turn")]
+        [Button("End Current Turn", ButtonSizes.Large), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
         public void EndCurrentTurn()
         {
             CombatManager?.EndCurrentTurn();
         }
 
-        [Button("Move Current Unit")]
+        [Button("Move Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
         public void MoveCurrentUnit(CubeCoordinateDirections direction)
         {
             Unit currentUnit = CombatManager?.CurrentTurnUnit;

@@ -91,11 +91,13 @@ namespace _Scripts.Runtime.Combat
 
         public void MoveUnit(Unit unit, Tile tile)
         {
-            if (!unit.Tile.MoveUnit(unit, tile))
+            if (!unit.Tile.TryTransferUnit(unit, tile))
             {
                 Debug.LogWarning($"Failed to move unit {unit.Data.DisplayName} to tile at {tile.CubeCoordinates}");
                 return;
             }
+            
+            unit.NotifyMove(tile);
         }
 
         /// <summary>

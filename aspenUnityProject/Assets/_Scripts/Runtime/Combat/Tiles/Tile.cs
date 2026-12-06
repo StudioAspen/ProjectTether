@@ -18,14 +18,14 @@ namespace _Scripts.Runtime.Combat.Tiles
         public Faction CurrentFaction { get; private set; }
 
         /// <summary>
-        /// Override that controls whether units can be added to this tile
+        /// Whether this tile is closed to arriving units
         /// </summary>
-        public bool IsUnitAcceptanceOverridden { get; private set; }
+        public bool IsUnitAcceptanceBlocked { get; private set; }
         
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
         private TerrainSO _terrain;
-
+        
         public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, TerrainSO terrain)
         {
             CombatManager = combatManager;
@@ -35,7 +35,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             if (terrain != null)
                 _terrain = StatusEffects.ApplyStatusEffect(terrain, this);
         }
-
+        
         public void Dispose()
         {
             foreach (Unit unit in _units)
@@ -46,14 +46,15 @@ namespace _Scripts.Runtime.Combat.Tiles
         }
 
         /// <summary>
-        /// Adds a unit if this tile has capacity and is neutral or matches the unit's faction.
-        /// Sets this tile's faction to the added unit's faction on success.
+        /// Checks whether this tile has room for the unit, allows its faction, and is open to arrivals.
+        /// Use this to help show possible destinations before a move. It does not move the unit.
+        /// Turn and movement rules still need to be checked separately.
         /// </summary>
-        /// <param name="unit">The unit to add to this tile.</param>
-        /// <returns>True if the unit was added, or false if the tile is full or has an incompatible faction.</returns>
-        public bool TryAddUnit(Unit unit)
+        /// <param name="unit">The unit that would enter this tile.</param>
+        /// <returns>True if the tile can take the unit; otherwise, false.</returns>
+        public bool CanAcceptUnit(Unit unit)
         {
-            if (IsUnitAcceptanceOverridden)
+            if (IsUnitAcceptanceBlocked)
                 return false;
             
             if (CurrentFaction != Faction.Neutral && CurrentFaction != unit.Data.Faction)
@@ -62,49 +63,88 @@ namespace _Scripts.Runtime.Combat.Tiles
             if (_units.Count >= EncounterDataSO.TileMaxUnits)
                 return false;
 
-            unit.SetTile(this);
-            _units.Add(unit);
-            
-            CurrentFaction = unit.Data.Faction;
+            return true;
+        }
+        
+        /// <summary>
+        /// Places a unit on this tile if there is room, its faction is allowed, and arrivals are not blocked.
+        /// Use this when setting up an encounter or adding a new unit to the battlefield.
+        /// For a unit already on a tile, use TryTransferUnit on its current tile instead.
+        /// </summary>
+        /// <param name="unit">The unit to place on this tile.</param>
+        /// <returns>True if the unit was placed; false if this tile cannot take it.</returns>
+        public bool TryAddUnit(Unit unit)
+        {
+            if (!CanAcceptUnit(unit))
+                return false;
+
+            AddUnitUnchecked(unit);
             return true;
         }
 
         /// <summary>
-        /// Removes the supplied unit from this tile's unit list if present.
-        /// Resets this tile's faction to neutral when no units remain.
+        /// Records that the unit is on this tile and makes the tile share its faction.
+        /// Used inside TryAddUnit and TryTransferUnit after their checks have passed.
         /// </summary>
-        /// <param name="unit">The unit to remove from this tile.</param>
+        /// <param name="unit">The unit that has already been approved to enter this tile.</param>
+        private void AddUnitUnchecked(Unit unit)
+        {
+            _units.Add(unit);
+            unit.SetTile(this);
+            
+            CurrentFaction = unit.Data.Faction;
+        }
+
+        /// <summary>
+        /// Takes the unit off this tile and clears its recorded location. An empty tile becomes neutral.
+        /// Call this when a unit dies or as part of transferring it to another tile.
+        /// If the unit is not on this tile, nothing changes.
+        /// </summary>
+        /// <param name="unit">The unit to take off this tile.</param>
         public void RemoveUnit(Unit unit)
         {
-            _units.Remove(unit);
+            if (!_units.Remove(unit))
+                return;
+            
+            unit.SetTile(null);
             
             if(_units.Count == 0)
                 CurrentFaction = Faction.Neutral;
         }
         
         /// <summary>
-        /// Attempts to add the unit to the target tile, then removes it from this tile if accepted.
-        /// Leaves this tile's unit list unchanged if the target tile rejects the unit.
+        /// Moves a unit from this tile to another tile, keeping both tiles and the unit's recorded location in agreement.
+        /// Call this on the unit's current tile from CombatManager after checking the turn and movement rules.
+        /// If the unit is not here, the destination is this tile, or the destination cannot take it, nothing changes.
         /// </summary>
-        /// <param name="unit">The unit to transfer from this tile.</param>
-        /// <param name="targetTile">The tile that should receive the unit.</param>
-        /// <returns>Whether the move was successful</returns>
-        public bool MoveUnit(Unit unit, Tile targetTile)
+        /// <param name="unit">The unit moving off this tile.</param>
+        /// <param name="destinationTile">The tile the unit should move to.</param>
+        /// <returns>True if the unit changed tiles; otherwise, false.</returns>
+        public bool TryTransferUnit(Unit unit, Tile destinationTile)
         {
-            if (targetTile == this)
+            if (destinationTile == this)
+                return false;
+
+            if (unit.Tile != this || !_units.Contains(unit)) // If unit isn't part of this tile
                 return false;
             
-            if (!targetTile.TryAddUnit(unit))
+            if (!destinationTile.CanAcceptUnit(unit))
                 return false;
             
             RemoveUnit(unit);
-            unit.NotifyMove(targetTile);
+            destinationTile.AddUnitUnchecked(unit);
+            
             return true;
         }
 
-        public void OverrideUnitAcceptance(bool isUnitAcceptanceOverridden)
+        /// <summary>
+        /// Closes or reopens this tile to arriving units. Units already here stay where they are.
+        /// Use this when you need to block entry or lift that block.
+        /// </summary>
+        /// <param name="isUnitAcceptanceBlocked">True to block arrivals, false to allow validated arrivals.</param>
+        public void OverrideUnitAcceptance(bool isUnitAcceptanceBlocked)
         {
-            IsUnitAcceptanceOverridden = isUnitAcceptanceOverridden;
+            IsUnitAcceptanceBlocked = isUnitAcceptanceBlocked;
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using UnityEngine;

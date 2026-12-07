@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Global_Config
 {
     [CreateAssetMenu(fileName = "Global Tier Multipliers", menuName = "Scriptable Objects/Combat/Global/Tier Multipliers")]
     public class GlobalTierMultipliersSO : ScriptableObject

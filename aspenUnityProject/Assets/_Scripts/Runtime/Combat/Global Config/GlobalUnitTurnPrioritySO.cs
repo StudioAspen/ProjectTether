@@ -3,7 +3,7 @@ using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Global_Config
 {
     [CreateAssetMenu(fileName = "Global Unit Turn Priority", menuName = "Scriptable Objects/Combat/Global/Unit Turn Priority")]
     public class GlobalUnitTurnPrioritySO : ScriptableObject

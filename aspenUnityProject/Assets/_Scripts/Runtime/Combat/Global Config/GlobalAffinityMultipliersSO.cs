@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Global_Config
 {
     [CreateAssetMenu(fileName = "Global Affinity Multipliers", menuName = "Scriptable Objects/Combat/Global/Affinity Multipliers")]
     public class GlobalAffinityMultipliersSO : ScriptableObject

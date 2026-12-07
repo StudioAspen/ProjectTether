@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Global_Config
 {
     [CreateAssetMenu(fileName = "Global Damage Calculation Constants", menuName = "Scriptable Objects/Combat/Global/Damage Calculation Constants")]
     public class GlobalDamageCalculationConstantsSO : ScriptableObject

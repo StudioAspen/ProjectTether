@@ -14,7 +14,7 @@ namespace _Scripts.Consystently.Essentials
     /// </summary>
     public static T Instance { get; protected set; }
 
-    protected virtual void Awake() => HandleSingleton();
+    private protected virtual void Awake() => HandleSingleton();
 
     private void HandleSingleton()
     {

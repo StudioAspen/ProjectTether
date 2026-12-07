@@ -13,7 +13,7 @@ namespace _Scripts.Runtime.Input
         public EventSystem EventSystem { get; private set; }
         public InputSystemUIInputModule UIInputModule { get; private set; }
         
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             

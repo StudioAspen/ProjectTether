@@ -258,8 +258,7 @@ namespace _Scripts.Runtime.Combat
 
         private void ExitCombat()
         {
-            GameManager.Instance.ChangeGameState(GameManager.State.Overworld);
-            GameManager.ChangeScene(GameManager.Instance.OverworldScene.Name);
+            GameManager.Instance.LoadScene(GameManager.Instance.OverworldScene.Name, GameManager.State.Overworld);
         }
     }
 }

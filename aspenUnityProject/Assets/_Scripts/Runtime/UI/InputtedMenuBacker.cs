@@ -2,12 +2,14 @@ using _Scripts.Runtime.Managers;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 namespace _Scripts.Runtime.UI
 {
     public class InputtedMenuBacker : MonoBehaviour
     {
         [SerializeField, Required] private Menu _menu;
+        [SerializeField, Required] private InputActionReference _backInputAction;
         
         [Header("Custom Behavior")]
         [SerializeField] private bool _useCustomBehavior = false;
@@ -15,15 +17,16 @@ namespace _Scripts.Runtime.UI
 
         private void OnEnable()
         {
-            InputManager.Instance.Actions.UI.Cancel.performed += Input_Cancel;
+            InputManager.Instance.GetRuntimeAction(_backInputAction).performed += Input_Back;
         }
 
         private void OnDisable()
         {
-            InputManager.Instance.Actions.UI.Cancel.performed -= Input_Cancel;
+            if(InputManager.Instance != null)
+                InputManager.Instance.GetRuntimeAction(_backInputAction).performed -= Input_Back;
         }
 
-        private void Input_Cancel(UnityEngine.InputSystem.InputAction.CallbackContext context)
+        private void Input_Back(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
             if (_useCustomBehavior)
             {

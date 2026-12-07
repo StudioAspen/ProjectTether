@@ -829,6 +829,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.UI.InputtedMenuBacker
   _menu: {fileID: 7427378818056325316}
+  _backInputAction: {fileID: 7076822877764449622, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _useCustomBehavior: 0
   _onBackInput:
     m_PersistentCalls:

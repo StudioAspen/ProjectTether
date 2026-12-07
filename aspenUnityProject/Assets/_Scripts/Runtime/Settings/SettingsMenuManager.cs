@@ -12,7 +12,7 @@ namespace _Scripts.Runtime.Settings
         [SerializeField] public Menu _menu;
         [SerializeField, ReadOnly] private List<Setting> _settings = new();
 
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
 

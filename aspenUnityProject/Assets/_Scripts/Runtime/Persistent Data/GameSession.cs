@@ -18,7 +18,7 @@ namespace _Scripts.Runtime.Persistent_Data
 
         [field: SerializeField, ReadOnly] public string CurrentOverworldEnemyId { get; private set; }
 
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             

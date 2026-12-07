@@ -36,11 +36,11 @@ namespace _Scripts.Runtime.UI
         [field: SerializeField] public UnityEvent OnFocused { get; private set; } = new();
         [field: SerializeField] public UnityEvent OnUnfocused { get; private set; } = new();
         
-        public Menu PreviousPanel { get; private set; }
+        [ShowInInspector, ReadOnly] public Menu PreviousPanel { get; private set; }
         /// <summary>
         /// Globally accessible reference to the current active panel.
         /// </summary>
-        public static Menu CurrentActiveMenu { get; private set; }
+        [ShowInInspector, ReadOnly] public static Menu CurrentActiveMenu { get; private set; }
         public static event Action<Menu> OnPanelChanged = delegate { };
 
         private void OnValidate()

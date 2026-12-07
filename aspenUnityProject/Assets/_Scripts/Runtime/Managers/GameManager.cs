@@ -3,8 +3,10 @@ using UnityEditor;
 #endif
 using UnityEngine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using _Scripts.Consystently.Essentials;
+using _Scripts.Runtime.Loading;
 using _Scripts.Runtime.Managers.Game_States;
 using Eflatun.SceneReference;
 using Sirenix.OdinInspector;
@@ -21,7 +23,8 @@ namespace _Scripts.Runtime.Managers
             Combat,
             Pause,
             Overworld,
-            OverworldInteraction
+            OverworldInteraction,
+            Loading
         }
         
         public event Action<State> OnGameStateChanged = delegate { };
@@ -37,7 +40,7 @@ namespace _Scripts.Runtime.Managers
         [field: SerializeField] public SceneReference OverworldScene { get; private set; }
         [field: SerializeField] public SceneReference BattleScene { get; private set; }
         
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             
@@ -46,6 +49,7 @@ namespace _Scripts.Runtime.Managers
             _gameStates[State.Pause] = new PauseGameState();
             _gameStates[State.Overworld] = new OverworldGameState();
             _gameStates[State.OverworldInteraction] = new OverworldInteractionGameState();
+            _gameStates[State.Loading] = new LoadingGameState();
         }
 
         private void Start()
@@ -126,7 +130,7 @@ namespace _Scripts.Runtime.Managers
             if (CurrentGameState == State.MainMenu)
                 return;
 
-            ChangeGameState(State.MainMenu);
+            LoadScene(MainMenuScene.Name, State.MainMenu);
         }
 
         public void StartGame()
@@ -134,16 +138,30 @@ namespace _Scripts.Runtime.Managers
             if (CurrentGameState != State.MainMenu)
                 return;
             
-            ChangeScene(OverworldScene.Name);
-            ChangeGameState(State.Overworld);
+            LoadScene(OverworldScene.Name, State.Overworld);
+        }
+        
+        public void LoadScene(string targetSceneName, State targetState)
+        {
+            if (CurrentGameState == State.Loading)
+                return;
+
+            if (targetState == State.Loading)
+                return;
+        
+            StartCoroutine(LoadSceneCoroutine(targetSceneName, targetState));
         }
 
-        public static void ChangeScene(string sceneName)
+        private IEnumerator LoadSceneCoroutine(string targetSceneName, State targetState)
         {
-            if (sceneName == SceneManager.GetActiveScene().name)
-                return;
-            
-            SceneManager.LoadScene(sceneName);
+            ChangeGameState(State.Loading);
+
+            yield return LoadingManager.Instance.FadeOutCoroutine();
+            yield return null; // Wait 1 frame before loading scene
+            yield return SceneManager.LoadSceneAsync(targetSceneName, LoadSceneMode.Single);
+            yield return LoadingManager.Instance.FadeInCoroutine();
+        
+            ChangeGameState(targetState);
         }
         
         public static void QuitApplication()

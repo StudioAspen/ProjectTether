@@ -1,4 +1,5 @@
 using System;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using Animancer;
@@ -71,7 +72,6 @@ namespace _Scripts.Runtime.Combat.Units
             
             Unit.OnTurnStart += OnTurnStart;
             Unit.OnTurnEnd += OnTurnEnd;
-            Unit.OnMove += OnMove;
             Unit.OnDamageTaken += OnDamageTaken;
 
             _subscribedToCombatActions = true;
@@ -87,7 +87,6 @@ namespace _Scripts.Runtime.Combat.Units
             
             Unit.OnTurnStart -= OnTurnStart;
             Unit.OnTurnEnd -= OnTurnEnd;
-            Unit.OnMove -= OnMove;
             Unit.OnDamageTaken -= OnDamageTaken;
             
             _subscribedToCombatActions = false;
@@ -123,16 +122,20 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.TurnEnd, () => ChangeAnimationState(AnimationState.Idle));
         }
         
-        private void OnMove(Tile previousTile, Tile newTile)
+        public void OnMoveActionStarted(MoveAction moveAction)
         {
             ChangeAnimationState(AnimationState.Move);
             
-            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[newTile];
+            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveAction.Tile];
             Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
-            if (targetTileSpawnPoint == null)
-                return;
             
-            targetTileBehavior.FillUnitSpawnPoint(targetTileSpawnPoint, this);
+            Vector3 destination = targetTileBehavior.transform.position;
+            if (targetTileSpawnPoint != null)
+            {
+                destination = targetTileSpawnPoint.position;
+                targetTileBehavior.FillUnitSpawnPoint(targetTileSpawnPoint, this);
+            }
+            
             TileBehavior.FreeUnitFromSpawnPoint(this);
             TileBehavior = targetTileBehavior;
 
@@ -141,21 +144,24 @@ namespace _Scripts.Runtime.Combat.Units
             
             transform.DOKill();
             transform.DORotateQuaternion(
-                Quaternion.LookRotation(targetTileSpawnPoint.position - transform.position, Vector3.up), 
+                Quaternion.LookRotation(destination - transform.position, Vector3.up), 
                 rotateDuration);
-            transform.DOMove(targetTileSpawnPoint.position, moveDuration).OnComplete(() =>
+            transform.DOMove(destination, moveDuration).OnComplete(() =>
             {
                 transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration);
                 transform.SetParent(targetTileBehavior.transform);
+                
+                Unit.CombatManager.CompletePendingAction(moveAction);
+                
                 ChangeAnimationState(AnimationState.Idle);
             });
         }
         
-        public void OnBasicAttackStarted(Unit attacker, Tile targetTile)
+        public void OnBasicAttackActionStarted(BasicAttackAction basicAttackAction)
         {
             ChangeAnimationState(AnimationState.Attack, () =>
             {
-                Unit.CombatManager.CompleteBasicAttackImpact(attacker, targetTile);
+                Unit.CombatManager.CompletePendingAction(basicAttackAction);
             });
         }
 

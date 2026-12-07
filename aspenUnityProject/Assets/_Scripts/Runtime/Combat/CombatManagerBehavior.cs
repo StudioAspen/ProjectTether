@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -128,7 +129,7 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
 
-            CombatManager.OnBasicAttackStarted += OnBasicAttackStarted;
+            CombatManager.OnActionStarted += OnActionStarted;
         }
 
         private void UnsubscribeFromCombatEvents()
@@ -136,15 +137,22 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
-            CombatManager.OnBasicAttackStarted -= OnBasicAttackStarted;
+            CombatManager.OnActionStarted -= OnActionStarted;
         }
 
-        private void OnBasicAttackStarted(Unit attacker, Tile targetTile)
+        private void OnActionStarted(CombatAction action)
         {
-            if (!_unitBehaviorsDictionary.TryGetValue(attacker, out UnitBehavior unitBehavior))
+            if (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
                 return;
             
-            unitBehavior.OnBasicAttackStarted(attacker, targetTile);
+            if (action is MoveAction moveAction)
+            {
+                unitBehavior.OnMoveActionStarted(moveAction);
+            }
+            else if (action is BasicAttackAction basicAttackAction)
+            {
+                unitBehavior.OnBasicAttackActionStarted(basicAttackAction);
+            }
         }
 
         public void CheckBattleStatus()
@@ -188,19 +196,19 @@ namespace _Scripts.Runtime.Combat
             GameManager.ChangeScene(GameManager.Instance.OverworldScene.Name);
         }
 
-        [Button("Start Next Turn", ButtonSizes.Large)]
+        [Button("Start Next Turn", ButtonSizes.Large), EnableIf("@!CombatManager?.IsPendingAction")]
         public void StartNextTurn()
         {
             CombatManager?.StartNextTurn();
         }
 
-        [Button("End Current Turn", ButtonSizes.Large), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
+        [Button("End Current Turn", ButtonSizes.Large), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction")]
         public void EndCurrentTurn()
         {
             CombatManager?.EndCurrentTurn();
         }
 
-        [Button("Move Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
+        [Button("Move Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction && CombatManager?.CurrentTurnUnit?.CanMove")]
         public void MoveCurrentUnit(CubeCoordinateDirections direction)
         {
             Unit currentUnit = CombatManager?.CurrentTurnUnit;
@@ -217,10 +225,10 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            CombatManager.MoveUnit(CombatManager.CurrentTurnUnit, targetTile);
+            CombatManager.StartAction(new MoveAction(CombatManager, CombatManager.CurrentTurnUnit, targetTile));
         }
 
-        [Button("Basic Attack Tile With Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
+        [Button("Basic Attack Tile With Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction")]
         public void BasicAttackTileWithCurrentUnit(int tileIndex)
         {
             Unit currentUnit = CombatManager?.CurrentTurnUnit;
@@ -237,7 +245,7 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            CombatManager.StartUnitBasicAttackOnTile(currentUnit, targetTile);
+            CombatManager.StartAction(new BasicAttackAction(CombatManager, currentUnit, targetTile));
         }
     }
 }

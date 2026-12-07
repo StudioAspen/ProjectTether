@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -24,8 +25,9 @@ namespace _Scripts.Runtime.Combat
         public event Action<Unit> OnTurnStart = delegate { };
         public event Action<Unit> OnTurnEnd = delegate { };
 
-        public (Unit attacker, Tile targetTile)? PendingBasicAttack { get; private set; }
-        public event Action<Unit, Tile> OnBasicAttackStarted = delegate { };
+        public CombatAction PendingAction { get; private set; }
+        public bool IsPendingAction => PendingAction != null;
+        public event Action<CombatAction> OnActionStarted = delegate { };
 
         public CombatManager(
             EncounterDataSO encounterData, 
@@ -81,6 +83,9 @@ namespace _Scripts.Runtime.Combat
 
         public void StartNextTurn()
         {
+            if (IsPendingAction)
+                return;
+            
             EndCurrentTurn();
             
             CurrentTurnUnit = TurnQueue.ConsumeNextUnitTurn();
@@ -99,47 +104,42 @@ namespace _Scripts.Runtime.Combat
             if (CurrentTurnUnit == null)
                 return;
 
+            if (IsPendingAction)
+                return;
+
             CurrentTurnUnit.EndTurn();
             OnTurnEnd?.Invoke(CurrentTurnUnit);
             CurrentTurnUnit = null;
         }
 
-        public void MoveUnit(Unit unit, Tile tile)
+        public void StartAction(CombatAction action)
         {
-            if (!unit.TryMoveTo(tile))
+            if (action == null)
+                return;
+            
+            if (IsPendingAction)
             {
-                Debug.LogWarning($"Failed to move unit {unit.Data.DisplayName} to tile at {tile.CubeCoordinates}");
+                Debug.LogWarning($"Failed to start action, {PendingAction.GetType()} is still pending");
                 return;
             }
+
+            PendingAction = action;
+            if (!action.TryBegin())
+            {
+                PendingAction = null;
+                return;
+            }
+            
+            OnActionStarted?.Invoke(action);
         }
 
-        public void StartUnitBasicAttackOnTile(Unit attacker, Tile targetTile)
+        public void CompletePendingAction(CombatAction action)
         {
-            if (!targetTile.CanBeAttackedByFaction(attacker.Data.Faction))
+            if (action == null || !ReferenceEquals(PendingAction, action))
                 return;
             
-            if (PendingBasicAttack != null)
-                return;
-
-            PendingBasicAttack = (attacker, targetTile);
-            OnBasicAttackStarted?.Invoke(attacker, targetTile);
-        }
-
-        public void CompleteBasicAttackImpact(Unit attacker, Tile targetTile)
-        {
-            if (PendingBasicAttack == null)
-                return;
-
-            if (PendingBasicAttack.Value.attacker != attacker || PendingBasicAttack.Value.targetTile != targetTile)
-                return;
-
-            PendingBasicAttack = null;
-
-            List<Unit> targetUnits = new(targetTile.Units); // Make a copy because units may be removed from death
-            foreach (Unit targetUnit in targetUnits)
-                attacker.BasicAttack(targetUnit);
-            
-            EndCurrentTurn();
+            PendingAction = null;
+            action.Complete();
         }
 
         /// <summary>

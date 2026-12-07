@@ -34,15 +34,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SecondaryToolAction",
-                    "type": "Button",
-                    "id": "5a51a696-fe30-4e58-b356-8143e315ecad",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "SwapPartyMember",
                     "type": "Value",
                     "id": "829efc11-d573-44e7-ab39-5423a0559e13",
@@ -231,12 +222,12 @@
                 },
                 {
                     "name": "",
-                    "id": "7663ba07-bdbd-439b-9dcf-7868bcfb12bc",
-                    "path": "<Mouse>/rightButton",
+                    "id": "e8381e78-8304-4295-a315-fed9472db59a",
+                    "path": "<Gamepad>/buttonSouth",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
-                    "action": "SecondaryToolAction",
+                    "action": "PrimaryToolAction",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

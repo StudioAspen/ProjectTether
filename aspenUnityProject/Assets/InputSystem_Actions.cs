@@ -120,15 +120,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""SecondaryToolAction"",
-                    ""type"": ""Button"",
-                    ""id"": ""5a51a696-fe30-4e58-b356-8143e315ecad"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
                     ""name"": ""SwapPartyMember"",
                     ""type"": ""Value"",
                     ""id"": ""829efc11-d573-44e7-ab39-5423a0559e13"",
@@ -317,12 +308,12 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
-                    ""id"": ""7663ba07-bdbd-439b-9dcf-7868bcfb12bc"",
-                    ""path"": ""<Mouse>/rightButton"",
+                    ""id"": ""e8381e78-8304-4295-a315-fed9472db59a"",
+                    ""path"": ""<Gamepad>/buttonSouth"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
-                    ""action"": ""SecondaryToolAction"",
+                    ""action"": ""PrimaryToolAction"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1273,7 +1264,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_Move = m_Player.FindAction("Move", throwIfNotFound: true);
         m_Player_Look = m_Player.FindAction("Look", throwIfNotFound: true);
         m_Player_PrimaryToolAction = m_Player.FindAction("PrimaryToolAction", throwIfNotFound: true);
-        m_Player_SecondaryToolAction = m_Player.FindAction("SecondaryToolAction", throwIfNotFound: true);
         m_Player_SwapPartyMember = m_Player.FindAction("SwapPartyMember", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -1381,7 +1371,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Move;
     private readonly InputAction m_Player_Look;
     private readonly InputAction m_Player_PrimaryToolAction;
-    private readonly InputAction m_Player_SecondaryToolAction;
     private readonly InputAction m_Player_SwapPartyMember;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -1406,10 +1395,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/PrimaryToolAction".
         /// </summary>
         public InputAction @PrimaryToolAction => m_Wrapper.m_Player_PrimaryToolAction;
-        /// <summary>
-        /// Provides access to the underlying input action "Player/SecondaryToolAction".
-        /// </summary>
-        public InputAction @SecondaryToolAction => m_Wrapper.m_Player_SecondaryToolAction;
         /// <summary>
         /// Provides access to the underlying input action "Player/SwapPartyMember".
         /// </summary>
@@ -1449,9 +1434,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @PrimaryToolAction.started += instance.OnPrimaryToolAction;
             @PrimaryToolAction.performed += instance.OnPrimaryToolAction;
             @PrimaryToolAction.canceled += instance.OnPrimaryToolAction;
-            @SecondaryToolAction.started += instance.OnSecondaryToolAction;
-            @SecondaryToolAction.performed += instance.OnSecondaryToolAction;
-            @SecondaryToolAction.canceled += instance.OnSecondaryToolAction;
             @SwapPartyMember.started += instance.OnSwapPartyMember;
             @SwapPartyMember.performed += instance.OnSwapPartyMember;
             @SwapPartyMember.canceled += instance.OnSwapPartyMember;
@@ -1475,9 +1457,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @PrimaryToolAction.started -= instance.OnPrimaryToolAction;
             @PrimaryToolAction.performed -= instance.OnPrimaryToolAction;
             @PrimaryToolAction.canceled -= instance.OnPrimaryToolAction;
-            @SecondaryToolAction.started -= instance.OnSecondaryToolAction;
-            @SecondaryToolAction.performed -= instance.OnSecondaryToolAction;
-            @SecondaryToolAction.canceled -= instance.OnSecondaryToolAction;
             @SwapPartyMember.started -= instance.OnSwapPartyMember;
             @SwapPartyMember.performed -= instance.OnSwapPartyMember;
             @SwapPartyMember.canceled -= instance.OnSwapPartyMember;
@@ -2016,13 +1995,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPrimaryToolAction(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "SecondaryToolAction" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSecondaryToolAction(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "SwapPartyMember" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

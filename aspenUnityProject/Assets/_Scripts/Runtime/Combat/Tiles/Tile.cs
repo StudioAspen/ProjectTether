@@ -146,5 +146,13 @@ namespace _Scripts.Runtime.Combat.Tiles
         {
             IsUnitAcceptanceBlocked = isUnitAcceptanceBlocked;
         }
+
+        public bool CanBeAttackedByFaction(Faction faction)
+        {
+            if (CurrentFaction == Faction.Neutral)
+                return true;
+            
+            return CurrentFaction != faction;
+        }
     }
 }

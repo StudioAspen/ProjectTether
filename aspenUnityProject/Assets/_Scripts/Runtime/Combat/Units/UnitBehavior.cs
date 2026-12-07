@@ -5,7 +5,6 @@ using Animancer;
 using AYellowpaper.SerializedCollections;
 using DG.Tweening;
 using Sirenix.OdinInspector;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Units
@@ -177,6 +176,7 @@ namespace _Scripts.Runtime.Combat.Units
             
             ChangeAnimationState(AnimationState.Death, () =>
             {
+                TileBehavior.CombatManagerBehavior.CheckBattleStatus();
                 gameObject.SetActive(false);
             });
         }

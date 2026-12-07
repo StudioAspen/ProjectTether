@@ -34,7 +34,7 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         public void UpdateQueue()
         {
-            List<Unit> allUnits = _combatManager.GetAllUnits();
+            List<Unit> allUnits = _combatManager.GetAllActiveUnits();
             
             List<Unit> activeUnits = new(_nextTurnTimes.Keys); // Use copy of keys because we are removing from the dictionary in a foreach loop
             foreach (Unit unit in activeUnits)
@@ -44,7 +44,7 @@ namespace _Scripts.Runtime.Combat
             }
             
             SortedDictionary<float, List<Unit>> unitTurnTimes = new();
-            foreach (Unit unit in _combatManager.GetAllUnits())
+            foreach (Unit unit in _combatManager.GetAllActiveUnits())
             {
                 float speed = unit.Stats[Stat.SPE].GetFloatValue();
                 if (speed <= 0)

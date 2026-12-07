@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 7471250490005971907}
   - component: {fileID: 5933066567503740418}
   - component: {fileID: 6794430390247063680}
+  - component: {fileID: 633518640536250896}
+  - component: {fileID: 7012092321598820769}
+  - component: {fileID: 2624477457073069114}
   m_Layer: 0
   m_Name: TestEnemy
   m_TagString: Untagged
@@ -61,7 +64,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a5cc301310d4405ac2310514a6ba26b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.EncounterStarter
-  _encounterData: {fileID: 0}
+  _encounterData: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
 --- !u!114 &5933066567503740418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92,22 +95,10 @@ MonoBehaviour:
   <TriggerEnter>k__BackingField:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 8420408506781043409}
-        m_TargetAssemblyTypeName: _Scripts.Runtime.Entities.Scripts.Overworld.OverworldEnemyController,
+      - m_Target: {fileID: 633518640536250896}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Confirmation.ConfirmationMenuOpener,
           Assembly-CSharp
-        m_MethodName: SetAsCurrentEncounterEnemy
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 7471250490005971907}
-        m_TargetAssemblyTypeName: _Scripts.Runtime.Combat.EncounterStarter, Assembly-CSharp
-        m_MethodName: StartEncounter
+        m_MethodName: ShowConfirmation
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -121,6 +112,19 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: _Scripts.Runtime.Overworld.CollisionDetector, Assembly-CSharp
         m_MethodName: set_enabled
         m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 7012092321598820769}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Managers.Helpers.GameStateChanger,
+          Assembly-CSharp
+        m_MethodName: ChangeState
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -156,6 +160,107 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 4
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &633518640536250896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5862138361714443643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5728adda2765476aa14f8b46c7d4550e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Confirmation.ConfirmationMenuOpener
+  _confirmationText: Start battle?
+  _noFirst: 0
+  _yesText: Yes
+  _noText: No
+  _yesAction:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8420408506781043409}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Entities.Scripts.Overworld.OverworldEnemyController,
+          Assembly-CSharp
+        m_MethodName: SetAsCurrentEncounterEnemy
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 7471250490005971907}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Combat.Encounter.EncounterStarter,
+          Assembly-CSharp
+        m_MethodName: StartEncounter
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  _noAction:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2624477457073069114}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Managers.Helpers.GameStateChanger,
+          Assembly-CSharp
+        m_MethodName: ChangeState
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 5933066567503740418}
+        m_TargetAssemblyTypeName: _Scripts.Runtime.Overworld.CollisionDetector, Assembly-CSharp
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+--- !u!114 &7012092321598820769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5862138361714443643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9a180cd774647a8af67ea510ddc9d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Managers.Helpers.GameStateChanger
+  _specifyState: 1
+  _targetState: 4
+--- !u!114 &2624477457073069114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5862138361714443643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9a180cd774647a8af67ea510ddc9d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Managers.Helpers.GameStateChanger
+  _specifyState: 1
+  _targetState: 3
 --- !u!1 &7248708554227833593
 GameObject:
   m_ObjectHideFlags: 0

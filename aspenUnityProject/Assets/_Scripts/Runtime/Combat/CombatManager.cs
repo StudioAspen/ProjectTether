@@ -115,6 +115,9 @@ namespace _Scripts.Runtime.Combat
 
         public void StartUnitBasicAttackOnTile(Unit attacker, Tile targetTile)
         {
+            if (!targetTile.CanBeAttackedByFaction(attacker.Data.Faction))
+                return;
+            
             if (PendingBasicAttack != null)
                 return;
 
@@ -144,7 +147,7 @@ namespace _Scripts.Runtime.Combat
         /// Units removed from their tiles, including registered dead units, are excluded.
         /// </summary>
         /// <returns>A new list containing the units currently on combat tiles.</returns>
-        public List<Unit> GetAllUnits()
+        public List<Unit> GetAllActiveUnits()
         {
             List<Unit> units = new();
             // Keep encounter tile/unit order deterministic for enemy tie priorities.
@@ -174,6 +177,20 @@ namespace _Scripts.Runtime.Combat
             _deadUnits.Add(unit);
             
             TurnQueue.UpdateQueue();
+        }
+
+        public bool HasActiveUnitsOfFaction(Faction faction)
+        {
+            foreach (Tile tile in _tiles.Values)
+            {
+                foreach (Unit unit in tile.Units)
+                {
+                    if (unit.Data.Faction == faction)
+                        return true;
+                }
+            }
+
+            return false;
         }
     }
 }

@@ -20,7 +20,8 @@ namespace _Scripts.Runtime.Managers
             MainMenu,
             Combat,
             Pause,
-            Overworld
+            Overworld,
+            OverworldInteraction
         }
         
         public event Action<State> OnGameStateChanged = delegate { };
@@ -44,6 +45,7 @@ namespace _Scripts.Runtime.Managers
             _gameStates[State.Combat] = new CombatGameState();
             _gameStates[State.Pause] = new PauseGameState();
             _gameStates[State.Overworld] = new OverworldGameState();
+            _gameStates[State.OverworldInteraction] = new OverworldInteractionGameState();
         }
 
         private void Start()

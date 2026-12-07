@@ -4,6 +4,8 @@ using System.Linq;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
+using _Scripts.Runtime.Confirmation;
+using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
 using DG.Tweening;
 using Sirenix.OdinInspector;
@@ -143,6 +145,47 @@ namespace _Scripts.Runtime.Combat
                 return;
             
             unitBehavior.OnBasicAttackStarted(attacker, targetTile);
+        }
+
+        public void CheckBattleStatus()
+        {
+            if (CombatManager == null)
+                return;
+
+            if (!CombatManager.HasActiveUnitsOfFaction(Faction.Enemy))
+                OnWin();
+            else if (!CombatManager.HasActiveUnitsOfFaction(Faction.Ally))
+                OnLose();
+        }
+
+        private void OnWin()
+        {
+            GameSession.Instance.MarkCurrentOverworldEnemyDefeated();
+            
+            ConfirmationMenuManager.Instance.ShowConfirmation(
+                "You win! Return to overworld?",
+                "Yes",
+                "Yes",
+                ExitCombat,
+                ExitCombat
+                );
+        }
+
+        private void OnLose()
+        {
+            ConfirmationMenuManager.Instance.ShowConfirmation(
+                "You lose! Return to overworld?",
+                "Yes",
+                "Yes",
+                ExitCombat,
+                ExitCombat
+            );
+        }
+
+        private void ExitCombat()
+        {
+            GameManager.Instance.ChangeGameState(GameManager.State.Overworld);
+            GameManager.ChangeScene(GameManager.Instance.OverworldScene.Name);
         }
 
         [Button("Start Next Turn", ButtonSizes.Large)]

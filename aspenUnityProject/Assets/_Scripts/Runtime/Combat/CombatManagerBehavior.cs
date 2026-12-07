@@ -75,8 +75,11 @@ namespace _Scripts.Runtime.Combat
 
             SetupStateMachine();
             SetupBehaviors();
-            CombatManager?.StartNextTurn();
-            StateMachine?.ChangeState(ActionSelectionState);
+        }
+
+        private void Start()
+        {
+            StartBattle();
         }
 
         private void OnEnable()
@@ -150,6 +153,7 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
 
+            CombatManager.OnBattleEnded += OnBattleEnded;
             CombatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
             CombatManager.CombatActionRunner.OnActionCompleted += OnActionCompleted;
         }
@@ -159,10 +163,27 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
+            CombatManager.OnBattleEnded -= OnBattleEnded;
             CombatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
             CombatManager.CombatActionRunner.OnActionCompleted -= OnActionCompleted;
         }
 
+        private void StartBattle()
+        {
+            CombatManager?.StartNextTurn();
+            StateMachine?.ChangeState(ActionSelectionState);
+        }
+
+        private void OnBattleEnded(BattleResult result)
+        {
+            StateMachine.ChangeState(BattleOverState);
+            
+            if (result == BattleResult.Win)
+                OnWin();
+            else if (result == BattleResult.Lose)
+                OnLose();
+        }
+        
         private void OnActionStarted(CombatAction action)
         {
             if (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
@@ -184,25 +205,10 @@ namespace _Scripts.Runtime.Combat
 
         private void OnActionCompleted(CombatAction action)
         {
-            CheckBattleStatus();
-            
             if (StateMachine.CurrentState == BattleOverState)
                 return;
             
             StateMachine.ChangeState(ActionSelectionState);
-        }
-
-        private void CheckBattleStatus()
-        {
-            if (CombatManager == null || !CombatManager.IsBattleOver)
-                return;
-
-            StateMachine.ChangeState(BattleOverState);
-
-            if (!CombatManager.HasActiveUnitsOfFaction(Faction.Enemy))
-                OnWin();
-            else if (!CombatManager.HasActiveUnitsOfFaction(Faction.Ally))
-                OnLose();
         }
 
         private void OnWin()

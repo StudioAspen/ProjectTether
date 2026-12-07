@@ -88,6 +88,9 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             
             _pendingAction = null;
             action.Complete();
+            
+            _combatManager.UpdateBattleResult();
+            
             OnActionCompleted?.Invoke(action);
         }
     }

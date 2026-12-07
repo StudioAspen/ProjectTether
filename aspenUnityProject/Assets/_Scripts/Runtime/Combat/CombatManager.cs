@@ -26,9 +26,10 @@ namespace _Scripts.Runtime.Combat
         public event Action<Unit> OnTurnEnd = delegate { };
 
         public readonly CombatActionRunner CombatActionRunner;
-        
-        public bool IsBattleOver => !HasActiveUnitsOfFaction(Faction.Enemy) ||
-                                    !HasActiveUnitsOfFaction(Faction.Ally);
+
+        public BattleResult BattleResult { get; private set; } = BattleResult.InProgress;
+        public bool IsBattleOver => BattleResult != BattleResult.InProgress;
+        public event Action<BattleResult> OnBattleEnded = delegate { };
 
         public CombatManager(
             EncounterDataSO encounterData, 
@@ -167,7 +168,26 @@ namespace _Scripts.Runtime.Combat
             TurnQueue.UpdateQueue();
         }
 
-        public bool HasActiveUnitsOfFaction(Faction faction)
+        public void UpdateBattleResult()
+        {
+            BattleResult = DetermineBattleResult();
+            
+            if(IsBattleOver)
+                OnBattleEnded?.Invoke(BattleResult);
+        }
+        
+        private BattleResult DetermineBattleResult()
+        {
+            if (!HasActiveUnitsOfFaction(Faction.Ally))
+                return BattleResult.Lose;
+
+            if (!HasActiveUnitsOfFaction(Faction.Enemy))
+                return BattleResult.Win;
+
+            return BattleResult.InProgress;
+        }
+        
+        private bool HasActiveUnitsOfFaction(Faction faction)
         {
             foreach (Tile tile in _tiles.Values)
             {

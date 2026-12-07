@@ -17,8 +17,8 @@ namespace _Scripts.Runtime.State_Machine
         
         public void Dispose()
         {
-            OnDispose();
             Exit();
+            OnDispose();
         }
         private protected virtual void OnDispose() { }
     }

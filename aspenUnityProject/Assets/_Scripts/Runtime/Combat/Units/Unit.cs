@@ -82,6 +82,9 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void ApplyClass(ClassData classData)
         {
+            if (ReferenceEquals(classData, CurrentClassData))
+                return;
+            
             RemoveCurrentClass();
             
             CurrentClassData = classData;

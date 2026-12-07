@@ -150,8 +150,8 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
 
-            CombatManager.OnActionStarted += OnActionStarted;
-            CombatManager.OnActionCompleted += OnActionCompleted;
+            CombatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
+            CombatManager.CombatActionRunner.OnActionCompleted += OnActionCompleted;
         }
 
         private void UnsubscribeFromCombatEvents()
@@ -159,8 +159,8 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
-            CombatManager.OnActionStarted -= OnActionStarted;
-            CombatManager.OnActionCompleted -= OnActionCompleted;
+            CombatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
+            CombatManager.CombatActionRunner.OnActionCompleted -= OnActionCompleted;
         }
 
         private void OnActionStarted(CombatAction action)

@@ -153,11 +153,11 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 ChangeAnimationState(AnimationState.Idle);
                 
-                Unit.CombatManager.ResolvePendingAction(moveAction);
+                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(moveAction);
                 
                 transform.SetParent(targetTileBehavior.transform);
                 
-                Action reportCompleteAction = Unit.CombatManager.CreatePendingActionCompletionCallback();
+                Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback();
                 transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration)
                     .OnComplete(() => reportCompleteAction.Invoke());
                 
@@ -174,7 +174,7 @@ namespace _Scripts.Runtime.Combat.Units
                 
                 ChangeAnimationState(AnimationState.Idle);
                 
-                Unit.CombatManager.ResolvePendingAction(basicAttackAction);
+                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(basicAttackAction);
             });
 
             transform.DOKill();
@@ -186,7 +186,7 @@ namespace _Scripts.Runtime.Combat.Units
         public void OnDamageTaken(int damage, IStatusEffectSource source)
         {
             Action reportCompleteAction =
-                Unit.CombatManager.CreatePendingActionCompletionCallback();
+                Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback();
             
             if (Unit.Health.IsDead)
             {
@@ -204,7 +204,7 @@ namespace _Scripts.Runtime.Combat.Units
         private void OnHeal(int amount, IStatusEffectSource source)
         {
             Action reportCompleteAction =
-                Unit.CombatManager.CreatePendingActionCompletionCallback();
+                Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback();
             
             ChangeAnimationState(AnimationState.GetHit, () =>
             {

@@ -82,7 +82,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             if (!onConfirmAction.CanStart())
                 return;
 
-            _context.CombatManager.StartAction(onConfirmAction);
+            _context.CombatManager.CombatActionRunner.StartAction(onConfirmAction);
             _stateMachine.ChangeState(_context.ObserveState);
         }
 

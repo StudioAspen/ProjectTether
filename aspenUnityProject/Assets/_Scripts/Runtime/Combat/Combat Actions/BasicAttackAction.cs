@@ -48,7 +48,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Complete()
         {
-            CombatManager.StartNextTurn();
+            _combatManager.StartNextTurn();
         }
     }
 }

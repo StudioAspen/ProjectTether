@@ -1208,7 +1208,7 @@ MonoBehaviour:
   - {fileID: 461744870152424772}
   - {fileID: 1230796560049446180}
   - {fileID: 7952331124790744141}
-  <UnitMoveDuration>k__BackingField: 1
+  <UnitMoveDuration>k__BackingField: 0.5
   <UnitRotateDuration>k__BackingField: 0.2
 --- !u!1 &9044388132941509926
 GameObject:

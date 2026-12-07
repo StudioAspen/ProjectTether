@@ -38,9 +38,6 @@ namespace _Scripts.Runtime.Combat.Tiles
         
         public void Dispose()
         {
-            foreach (Unit unit in _units)
-                unit.Dispose();
-
             StatusEffects.Dispose();
             _terrain = null;
         }

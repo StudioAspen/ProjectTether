@@ -18,8 +18,7 @@ namespace _Scripts.Runtime.Combat
 
         private Dictionary<Vector3Int, Tile> _tiles = new();
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
-
-        private List<Unit> _deadUnits = new();
+        private List<Unit> _allUnits = new();
 
         public TurnQueue TurnQueue { get; }
         public Unit CurrentTurnUnit { get; private set; }
@@ -55,7 +54,7 @@ namespace _Scripts.Runtime.Combat
             foreach (Tile tile in _tiles.Values)
                 tile.Dispose();
             
-            foreach (Unit unit in _deadUnits)
+            foreach (Unit unit in _allUnits)
                 unit.Dispose();
         }
 
@@ -76,9 +75,16 @@ namespace _Scripts.Runtime.Combat
                 {
                     if (unitData == null)
                         continue;
-                    
-                    if (!tile.TryAddUnit(new Unit(unitData, this)))
+
+                    Unit unit = new Unit(unitData, this);
+                    if (!tile.TryAddUnit(unit))
+                    {
                         Debug.LogWarning($"Could not add {unitData.name} to tile {tileIndex}.");
+                        unit.Dispose();
+                        continue;
+                    }
+                    
+                    _allUnits.Add(unit);
                 }
                 
                 _tiles.Add(cubeCoordinates, tile);
@@ -222,7 +228,6 @@ namespace _Scripts.Runtime.Combat
             }
             
             unit.Tile.RemoveUnit(unit);
-            _deadUnits.Add(unit);
             
             TurnQueue.UpdateQueue();
         }

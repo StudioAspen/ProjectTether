@@ -350,6 +350,7 @@ namespace _Scripts.Runtime.Combat.Encounter
         public EncounterDataSO CreateRuntimeCopy()
         {
             EncounterDataSO copy = ScriptableObject.CreateInstance<EncounterDataSO>();
+            
             copy._tileUnitLists = new List<UnitListWrapper>(_tileUnitLists);
             return copy;
         }

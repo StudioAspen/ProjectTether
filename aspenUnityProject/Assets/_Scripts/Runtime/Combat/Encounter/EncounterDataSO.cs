@@ -351,7 +351,17 @@ namespace _Scripts.Runtime.Combat.Encounter
         {
             EncounterDataSO copy = ScriptableObject.CreateInstance<EncounterDataSO>();
             
-            copy._tileUnitLists = new List<UnitListWrapper>(_tileUnitLists);
+            List<UnitListWrapper> newListWrapper = new();
+            foreach (UnitListWrapper listWrapper in _tileUnitLists)
+            {
+                UnitListWrapper newWrapper = new();
+                newWrapper.Units = new(listWrapper.Units);
+                newWrapper.Terrain = listWrapper.Terrain;
+                
+                newListWrapper.Add(newWrapper);
+            }
+            
+            copy._tileUnitLists = newListWrapper;
             return copy;
         }
         

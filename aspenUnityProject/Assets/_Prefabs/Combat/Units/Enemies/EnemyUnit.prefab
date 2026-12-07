@@ -196,6 +196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Utilities.LookAtCamera
   _updateMode: 2
   _flip: 1
+  _keepUpright: 1
 --- !u!1 &8875558034862887755
 GameObject:
   m_ObjectHideFlags: 0
@@ -317,6 +318,16 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 82b6f4396f0e2b54c93ba839e563d5f1, type: 3}
         _NormalizedStartTime: NaN
+    - Key: 7
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: b74c831e60463de49a0efd93fef1041e, type: 3}
+        _NormalizedStartTime: NaN
     _enumKeyNames:
     - TurnStart
     - Idle
@@ -325,7 +336,8 @@ MonoBehaviour:
     - GetHit
     - TurnEnd
     - Death
-    _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
+    - Defend
+    _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
   references:
     version: 2
     RefIds: []

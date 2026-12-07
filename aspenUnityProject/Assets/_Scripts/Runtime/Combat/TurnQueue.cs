@@ -120,6 +120,20 @@ namespace _Scripts.Runtime.Combat
             return nextUnit;
         }
 
+        public void SpeedUpNextTurn(Unit unit, float speedMultiplier)
+        {
+            if (speedMultiplier <= 1f)
+                return;
+
+            if (!_nextTurnTimes.TryGetValue(unit, out float nextTurnTime))
+                return;
+
+            float remainingDelay = nextTurnTime - _currentTime;
+            _nextTurnTimes[unit] = _currentTime + remainingDelay / speedMultiplier;
+
+            UpdateQueue();
+        }
+
         /// <summary>
         /// Compares units by faction first, then by their positions in that faction's global priority list.
         /// Units earlier in the list take priority over later or unlisted units.

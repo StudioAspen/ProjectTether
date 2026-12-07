@@ -176,6 +176,10 @@ namespace _Scripts.Runtime.Combat
             {
                 unitBehavior.OnBasicAttackActionStarted(basicAttackAction);
             }
+            else if (action is DefendAction defendAction)
+            {
+                unitBehavior.OnDefendActionStarted(defendAction);
+            }
         }
 
         private void OnActionCompleted(CombatAction action)

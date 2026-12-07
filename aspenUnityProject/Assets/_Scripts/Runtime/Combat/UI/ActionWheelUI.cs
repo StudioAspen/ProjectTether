@@ -1,4 +1,5 @@
 using _Scripts.Runtime.Combat.Behavior_States;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.UI;
 using Sirenix.OdinInspector;
@@ -17,6 +18,7 @@ namespace _Scripts.Runtime.Combat.UI
         [SerializeField, Required] private Menu _menu;
         [SerializeField, Required] private Button _moveButton;
         [SerializeField, Required] private Button _attackButton;
+        [SerializeField, Required] private Button _defendButton;
         [SerializeField, Required] private Button _passButton;
         
         private void Awake()
@@ -84,6 +86,9 @@ namespace _Scripts.Runtime.Combat.UI
             _moveButton.interactable = canMove;
 
             _attackButton.interactable = hasUnit;
+
+            _defendButton.interactable = hasUnit;
+                                         
             _passButton.interactable = hasUnit;
         }
 
@@ -95,6 +100,12 @@ namespace _Scripts.Runtime.Combat.UI
         public void OnAttackPressed()
         {
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AttackSelectionState);
+        }
+
+        public void OnDefendPressed()
+        {
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ObserveState);
+            _combatManager.CombatActionRunner.StartAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
         }
         
         public void OnPassPressed()

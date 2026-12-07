@@ -28,7 +28,8 @@ namespace _Scripts.Runtime.Combat.Units
             Attack,
             GetHit,
             TurnEnd,
-            Death
+            Death,
+            Defend
         }
 
         [SerializeField, ReadOnly] private AnimationState _currentAnimationState;
@@ -181,6 +182,17 @@ namespace _Scripts.Runtime.Combat.Units
             transform.DORotateQuaternion(
                 Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[basicAttackAction.Tile].transform.position - transform.position, Vector3.up), 
                 rotateDuration);
+        }
+
+        public void OnDefendActionStarted(DefendAction defendAction)
+        {
+            ChangeAnimationState(AnimationState.Defend, () =>
+            {
+                ChangeAnimationState(AnimationState.Idle);
+                
+                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(defendAction);
+                Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback().Invoke();
+            });
         }
 
         public void OnDamageTaken(int damage, IStatusEffectSource source)

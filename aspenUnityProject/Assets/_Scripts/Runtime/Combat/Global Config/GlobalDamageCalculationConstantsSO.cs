@@ -8,7 +8,7 @@ namespace _Scripts.Runtime.Combat.Global_Config
     {
         [field: SerializeField, Min(1)] public float DefenseHalfDamagePoint { get; private set; } = 50f;
         
-        [field: SerializeField, Min(float.Epsilon)] public float BlockMultiplier { get; private set; } = 0.5f;
+        [field: SerializeField, Min(float.Epsilon)] public float DefendMultiplier { get; private set; } = 0.5f;
         
         [field: SerializeField, Min(0f), MaxValue(1f)] public float DefaultCriticalChance { get; private set; } = 0.05f;
         [field: SerializeField, Min(float.Epsilon)] public float CriticalMultiplier { get; private set; } = 2f;

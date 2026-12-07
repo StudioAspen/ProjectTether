@@ -38,8 +38,10 @@ namespace _Scripts.Runtime.Combat.Units
             
             int currentHealth = _unitBehavior.Unit.Health.CurrentValue;
             int maxHealth = _unitBehavior.Unit.Health.MaxValue.GetIntValue();
+
+            string defendText = _unitBehavior.Unit.IsDefending ? "[DEFENDING]" : "";
             
-            _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth}";
+            _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth} {defendText}";
             _debugText.color = textColor;
             _debugText.fontStyle = isCurrentTurn ? FontStyles.Bold : FontStyles.Normal;
         }

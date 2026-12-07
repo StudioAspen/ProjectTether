@@ -40,7 +40,8 @@ namespace _Scripts.Runtime.Combat.Units
         /// </list>
         /// </remarks>
         public event Action<Tile, Tile> OnMove = delegate { };
-        
+
+        public bool IsDefending { get; private set; }
         /// <summary>
         /// Action invoked when the unit basic attacks another unit.
         /// </summary>
@@ -105,7 +106,8 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void StartTurn()
         {
-            CanMove = true;
+            SetMovePermission(true);
+            SetDefending(false);
             
             OnTurnStart?.Invoke();
         }
@@ -134,13 +136,18 @@ namespace _Scripts.Runtime.Combat.Units
             
             Tile.TransferUnit(this, destination);
 
-            CanMove = false;
+            SetMovePermission(false);
             OnMove?.Invoke(previousTile, destination);
         }
 
         public void SetMovePermission(bool isEnabled)
         {
             CanMove = isEnabled;
+        }
+
+        public void SetDefending(bool isDefending)
+        {
+            IsDefending = isDefending;
         }
         
         /// <summary>

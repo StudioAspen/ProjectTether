@@ -25,6 +25,8 @@ namespace _Scripts.Runtime.Combat
             float criticalMultiplier = 1f;
             if (CustomUtils.RollChance(criticalChance))
                 criticalMultiplier = constants.CriticalMultiplier;
+
+            float defendMultiplier = target.IsDefending ? constants.DefendMultiplier : 1f;
             
             Affinity targetElementalAffinity = target.CurrentClassData.ElementalAffinities[element];
             float affinityMultiplier = affinityMultipliers.Multipliers[targetElementalAffinity];
@@ -35,6 +37,7 @@ namespace _Scripts.Runtime.Combat
                 userAttack * 
                 defenseMultiplier * 
                 criticalMultiplier *
+                defendMultiplier *
                 affinityMultiplier *
                 randomnessMultiplier;
             return Mathf.RoundToInt(finalDamage);

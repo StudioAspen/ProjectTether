@@ -24,7 +24,17 @@ namespace _Scripts.Runtime.Combat.Units
         
         public event Action OnTurnStart = delegate { };
         public event Action OnTurnEnd = delegate { };
-        public event Action<Tile> OnMove = delegate { };
+        
+        /// <summary>
+        /// Action invoked when the unit is moved from one tile to another.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>Tile previousTile</c>: The tile that the unit occupied previously.</description></item>
+        /// <item><description><c>Tile newTile</c>: The new tile that the unit occupies.</description></item>
+        /// </list>
+        /// </remarks>
+        public event Action<Tile, Tile> OnMove = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -57,19 +67,24 @@ namespace _Scripts.Runtime.Combat.Units
             Tile = tile;
         }
 
-        public void NotifyTurnStarted()
+        public void StartTurn()
         {
             OnTurnStart?.Invoke();
         }
 
-        public void NotifyTurnEnded()
+        public void EndTurn()
         {
             OnTurnEnd?.Invoke();
         }
 
-        public void NotifyMove(Tile tile)
+        public bool TryMoveTo(Tile destination)
         {
-            OnMove?.Invoke(tile);
+            Tile previousTile = Tile;
+            if (!Tile.TryTransferUnit(this, destination))
+                return false;
+
+            OnMove?.Invoke(previousTile, destination);
+            return true;
         }
         
         /// <summary>

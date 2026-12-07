@@ -123,11 +123,11 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.TurnEnd, AnimationState.Idle);
         }
         
-        private void OnMove(Tile tile)
+        private void OnMove(Tile previousTile, Tile newTile)
         {
             ChangeAnimationState(AnimationState.Move);
 
-            if (!CubeTileCoordinates.TryGetTileIndex(tile.CubeCoordinates, out int tileIndex))
+            if (!CubeTileCoordinates.TryGetTileIndex(newTile.CubeCoordinates, out int tileIndex))
                 return;
             
             TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[tileIndex];

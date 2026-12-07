@@ -85,7 +85,7 @@ namespace _Scripts.Runtime.Combat
             }
             
             OnTurnStart?.Invoke(CurrentTurnUnit);
-            CurrentTurnUnit.NotifyTurnStarted();
+            CurrentTurnUnit.StartTurn();
         }
 
         public void EndCurrentTurn()
@@ -93,20 +93,18 @@ namespace _Scripts.Runtime.Combat
             if (CurrentTurnUnit == null)
                 return;
 
-            CurrentTurnUnit.NotifyTurnEnded();
+            CurrentTurnUnit.EndTurn();
             OnTurnEnd?.Invoke(CurrentTurnUnit);
             CurrentTurnUnit = null;
         }
 
         public void MoveUnit(Unit unit, Tile tile)
         {
-            if (!unit.Tile.TryTransferUnit(unit, tile))
+            if (!unit.TryMoveTo(tile))
             {
                 Debug.LogWarning($"Failed to move unit {unit.Data.DisplayName} to tile at {tile.CubeCoordinates}");
                 return;
             }
-            
-            unit.NotifyMove(tile);
         }
 
         /// <summary>

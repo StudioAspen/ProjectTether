@@ -22,8 +22,8 @@ namespace _Scripts.Runtime.Combat
 
         public TurnQueue TurnQueue { get; }
         public Unit CurrentTurnUnit { get; private set; }
-        public event Action<Unit> OnTurnStart = delegate { };
-        public event Action<Unit> OnTurnEnd = delegate { };
+        public event Action<Unit> OnTurnStarted = delegate { };
+        public event Action<Unit> OnTurnEnded = delegate { };
 
         public readonly CombatActionRunner CombatActionRunner;
 
@@ -112,8 +112,8 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            OnTurnStart?.Invoke(CurrentTurnUnit);
             CurrentTurnUnit.StartTurn();
+            OnTurnStarted?.Invoke(CurrentTurnUnit);
         }
 
         public void EndCurrentTurn()
@@ -128,7 +128,7 @@ namespace _Scripts.Runtime.Combat
                 return;
 
             CurrentTurnUnit.EndTurn();
-            OnTurnEnd?.Invoke(CurrentTurnUnit);
+            OnTurnEnded?.Invoke(CurrentTurnUnit);
             CurrentTurnUnit = null;
         }
 

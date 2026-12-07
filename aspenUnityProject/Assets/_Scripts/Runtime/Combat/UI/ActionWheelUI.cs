@@ -111,7 +111,6 @@ namespace _Scripts.Runtime.Combat.UI
         public void OnPassPressed()
         {
             _combatManager.StartNextTurn();
-            UpdateButtonStates();
         }
     }
 }

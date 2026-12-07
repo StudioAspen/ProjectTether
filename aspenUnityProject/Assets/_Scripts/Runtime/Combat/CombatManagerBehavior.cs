@@ -30,6 +30,7 @@ namespace _Scripts.Runtime.Combat
         public int PredictedTurnsPerUnit { get; private set; } = 10;
         
         public StateMachine<CombatManagerBehavior> StateMachine { get; private set; }
+        public EnemyBehaviorState EnemyBehaviorState { get; private set; }
         public ActionSelectionState ActionSelectionState { get; private set; }
         public ObserveState ObserveState { get; private set; }
         public MoveSelectionState MoveSelectionState { get; private set; }
@@ -107,6 +108,7 @@ namespace _Scripts.Runtime.Combat
         {
             StateMachine = new StateMachine<CombatManagerBehavior>(this);
 
+            EnemyBehaviorState = new EnemyBehaviorState(StateMachine, this);
             ActionSelectionState = new ActionSelectionState(StateMachine, this);
             ObserveState = new ObserveState(StateMachine, this);
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
@@ -153,6 +155,7 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
 
+            CombatManager.OnTurnStarted += OnTurnStarted;
             CombatManager.OnBattleEnded += OnBattleEnded;
             CombatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
             CombatManager.CombatActionRunner.OnActionCompleted += OnActionCompleted;
@@ -163,6 +166,7 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
+            CombatManager.OnTurnStarted -= OnTurnStarted;
             CombatManager.OnBattleEnded -= OnBattleEnded;
             CombatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
             CombatManager.CombatActionRunner.OnActionCompleted -= OnActionCompleted;
@@ -171,7 +175,6 @@ namespace _Scripts.Runtime.Combat
         private void StartBattle()
         {
             CombatManager?.StartNextTurn();
-            StateMachine?.ChangeState(ActionSelectionState);
         }
 
         private void OnBattleEnded(BattleResult result)
@@ -182,6 +185,30 @@ namespace _Scripts.Runtime.Combat
                 OnWin();
             else if (result == BattleResult.Lose)
                 OnLose();
+        }
+        
+        private void OnTurnStarted(Unit unit)
+        {
+            RouteCurrentTurn();
+        }
+
+        private void RouteCurrentTurn()
+        {
+            if (CombatManager == null || CombatManager.IsBattleOver)
+                return;
+            
+            Unit unit = CombatManager.CurrentTurnUnit;
+            if (unit == null)
+                return;
+            
+            if (unit.Data.Faction == Faction.Ally)
+            {
+                StateMachine.ChangeState(ActionSelectionState, true);
+                return;
+            }
+            
+            if (unit.Data.Faction == Faction.Enemy)
+                StateMachine.ChangeState(EnemyBehaviorState, true);
         }
         
         private void OnActionStarted(CombatAction action)
@@ -201,8 +228,8 @@ namespace _Scripts.Runtime.Combat
         {
             if (StateMachine.CurrentState == BattleOverState)
                 return;
-            
-            StateMachine.ChangeState(ActionSelectionState);
+
+            RouteCurrentTurn();
         }
 
         private void OnWin()

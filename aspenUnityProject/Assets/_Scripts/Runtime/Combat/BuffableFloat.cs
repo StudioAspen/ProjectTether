@@ -15,8 +15,9 @@ namespace _Scripts.Runtime.Combat
 
         [field: SerializeField] public float BaseValue { get; private set; }
         [ShowInInspector] private float _floatValue => GetFloatValue();
+        [ShowInInspector] private float _intValue => GetIntValue();
     
-        private Dictionary<object, Buffs> buffsDictionary = new();
+        private SortedDictionary<int, Dictionary<object, Buffs>> buffsDictionary = new();
 
         public BuffableFloat(float baseValue)
         {
@@ -34,7 +35,7 @@ namespace _Scripts.Runtime.Combat
         public void OnAfterDeserialize()
         {
             // Ensures dictionary is initialized after deserialization
-            buffsDictionary ??= new Dictionary<object, Buffs>();
+            buffsDictionary ??= new SortedDictionary<int, Dictionary<object, Buffs>>();
         }
 
         /// <summary>
@@ -42,19 +43,10 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         /// <param name="multiplier">The multiplier to apply</param>
         /// <param name="source">The instance of the script that applies the multiplier</param>
-        public void AddMultiplier(float multiplier, object source)
+        /// <param name="layer">The layer to apply the buff in. Lower layers are applied first.</param>
+        public void AddMultiplier(float multiplier, object source, int layer = 0)
         {
-            if (buffsDictionary.ContainsKey(source))
-            {
-                buffsDictionary[source].Multipliers.Add(multiplier);
-                return;
-            }
-
-            Buffs newBuffs = new Buffs {
-                Multipliers = new List<float>() { multiplier },
-                FlatIncrease = 0
-            };
-            buffsDictionary.Add(source, newBuffs);
+            GetOrCreateBuffs(source, layer).Multipliers.Add(multiplier);
         }
 
         /// <summary>
@@ -62,11 +54,12 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         /// <param name="multiplier">The multiplier to apply</param>
         /// <param name="source">The instance of the script that applied the multiplier</param>
-        public void RemoveMultiplier(float multiplier, object source)
+        /// <param name="layer">The layer containing the multiplier to remove.</param>
+        public void RemoveMultiplier(float multiplier, object source, int layer = 0)
         {
-            if (!buffsDictionary.ContainsKey(source)) return;
-
-            buffsDictionary[source].Multipliers.Remove(multiplier);
+            if (buffsDictionary.TryGetValue(layer, out var layerBuffs) &&
+                layerBuffs.TryGetValue(source, out var buffs))
+                buffs.Multipliers.Remove(multiplier);
         }
 
         /// <summary>
@@ -74,50 +67,63 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         /// <param name="amount">The flat amount to apply</param>
         /// <param name="source">The instance of the script that applied the flat amount</param>
-        public void AddFlatAmount(float amount, object source)
+        /// <param name="layer">The layer to apply the buff in. Lower layers are applied first.</param>
+        public void AddFlatAmount(float amount, object source, int layer = 0)
         {
-            if (buffsDictionary.ContainsKey(source))
+            GetOrCreateBuffs(source, layer).FlatIncrease += amount;
+        }
+
+        private Buffs GetOrCreateBuffs(object source, int layer)
+        {
+            if (!buffsDictionary.TryGetValue(layer, out var layerBuffs))
             {
-                buffsDictionary[source].FlatIncrease += amount;
-                return;
+                layerBuffs = new Dictionary<object, Buffs>();
+                buffsDictionary.Add(layer, layerBuffs);
             }
 
-            Buffs newBuffs = new Buffs
+            if (!layerBuffs.TryGetValue(source, out var buffs))
             {
-                Multipliers = new List<float>(),
-                FlatIncrease = amount
-            };
-            buffsDictionary.Add(source, newBuffs);
+                buffs = new Buffs();
+                layerBuffs.Add(source, buffs);
+            }
+
+            return buffs;
         }
 
         /// <summary>
-        /// Removes all the multipliers applied by a script
+        /// Removes all the multipliers applied by a script across all layers
         /// </summary>
         /// <param name="source">The instance of the script that applied the multiplers</param>
         public void ClearMultipliersFromSource(object source)
         {
-            if (!buffsDictionary.ContainsKey(source)) return;
-            buffsDictionary[source].Multipliers.Clear();
+            foreach (var layerBuffs in buffsDictionary.Values)
+            {
+                if (layerBuffs.TryGetValue(source, out var buffs))
+                    buffs.Multipliers.Clear();
+            }
         }
 
         /// <summary>
-        /// Removes all the flat increases applied by a script
+        /// Removes all the flat increases applied by a script across all layers
         /// </summary>
         /// <param name="source">The instance of the script that applied the flat increases</param>
         public void ClearFlatIncreaseFromSource(object source)
         {
-            if (!buffsDictionary.ContainsKey(source)) return;
-            buffsDictionary[source].FlatIncrease = 0;
+            foreach (var layerBuffs in buffsDictionary.Values)
+            {
+                if (layerBuffs.TryGetValue(source, out var buffs))
+                    buffs.FlatIncrease = 0;
+            }
         }
 
         /// <summary>
-        /// Removes all the buffs applied by a script
+        /// Removes all the buffs applied by a script across all layers
         /// </summary>
         /// <param name="source">The instance of the script that applied the buffs</param>
         public void ClearBuffsFromSource(object source)
         {
-            if (!buffsDictionary.ContainsKey(source)) return;
-            buffsDictionary.Remove(source);
+            foreach (var layerBuffs in buffsDictionary.Values)
+                layerBuffs.Remove(source);
         }
 
         /// <summary>
@@ -128,22 +134,24 @@ namespace _Scripts.Runtime.Combat
             buffsDictionary.Clear();
         }
 
+        /// <summary>
+        /// Applies layers in ascending order, multiplying before adding flat amounts within each layer.
+        /// </summary>
         public float GetFloatValue()
         {
             float finalValue = BaseValue;
-            if (buffsDictionary.Count == 0) return finalValue;
-            // Apply all the multipliers first
-            foreach(Buffs buffs in buffsDictionary.Values)
+            foreach (var layerBuffs in buffsDictionary.Values)
             {
-                foreach(float multiplier in buffs.Multipliers)
+                // Apply this layer's multipliers first.
+                foreach (Buffs buffs in layerBuffs.Values)
                 {
-                    finalValue *= multiplier;
+                    foreach (float multiplier in buffs.Multipliers)
+                        finalValue *= multiplier;
                 }
-            }
-            // Then apply all the flat increases
-            foreach (Buffs buffs in buffsDictionary.Values)
-            {
-                finalValue += buffs.FlatIncrease;
+
+                // Then apply this layer's flat increases before moving to the next layer.
+                foreach (Buffs buffs in layerBuffs.Values)
+                    finalValue += buffs.FlatIncrease;
             }
             return finalValue;
         }
@@ -158,13 +166,15 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Gets the final multiplier amount.
+        /// Gets the product of all multipliers in the specified layer.
         /// </summary>
-        /// <returns>The final multiplier amount.</returns>
-        public float GetTotalMultiplier()
+        /// <param name="layer">The layer to inspect. Defaults to layer 0.</param>
+        /// <returns>The layer's multiplier, or 1 if the layer has no buffs.</returns>
+        public float GetTotalMultiplier(int layer = 0)
         {
             float finalMultiplier = 1f;
-            foreach (Buffs buffs in buffsDictionary.Values)
+            if (!buffsDictionary.TryGetValue(layer, out var layerBuffs)) return finalMultiplier;
+            foreach (Buffs buffs in layerBuffs.Values)
             {
                 foreach (float multiplier in buffs.Multipliers)
                 {
@@ -175,13 +185,15 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Gets the final flat increase amount.
+        /// Gets the sum of all flat increases in the specified layer.
         /// </summary>
-        /// <returns>The final flat increase amount.</returns>
-        public float GetTotalFlatIncrease()
+        /// <param name="layer">The layer to inspect. Defaults to layer 0.</param>
+        /// <returns>The layer's flat increase, or 0 if the layer has no buffs.</returns>
+        public float GetTotalFlatIncrease(int layer = 0)
         {
             float finalIncrease = 0;
-            foreach (Buffs buffs in buffsDictionary.Values)
+            if (!buffsDictionary.TryGetValue(layer, out var layerBuffs)) return finalIncrease;
+            foreach (Buffs buffs in layerBuffs.Values)
             {
                 finalIncrease += buffs.FlatIncrease;
             }

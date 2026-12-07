@@ -14,6 +14,8 @@ namespace _Scripts.Runtime.Combat
     {
         public CombatManager CombatManager { get; private set; }
         
+        [SerializeField, Required] private GlobalTierMultipliersSO _globalTierMultipliers;
+        [SerializeField, Required] private GlobalAffinityMultipliersSO _globalAffinityMultipliers;
         [SerializeField, Required] private GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
         [SerializeField, Required] private EncounterDataSO _fallbackEncounterData;
         
@@ -30,7 +32,11 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
         
         [Header("Debug")]
-        [ShowInInspector] private UnitDataSO _currentTurnUnit => CombatManager?.CurrentTurnUnit?.Data;
+        [ShowInInspector] private UnitDataSO _currentTurnUnitData => CombatManager?.CurrentTurnUnit?.Data;
+        [ShowInInspector] private Dictionary<Stat, BuffableFloat> _currentTurnUnitStats =>
+            CombatManager?.CurrentTurnUnit != null
+                ? new Dictionary<Stat, BuffableFloat>(CombatManager.CurrentTurnUnit.Stats)
+                : new();
         [ShowInInspector] private List<UnitDataSO> _debugQueue => CombatManager?.TurnQueue.UnitQueue.Take(PredictedTurnsPerUnit).Select(unit => unit.Data).ToList();
 
         private void Awake()
@@ -48,7 +54,12 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            CombatManager = new CombatManager(currentEncounterData, _globalUnitTurnPriority, PredictedTurnsPerUnit);
+            CombatManager = new CombatManager(
+                currentEncounterData, 
+                _globalTierMultipliers,
+                _globalAffinityMultipliers,
+                _globalUnitTurnPriority, 
+                PredictedTurnsPerUnit);
         }
 
         private void Start()

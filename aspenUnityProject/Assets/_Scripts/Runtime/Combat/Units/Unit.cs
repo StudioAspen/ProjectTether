@@ -190,7 +190,12 @@ namespace _Scripts.Runtime.Combat.Units
         
         public void BasicAttack(Unit target)
         {
-            int damage = CalculateAttackDamage(target, CurrentClassData.BasicAttackStatType, CurrentClassData.BasicAttackElement);
+            int damage = DamageCalculator.CalculateAttackDamage(
+                this, 
+                target, 
+                CurrentClassData.BasicAttackStatType, 
+                CurrentClassData.BasicAttackElement);
+            
             target.ReceiveDamage(damage, this, CurrentClassData.BasicAttackElement);
             OnBasicAttack?.Invoke(damage, target);
         }
@@ -214,38 +219,6 @@ namespace _Scripts.Runtime.Combat.Units
             
             Health.Heal(amount);
             OnHeal?.Invoke(amount, source);
-        }
-
-        private int CalculateAttackDamage(Unit target, AttackStatType attackStatType, Element element)
-        {
-            GlobalDamageCalculationConstantsSO constants = CombatManager.DamageCalculationConstants;
-            
-            Stat attackStat = attackStatType.ToAttackStat();
-            Stat defenseStat = attackStatType.ToDefenseStat();
-
-            float userAttack = _stats[attackStat].GetFloatValue();
-
-            float targetDefense = target.Stats[defenseStat].GetFloatValue();
-            float defenseMultiplier =
-                constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense);
-
-            float criticalChance = constants.DefaultCriticalChance;
-            float criticalMultiplier = 1f;
-            if (CustomUtils.RollChance(criticalChance))
-                criticalMultiplier = constants.CriticalMultiplier;
-            
-            Affinity targetElementalAffinity = target.CurrentClassData.ElementalAffinities[element];
-            float affinityMultiplier = CombatManager.AffinityMultipliers.Multipliers[targetElementalAffinity];
-
-            float randomnessMultiplier = constants.DamageRandomnessMultiplier.GetRandomBetweenComponents();
-            
-            float finalDamage = 
-                userAttack * 
-                defenseMultiplier * 
-                criticalMultiplier *
-                affinityMultiplier *
-                randomnessMultiplier;
-            return Mathf.RoundToInt(finalDamage);
         }
     }
 }

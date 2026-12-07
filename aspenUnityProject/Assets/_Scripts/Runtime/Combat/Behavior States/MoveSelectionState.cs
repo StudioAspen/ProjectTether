@@ -19,7 +19,19 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         public override void Enter()
         {
             _currentTile = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
-            _currentTile.Highlight(true);
+            
+            _currentTile.Highlight(true, Color.blue);
+            
+            // Highlight neighbors
+            List<Vector3Int> neighborCoordinates =
+                CubeTileCoordinates.GetNeighboringCoordinates(_context.CombatManager.CurrentTurnUnit.Tile.CubeCoordinates);
+            List<Vector3Int> validNeighborCoordinates = GetValidNeighborCoordinates(neighborCoordinates);
+            foreach (Vector3Int neighborCoordinate in neighborCoordinates)
+            {
+                Tile tile = _context.CombatManager.Tiles[neighborCoordinate];
+                TileBehavior tileBehavior = _context.TileBehaviors[tile];
+                tileBehavior.Highlight(true, validNeighborCoordinates.Contains(neighborCoordinate) ? Color.green : Color.red);
+            }
             
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
@@ -28,7 +40,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public override void Exit()
         {
-            _currentTile.Highlight(false);
+            foreach (TileBehavior tileBehavior in _context.TileBehaviors.Values)
+                tileBehavior.Highlight(false);
             
             if (InputManager.Instance != null)
             {
@@ -49,26 +62,16 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
             List<Vector3Int> neighborCoordinates =
                 CubeTileCoordinates.GetNeighboringCoordinates(_context.CombatManager.CurrentTurnUnit.Tile.CubeCoordinates);
-            List<Vector3Int> validNeighborCoordinates = new();
-            foreach (Vector3Int neighborCoordinate in neighborCoordinates)
-            {
-                if (!_context.CombatManager.Tiles.TryGetValue(neighborCoordinate, out Tile neighborTile))
-                    continue;
-
-                if (!neighborTile.CanAcceptUnit(_context.CombatManager.CurrentTurnUnit))
-                    continue;
-                
-                validNeighborCoordinates.Add(neighborCoordinate);
-            }
+            List<Vector3Int> validNeighborCoordinates = GetValidNeighborCoordinates(neighborCoordinates);
 
             if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _currentTile.Tile.CubeCoordinates,
                     validNeighborCoordinates, out Vector3Int closestCoordinate))
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];
            
-            _currentTile.Highlight(false);
+            _currentTile.Highlight(true, validNeighborCoordinates.Contains(_currentTile.Tile.CubeCoordinates) ? Color.green : Color.red);
             _currentTile = _context.TileBehaviors[targetTile];
-            _currentTile.Highlight(true);
+            _currentTile.Highlight(true, Color.blue);
         }
         
         private void OnConfirm(InputAction.CallbackContext context)
@@ -83,6 +86,23 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private void OnCancel(InputAction.CallbackContext context)
         {
             _stateMachine.ChangeState(_context.ActionSelectionState);
+        }
+        
+        private List<Vector3Int> GetValidNeighborCoordinates(List<Vector3Int> neighborCoordinates)
+        {
+            List<Vector3Int> validNeighborCoordinates = new();
+            foreach (Vector3Int neighborCoordinate in neighborCoordinates)
+            {
+                if (!_context.CombatManager.Tiles.TryGetValue(neighborCoordinate, out Tile neighborTile))
+                    continue;
+
+                if (!neighborTile.CanAcceptUnit(_context.CombatManager.CurrentTurnUnit))
+                    continue;
+                
+                validNeighborCoordinates.Add(neighborCoordinate);
+            }
+            
+            return validNeighborCoordinates;
         }
     }
 }

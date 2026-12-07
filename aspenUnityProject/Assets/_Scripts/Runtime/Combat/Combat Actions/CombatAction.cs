@@ -12,8 +12,14 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             CombatManager = combatManager;
             Unit = unit;
         }
+
+        public abstract bool CanStart();
+        public abstract void Start();
         
-        public abstract bool TryBegin();
+        public abstract void Resolve();
+
+        public abstract void AddCompletionProgress();
+        public abstract bool CanComplete();
         public abstract void Complete();
     }
 }

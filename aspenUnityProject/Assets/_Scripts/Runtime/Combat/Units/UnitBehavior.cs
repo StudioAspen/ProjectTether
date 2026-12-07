@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
@@ -73,6 +74,7 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnStart += OnTurnStart;
             Unit.OnTurnEnd += OnTurnEnd;
             Unit.OnDamageTaken += OnDamageTaken;
+            Unit.OnHeal += OnHeal;
 
             _subscribedToCombatActions = true;
         }
@@ -88,6 +90,7 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnStart -= OnTurnStart;
             Unit.OnTurnEnd -= OnTurnEnd;
             Unit.OnDamageTaken -= OnDamageTaken;
+            Unit.OnHeal -= OnHeal;
             
             _subscribedToCombatActions = false;
         }
@@ -148,12 +151,16 @@ namespace _Scripts.Runtime.Combat.Units
                 rotateDuration);
             transform.DOMove(destination, moveDuration).OnComplete(() =>
             {
-                transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration);
+                ChangeAnimationState(AnimationState.Idle);
+                
+                Unit.CombatManager.ResolvePendingAction(moveAction);
+                
                 transform.SetParent(targetTileBehavior.transform);
                 
-                Unit.CombatManager.CompletePendingAction(moveAction);
+                Action reportCompleteAction = Unit.CombatManager.CreatePendingActionCompletionCallback();
+                transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration)
+                    .OnComplete(() => reportCompleteAction.Invoke());
                 
-                ChangeAnimationState(AnimationState.Idle);
             });
         }
         
@@ -165,7 +172,9 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration);
                 
-                Unit.CombatManager.CompletePendingAction(basicAttackAction);
+                ChangeAnimationState(AnimationState.Idle);
+                
+                Unit.CombatManager.ResolvePendingAction(basicAttackAction);
             });
 
             transform.DOKill();
@@ -176,22 +185,41 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void OnDamageTaken(int damage, IStatusEffectSource source)
         {
+            Action reportCompleteAction =
+                Unit.CombatManager.CreatePendingActionCompletionCallback();
+            
             if (Unit.Health.IsDead)
             {
-                OnDeath();
+                OnDeath(reportCompleteAction);
                 return;
             }
             
-            ChangeAnimationState(AnimationState.GetHit, () => ChangeAnimationState(AnimationState.Idle));
+            ChangeAnimationState(AnimationState.GetHit, () =>
+            {
+                ChangeAnimationState(AnimationState.Idle);
+                reportCompleteAction.Invoke();
+            });
+        }
+        
+        private void OnHeal(int amount, IStatusEffectSource source)
+        {
+            Action reportCompleteAction =
+                Unit.CombatManager.CreatePendingActionCompletionCallback();
+            
+            ChangeAnimationState(AnimationState.GetHit, () =>
+            {
+                ChangeAnimationState(AnimationState.Idle);
+                reportCompleteAction.Invoke();
+            });
         }
 
-        private void OnDeath()
+        private void OnDeath(Action onCompleteAction = null)
         {
-            TileBehavior.CombatManagerBehavior.CheckBattleStatus();
             TileBehavior.FreeUnitFromSpawnPoint(this);
             
             ChangeAnimationState(AnimationState.Death, () =>
             {
+                onCompleteAction?.Invoke();
                 gameObject.SetActive(false);
             });
         }

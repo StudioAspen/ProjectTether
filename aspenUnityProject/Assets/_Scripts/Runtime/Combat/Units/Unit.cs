@@ -115,18 +115,27 @@ namespace _Scripts.Runtime.Combat.Units
             OnTurnEnd?.Invoke();
         }
 
-        public bool TryMoveTo(Tile destination)
+        public bool CanMoveToTile(Tile destination)
         {
             if (!CanMove)
                 return false;
-            
-            Tile previousTile = Tile;
-            if (!Tile.TryTransferUnit(this, destination))
+
+            if (!Tile.CanTransferUnit(this, destination))
                 return false;
+
+            return true;
+        }
+        
+        public void MoveToTile(Tile destination)
+        {
+            Tile previousTile = Tile;
+            if (!CanMoveToTile(destination))
+                return;
+            
+            Tile.TransferUnit(this, destination);
 
             CanMove = false;
             OnMove?.Invoke(previousTile, destination);
-            return true;
         }
 
         public void SetMovePermission(bool isEnabled)

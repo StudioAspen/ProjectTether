@@ -180,13 +180,15 @@ namespace _Scripts.Runtime.Combat
 
         private void OnActionCompleted(CombatAction action)
         {
+            CheckBattleStatus();
+            
             if (StateMachine.CurrentState == BattleOverState)
                 return;
             
             StateMachine.ChangeState(ActionSelectionState);
         }
 
-        public void CheckBattleStatus()
+        private void CheckBattleStatus()
         {
             if (CombatManager == null || !CombatManager.IsBattleOver)
                 return;

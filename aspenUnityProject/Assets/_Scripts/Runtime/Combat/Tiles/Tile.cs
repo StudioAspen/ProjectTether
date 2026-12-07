@@ -112,15 +112,16 @@ namespace _Scripts.Runtime.Combat.Tiles
                 CurrentFaction = Faction.Neutral;
         }
         
-        /// <summary>
-        /// Moves a unit from this tile to another tile, keeping both tiles and the unit's recorded location in agreement.
-        /// Call this on the unit's current tile from CombatManager after checking the turn and movement rules.
-        /// If the unit is not here, the destination is this tile, or the destination cannot take it, nothing changes.
-        /// </summary>
-        /// <param name="unit">The unit moving off this tile.</param>
-        /// <param name="destinationTile">The tile the unit should move to.</param>
-        /// <returns>True if the unit changed tiles; otherwise, false.</returns>
-        public bool TryTransferUnit(Unit unit, Tile destinationTile)
+        public void TransferUnit(Unit unit, Tile destinationTile)
+        {
+            if (!CanTransferUnit(unit, destinationTile))
+                return;
+            
+            RemoveUnit(unit);
+            destinationTile.AddUnitUnchecked(unit);
+        }
+
+        public bool CanTransferUnit(Unit unit, Tile destinationTile)
         {
             if (destinationTile == this)
                 return false;
@@ -130,10 +131,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             
             if (!destinationTile.CanAcceptUnit(unit))
                 return false;
-            
-            RemoveUnit(unit);
-            destinationTile.AddUnitUnchecked(unit);
-            
+
             return true;
         }
 

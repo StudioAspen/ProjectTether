@@ -8,20 +8,39 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
     {
         public readonly Tile Tile;
 
+        private bool _isCompleted;
+
         public MoveAction(CombatManager combatManager, Unit unit, Tile tile) : base(combatManager, unit)
         {
             Tile = tile;
         }
 
-        public override bool TryBegin()
+        public override bool CanStart()
         {
-            if (!Unit.TryMoveTo(Tile))
-            {
-                Debug.LogWarning($"Failed to move unit {Unit.Data.DisplayName} to tile at {Tile.CubeCoordinates}");
+            if (!Unit.CanMoveToTile(Tile))
                 return false;
-            }
 
             return true;
+        }
+
+        public override void Start()
+        {
+            Unit.MoveToTile(Tile);
+        }
+
+        public override void Resolve()
+        {
+   
+        }
+
+        public override void AddCompletionProgress()
+        {
+            _isCompleted = true;
+        }
+
+        public override bool CanComplete()
+        {
+            return _isCompleted;
         }
 
         public override void Complete()

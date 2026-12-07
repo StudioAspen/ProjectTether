@@ -60,9 +60,12 @@ namespace _Scripts.Runtime.Combat.Tiles
             }
         }
 
-        public void Highlight(bool isHighlighted)
+        public void Highlight(bool isHighlighted, Color? color = null)
         {
             _renderer.material = isHighlighted ? _highlightMaterial : _originalMaterial;
+            
+            if(isHighlighted && color.HasValue)
+                _renderer.material.color = color.Value;
         }
     }
 }

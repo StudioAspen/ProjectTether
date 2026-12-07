@@ -108,6 +108,9 @@ namespace _Scripts.Runtime.Combat
 
         public void EndCurrentTurn()
         {
+            if (IsBattleOver)
+                return;
+            
             if (CurrentTurnUnit == null)
                 return;
 
@@ -134,16 +137,50 @@ namespace _Scripts.Runtime.Combat
             }
 
             PendingAction = action;
-            if (!action.TryBegin())
+            if (!action.CanStart())
             {
                 PendingAction = null;
                 return;
             }
             
+            action.Start();
             OnActionStarted?.Invoke(action);
         }
 
-        public void CompletePendingAction(CombatAction action)
+        public void ResolvePendingAction(CombatAction action)
+        {
+            if (action == null || !ReferenceEquals(PendingAction, action))
+                return;
+            
+            action.Resolve();
+            
+            if(action.CanComplete())
+                ForceCompletePendingAction(action);
+        }
+
+        public Action CreatePendingActionCompletionCallback()
+        {
+            CombatAction action = PendingAction;
+            bool reported = false;
+
+            return () =>
+            {
+                if (reported)
+                    return;
+
+                reported = true;
+
+                if (action == null || !ReferenceEquals(PendingAction, action))
+                    return;
+
+                action.AddCompletionProgress();
+
+                if (action.CanComplete())
+                    ForceCompletePendingAction(action);
+            };
+        }
+        
+        private void ForceCompletePendingAction(CombatAction action)
         {
             if (action == null || !ReferenceEquals(PendingAction, action))
                 return;

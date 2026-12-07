@@ -8,12 +8,15 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
     {
         public readonly Tile Tile;
 
+        public List<Unit> TargetUnits = new();
+        private int _completedUnits = 0;
+
         public BasicAttackAction(CombatManager combatManager, Unit unit, Tile tile) : base(combatManager, unit)
         {
             Tile = tile;
         }
 
-        public override bool TryBegin()
+        public override bool CanStart()
         {
             if (!Tile.CanBeAttackedByFaction(Unit.Data.Faction))
                 return false;
@@ -21,12 +24,30 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             return true;
         }
 
+        public override void Start()
+        {
+            _completedUnits = 0;
+        }
+
+        public override void Resolve()
+        {
+            TargetUnits = new(Tile.Units); // Make a copy because units may be removed from death
+            foreach (Unit targetUnit in TargetUnits)
+                Unit.BasicAttack(targetUnit);
+        }
+
+        public override void AddCompletionProgress()
+        {
+            _completedUnits++;
+        }
+
+        public override bool CanComplete()
+        {
+            return _completedUnits >= TargetUnits.Count;
+        }
+
         public override void Complete()
         {
-            List<Unit> targetUnits = new(Tile.Units); // Make a copy because units may be removed from death
-            foreach (Unit targetUnit in targetUnits)
-                Unit.BasicAttack(targetUnit);
-            
             CombatManager.StartNextTurn();
         }
     }

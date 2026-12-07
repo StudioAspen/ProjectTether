@@ -190,17 +190,11 @@ namespace _Scripts.Runtime.Combat
                 return;
             
             if (action is MoveAction moveAction)
-            {
                 unitBehavior.OnMoveActionStarted(moveAction);
-            }
             else if (action is BasicAttackAction basicAttackAction)
-            {
                 unitBehavior.OnBasicAttackActionStarted(basicAttackAction);
-            }
             else if (action is DefendAction defendAction)
-            {
                 unitBehavior.OnDefendActionStarted(defendAction);
-            }
         }
 
         private void OnActionCompleted(CombatAction action)

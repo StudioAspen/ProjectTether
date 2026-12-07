@@ -14,8 +14,6 @@ GameObject:
   - component: {fileID: 5933066567503740418}
   - component: {fileID: 6794430390247063680}
   - component: {fileID: 633518640536250896}
-  - component: {fileID: 7012092321598820769}
-  - component: {fileID: 2624477457073069114}
   m_Layer: 0
   m_Name: TestEnemy
   m_TagString: Untagged
@@ -37,6 +35,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6631527670889951176}
+  - {fileID: 6726851150527015378}
+  - {fileID: 8846402424923422239}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8420408506781043409
@@ -120,7 +120,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 7012092321598820769}
+      - m_Target: {fileID: 6600605381459144371}
         m_TargetAssemblyTypeName: _Scripts.Runtime.Managers.Helpers.GameStateChanger,
           Assembly-CSharp
         m_MethodName: ChangeState
@@ -208,7 +208,7 @@ MonoBehaviour:
   _noAction:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2624477457073069114}
+      - m_Target: {fileID: 4290408676959621697}
         m_TargetAssemblyTypeName: _Scripts.Runtime.Managers.Helpers.GameStateChanger,
           Assembly-CSharp
         m_MethodName: ChangeState
@@ -233,13 +233,45 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
---- !u!114 &7012092321598820769
+--- !u!1 &6486040430731104934
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6726851150527015378}
+  - component: {fileID: 6600605381459144371}
+  m_Layer: 0
+  m_Name: InteractionGameStateChanger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6726851150527015378
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6486040430731104934}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1900906579645800883}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6600605381459144371
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5862138361714443643}
+  m_GameObject: {fileID: 6486040430731104934}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9a180cd774647a8af67ea510ddc9d43, type: 3}
@@ -247,13 +279,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Managers.Helpers.GameStateChanger
   _specifyState: 1
   _targetState: 4
---- !u!114 &2624477457073069114
+--- !u!1 &6993350189835821870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8846402424923422239}
+  - component: {fileID: 4290408676959621697}
+  m_Layer: 0
+  m_Name: OverworldGameStateChanger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8846402424923422239
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6993350189835821870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1900906579645800883}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4290408676959621697
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5862138361714443643}
+  m_GameObject: {fileID: 6993350189835821870}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9a180cd774647a8af67ea510ddc9d43, type: 3}

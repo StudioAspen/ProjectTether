@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 4417783315706278805}
   - component: {fileID: 8437192458469776668}
   - component: {fileID: 8740518415789524695}
+  - component: {fileID: 3750730246987524369}
   m_Layer: 5
   m_Name: Menu
   m_TagString: Untagged
@@ -177,6 +178,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Managers.GameStateChanger
   _specifyState: 0
   _targetState: 0
+--- !u!114 &3750730246987524369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7724136651300860570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30fa8704efb94e4d97073f6c115e5303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.UI.InputtedMenuBacker
+  _menu: {fileID: 8437192458469776668}
+  _useCustomBehavior: 0
+  _onBackInput:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7817382756118664392
 GameObject:
   m_ObjectHideFlags: 0

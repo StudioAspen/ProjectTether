@@ -28,7 +28,10 @@ namespace _Scripts.Runtime.Combat
 
         public CombatAction PendingAction { get; private set; }
         public bool IsPendingAction => PendingAction != null;
+        public bool IsBattleOver => !HasActiveUnitsOfFaction(Faction.Enemy) ||
+                                    !HasActiveUnitsOfFaction(Faction.Ally);
         public event Action<CombatAction> OnActionStarted = delegate { };
+        public event Action<CombatAction> OnActionCompleted = delegate { };
 
         public CombatManager(
             EncounterDataSO encounterData, 
@@ -84,6 +87,9 @@ namespace _Scripts.Runtime.Combat
 
         public void StartNextTurn()
         {
+            if (IsBattleOver)
+                return;
+            
             if (IsPendingAction)
                 return;
             
@@ -115,6 +121,9 @@ namespace _Scripts.Runtime.Combat
 
         public void StartAction(CombatAction action)
         {
+            if (IsBattleOver)
+                return;
+            
             if (action == null)
                 return;
             
@@ -141,6 +150,7 @@ namespace _Scripts.Runtime.Combat
             
             PendingAction = null;
             action.Complete();
+            OnActionCompleted?.Invoke(action);
         }
 
         /// <summary>

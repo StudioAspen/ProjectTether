@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Units;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Tiles
@@ -11,6 +13,10 @@ namespace _Scripts.Runtime.Combat.Tiles
         
         [SerializeField] private List<Transform> _unitSpawnPoints = new();
         private Dictionary<Transform, UnitBehavior> _occupiedSpawnPoints = new();
+        
+        [SerializeField, Required] private Renderer _renderer;
+        [SerializeField, Required] private Material _highlightMaterial;
+        private Material _originalMaterial;
 
         public void Init(Tile tile, CombatManagerBehavior combatManagerBehavior)
         {
@@ -19,6 +25,11 @@ namespace _Scripts.Runtime.Combat.Tiles
             
             foreach (Transform spawnPoint in _unitSpawnPoints)
                 _occupiedSpawnPoints.Add(spawnPoint, null);
+        }
+
+        private void Awake()
+        {
+            _originalMaterial = _renderer.material;
         }
 
         public Transform GetAvailableUnitSpawnPoint()
@@ -47,6 +58,11 @@ namespace _Scripts.Runtime.Combat.Tiles
                     return;
                 }
             }
+        }
+
+        public void Highlight(bool isHighlighted)
+        {
+            _renderer.material = isHighlighted ? _highlightMaterial : _originalMaterial;
         }
     }
 }

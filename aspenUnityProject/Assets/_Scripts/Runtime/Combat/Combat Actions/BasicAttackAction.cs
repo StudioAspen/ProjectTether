@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             foreach (Unit targetUnit in targetUnits)
                 Unit.BasicAttack(targetUnit);
             
-            CombatManager.EndCurrentTurn();
+            CombatManager.StartNextTurn();
         }
     }
 }

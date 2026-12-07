@@ -20,7 +20,7 @@ namespace _Scripts.Runtime.Managers.Game_States
 
        protected override void OnExit()
        {
-           InputManager.Instance.Actions.TileSelect.Disable();
+           
        }
     }
 }

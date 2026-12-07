@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
@@ -9,6 +9,7 @@ using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Confirmation;
 using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
+using _Scripts.Runtime.State_Machine;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -28,6 +29,13 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField, Min(5), InfoBox("Must be greater than the intended display queue size")] 
         public int PredictedTurnsPerUnit { get; private set; } = 10;
         
+        public StateMachine<CombatManagerBehavior> StateMachine { get; private set; }
+        public ActionSelectionState ActionSelectionState { get; private set; }
+        public ObserveState ObserveState { get; private set; }
+        public MoveSelectionState MoveSelectionState { get; private set; }
+        public AttackSelectionState AttackSelectionState { get; private set; }
+        public BattleOverState BattleOverState { get; private set; }
+        
         [Header("Scene Setup")]
         [SerializeField] private List<TileBehavior> _tileBehaviors = new();
         private Dictionary<Tile, TileBehavior> _tileBehaviorsDictionary = new();
@@ -38,14 +46,9 @@ namespace _Scripts.Runtime.Combat
         [field: Header("Config")]
         [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
-        
+
         [Header("Debug")]
-        [ShowInInspector] private UnitDataSO _currentTurnUnitData => CombatManager?.CurrentTurnUnit?.Data;
-        [ShowInInspector] private Dictionary<Stat, BuffableFloat> _currentTurnUnitStats =>
-            CombatManager?.CurrentTurnUnit != null
-                ? new Dictionary<Stat, BuffableFloat>(CombatManager.CurrentTurnUnit.Stats)
-                : new();
-        [ShowInInspector] private List<UnitDataSO> _debugQueue => CombatManager?.TurnQueue.UnitQueue.Take(PredictedTurnsPerUnit).Select(unit => unit.Data).ToList();
+        [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;
 
         private void Awake()
         {
@@ -69,11 +72,11 @@ namespace _Scripts.Runtime.Combat
                 _globalDamageCalculationConstants,
                 _globalUnitTurnPriority, 
                 PredictedTurnsPerUnit);
-        }
 
-        private void Start()
-        {
+            SetupStateMachine();
             SetupBehaviors();
+            CombatManager?.StartNextTurn();
+            StateMachine?.ChangeState(ActionSelectionState);
         }
 
         private void OnEnable()
@@ -88,9 +91,26 @@ namespace _Scripts.Runtime.Combat
 
         private void OnDestroy()
         {
+            StateMachine?.Dispose();
             CombatManager?.Dispose();
         }
 
+        private void Update()
+        {
+            StateMachine?.Update();
+        }
+
+        private void SetupStateMachine()
+        {
+            StateMachine = new StateMachine<CombatManagerBehavior>(this);
+
+            ActionSelectionState = new ActionSelectionState(StateMachine, this);
+            ObserveState = new ObserveState(StateMachine, this);
+            MoveSelectionState = new MoveSelectionState(StateMachine, this);
+            AttackSelectionState = new AttackSelectionState(StateMachine, this);
+            BattleOverState = new BattleOverState(StateMachine, this);
+        }
+        
         private void SetupBehaviors()
         {
             foreach (Tile tile in CombatManager.Tiles.Values)
@@ -131,6 +151,7 @@ namespace _Scripts.Runtime.Combat
                 return;
 
             CombatManager.OnActionStarted += OnActionStarted;
+            CombatManager.OnActionCompleted += OnActionCompleted;
         }
 
         private void UnsubscribeFromCombatEvents()
@@ -139,6 +160,7 @@ namespace _Scripts.Runtime.Combat
                 return;
             
             CombatManager.OnActionStarted -= OnActionStarted;
+            CombatManager.OnActionCompleted -= OnActionCompleted;
         }
 
         private void OnActionStarted(CombatAction action)
@@ -156,10 +178,20 @@ namespace _Scripts.Runtime.Combat
             }
         }
 
+        private void OnActionCompleted(CombatAction action)
+        {
+            if (StateMachine.CurrentState == BattleOverState)
+                return;
+            
+            StateMachine.ChangeState(ActionSelectionState);
+        }
+
         public void CheckBattleStatus()
         {
-            if (CombatManager == null)
+            if (CombatManager == null || !CombatManager.IsBattleOver)
                 return;
+
+            StateMachine.ChangeState(BattleOverState);
 
             if (!CombatManager.HasActiveUnitsOfFaction(Faction.Enemy))
                 OnWin();
@@ -195,58 +227,6 @@ namespace _Scripts.Runtime.Combat
         {
             GameManager.Instance.ChangeGameState(GameManager.State.Overworld);
             GameManager.ChangeScene(GameManager.Instance.OverworldScene.Name);
-        }
-
-        [Button("Start Next Turn", ButtonSizes.Large), EnableIf("@!CombatManager?.IsPendingAction")]
-        public void StartNextTurn()
-        {
-            CombatManager?.StartNextTurn();
-        }
-
-        [Button("End Current Turn", ButtonSizes.Large), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction")]
-        public void EndCurrentTurn()
-        {
-            CombatManager?.EndCurrentTurn();
-        }
-
-        [Button("Move Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction && CombatManager?.CurrentTurnUnit?.CanMove")]
-        public void MoveCurrentUnit(CubeCoordinateDirections direction)
-        {
-            Unit currentUnit = CombatManager?.CurrentTurnUnit;
-            if (currentUnit == null)
-            {
-                Debug.LogWarning($"Current turn unit is null");
-                return;
-            }
-            
-            Vector3Int targetTileCoordinates = currentUnit.Tile.CubeCoordinates + direction.Vector();
-            if (!CombatManager.Tiles.TryGetValue(targetTileCoordinates, out Tile targetTile))
-            {
-                Debug.LogWarning($"Move target tile coordinate is null");
-                return;
-            }
-            
-            CombatManager.StartAction(new MoveAction(CombatManager, CombatManager.CurrentTurnUnit, targetTile));
-        }
-
-        [Button("Basic Attack Tile With Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null && !CombatManager?.IsPendingAction")]
-        public void BasicAttackTileWithCurrentUnit(int tileIndex)
-        {
-            Unit currentUnit = CombatManager?.CurrentTurnUnit;
-            if (currentUnit == null)
-            {
-                Debug.LogWarning($"Current turn unit is null");
-                return;
-            }
-            
-            Vector3Int tileCoordinates = CubeTileCoordinates.GetCoordinate(tileIndex);
-            if (!CombatManager.Tiles.TryGetValue(tileCoordinates, out Tile targetTile))
-            {
-                Debug.LogWarning($"Move target tile at index {tileIndex} is null");
-                return;
-            }
-            
-            CombatManager.StartAction(new BasicAttackAction(CombatManager, currentUnit, targetTile));
         }
     }
 }

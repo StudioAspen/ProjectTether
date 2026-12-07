@@ -235,3 +235,10 @@ MonoBehaviour:
   - {fileID: 7489194576276885363}
   - {fileID: 3300913428506800385}
   - {fileID: 4865709419721010049}
+  _renderer: {fileID: 1636207036116660095}
+  _highlightMaterial: {fileID: 2100000, guid: 8b4fdf2658a990641b5848cf84e06ba9, type: 2}
+--- !u!23 &1636207036116660095 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 851e1adc53eafa843ae2f4bd1acfcea9, type: 3}
+  m_PrefabInstance: {fileID: 105108915919320059}
+  m_PrefabAsset: {fileID: 0}

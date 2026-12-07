@@ -4,6 +4,7 @@ using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
+using _Scripts.Runtime.Utilities;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -218,15 +219,21 @@ namespace _Scripts.Runtime.Combat.Units
             float targetDefense = target.Stats[defenseStat].GetFloatValue();
             float defenseMultiplier =
                 constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense);
+
+            float criticalChance = constants.DefaultCriticalChance;
+            float criticalMultiplier = 1f;
+            if (CustomUtils.RollChance(criticalChance))
+                criticalMultiplier = constants.CriticalMultiplier;
             
             Affinity targetElementalAffinity = target.CurrentClassData.ElementalAffinities[element];
             float affinityMultiplier = CombatManager.AffinityMultipliers.Multipliers[targetElementalAffinity];
-            
-            float randomnessMultiplier = Random.Range(constants.DamageRandomnessMultiplier.x, constants.DamageRandomnessMultiplier.y);
+
+            float randomnessMultiplier = constants.DamageRandomnessMultiplier.GetRandomBetweenComponents();
             
             float finalDamage = 
                 userAttack * 
                 defenseMultiplier * 
+                criticalMultiplier *
                 affinityMultiplier *
                 randomnessMultiplier;
             return Mathf.RoundToInt(finalDamage);

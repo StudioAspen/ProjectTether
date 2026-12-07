@@ -5,6 +5,25 @@ namespace _Scripts.Runtime.Utilities
     public static class CustomUtils
     {
         /// <summary>
+        /// Rolls a probability from 0 to 1 (for example, 0.25f is a 25% chance).
+        /// Values at or below 0 always fail; values at or above 1 always succeed.
+        /// </summary>
+        public static bool RollChance(float chance)
+        {
+            if (chance <= 0f)
+                return false;
+            if (chance >= 1f)
+                return true;
+
+            return Random.value < chance;
+        }
+        
+        /// <summary>
+        /// Gets a random float between the x and y of a Vector2
+        /// </summary>
+        public static float GetRandomBetweenComponents(this Vector2 vector) => Random.Range(vector.x, vector.y);
+
+        /// <summary>
         /// Returns a new Vector3 with one component (x, y, or z) set to a new value.
         /// Vector3.x = x does not work as expected in Unity, so this is a workaround.
         /// </summary>

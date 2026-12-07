@@ -1,0 +1,106 @@
+using _Scripts.Runtime.Combat.Behavior_States;
+using _Scripts.Runtime.State_Machine;
+using _Scripts.Runtime.UI;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace _Scripts.Runtime.Combat.UI
+{
+    public class ActionWheelUI : MonoBehaviour
+    {
+        private CombatManagerBehavior _combatManagerBehavior;
+        private CombatManager _combatManager;
+
+        private bool _isSubscribedToCombatEvents;
+
+        [SerializeField, Required] private Menu _menu;
+        [SerializeField, Required] private Button _moveButton;
+        [SerializeField, Required] private Button _attackButton;
+        [SerializeField, Required] private Button _passButton;
+        
+        private void Awake()
+        {
+            _combatManagerBehavior = FindAnyObjectByType<CombatManagerBehavior>();
+        }
+
+        private void Start()
+        {
+            _combatManager = _combatManagerBehavior.CombatManager;
+            
+            SubscribeToCombatEvents();
+        }
+
+        private void OnEnable()
+        {
+            SubscribeToCombatEvents();
+        }
+        
+        private void OnDisable()
+        {
+            if (_combatManagerBehavior != null)
+            {
+                _combatManagerBehavior.StateMachine.OnStateChanged -= CombatManagerBehavior_OnStateChanged;
+            }
+
+            _isSubscribedToCombatEvents = false;
+        }
+
+        private void SubscribeToCombatEvents()
+        {
+            if (_isSubscribedToCombatEvents)
+                return;
+
+            if (_combatManager == null)
+                return;
+            
+            if (_combatManagerBehavior.StateMachine == null)
+                return;
+            
+            _combatManagerBehavior.StateMachine.OnStateChanged += CombatManagerBehavior_OnStateChanged;
+            CombatManagerBehavior_OnStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
+            
+            _isSubscribedToCombatEvents = true;
+        }
+
+        private void CombatManagerBehavior_OnStateChanged(State<CombatManagerBehavior> newState)
+        {
+            if (newState is ActionSelectionState)
+            {
+                UpdateButtonStates();
+                Menu.Focus(_menu);
+            }
+            else
+            {
+                _menu.BackOrClose();
+            }
+        }
+
+        private void UpdateButtonStates()
+        {
+            bool hasUnit = _combatManager.CurrentTurnUnit != null;
+            
+            bool canMove = hasUnit && _combatManager.CurrentTurnUnit.CanMove;
+            _moveButton.interactable = canMove;
+
+            _attackButton.interactable = hasUnit;
+            _passButton.interactable = hasUnit;
+        }
+
+        public void OnMovePressed()
+        {
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.MoveSelectionState);
+        }
+
+        public void OnAttackPressed()
+        {
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AttackSelectionState);
+        }
+        
+        public void OnPassPressed()
+        {
+            _combatManager.StartNextTurn();
+            UpdateButtonStates();
+        }
+    }
+}

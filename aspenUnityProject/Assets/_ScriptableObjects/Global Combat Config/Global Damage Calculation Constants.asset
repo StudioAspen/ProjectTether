@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.GlobalDamageCalculationConstantsSO
   <DefenseHalfDamagePoint>k__BackingField: 50
   <BlockMultiplier>k__BackingField: 0.5
-  <CriticalMultiplier>k__BackingField: 2
+  <DefaultCriticalChance>k__BackingField: 0.05
+  <CriticalMultiplier>k__BackingField: 2.5
   <DamageRandomnessMultiplier>k__BackingField: {x: 0.9, y: 1.1}

@@ -159,10 +159,19 @@ namespace _Scripts.Runtime.Combat.Units
         
         public void OnBasicAttackActionStarted(BasicAttackAction basicAttackAction)
         {
+            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+            
             ChangeAnimationState(AnimationState.Attack, () =>
             {
+                transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration);
+                
                 Unit.CombatManager.CompletePendingAction(basicAttackAction);
             });
+
+            transform.DOKill();
+            transform.DORotateQuaternion(
+                Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[basicAttackAction.Tile].transform.position - transform.position, Vector3.up), 
+                rotateDuration);
         }
 
         public void OnDamageTaken(int damage, IStatusEffectSource source)
@@ -178,11 +187,11 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void OnDeath()
         {
+            TileBehavior.CombatManagerBehavior.CheckBattleStatus();
             TileBehavior.FreeUnitFromSpawnPoint(this);
             
             ChangeAnimationState(AnimationState.Death, () =>
             {
-                TileBehavior.CombatManagerBehavior.CheckBattleStatus();
                 gameObject.SetActive(false);
             });
         }

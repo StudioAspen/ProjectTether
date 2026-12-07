@@ -82,6 +82,46 @@ namespace _Scripts.Runtime.Combat.Tiles
 
             return neighbors;
         }
+        
+        public static bool TryGetClosestCubeCoordinate(
+            Vector2 direction,
+            Vector3Int origin,
+            IReadOnlyList<Vector3Int> candidates,
+            out Vector3Int closest)
+        {
+            closest = default;
+
+            if (candidates == null || direction.sqrMagnitude == 0f)
+                return false;
+
+            direction.Normalize();
+
+            float bestDot = float.NegativeInfinity;
+            bool found = false;
+
+            foreach (Vector3Int candidate in candidates)
+            {
+                Vector3Int offset = candidate - origin;
+                if (offset == Vector3Int.zero)
+                    continue;
+
+                // Project cube coordinates onto the 2D hex grid.
+                Vector2 candidateDirection = new Vector2(
+                    offset.x + offset.z * 0.5f,
+                    -offset.z * Mathf.Sqrt(3f) * 0.5f
+                ).normalized;
+
+                float dot = Vector2.Dot(direction, candidateDirection);
+                if (dot <= bestDot)
+                    continue;
+
+                bestDot = dot;
+                closest = candidate;
+                found = true;
+            }
+
+            return found;
+        }
 
         public static int GetDistanceBetween(Vector3Int from, Vector3Int to)
         {

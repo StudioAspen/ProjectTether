@@ -1,4 +1,5 @@
 using System;
+using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using Animancer;
 using AYellowpaper.SerializedCollections;
@@ -14,7 +15,7 @@ namespace _Scripts.Runtime.Combat.Units
         public Unit Unit { get; private set; }
         public TileBehavior TileBehavior { get; private set; }
 
-        private bool _subscribedToUnitActions;
+        private bool _subscribedToCombatActions;
 
         [SerializeField, Required] private AnimancerComponent _animator;
 
@@ -26,6 +27,7 @@ namespace _Scripts.Runtime.Combat.Units
             Attack,
             GetHit,
             TurnEnd,
+            Death
         }
 
         [SerializeField, ReadOnly] private AnimationState _currentAnimationState;
@@ -42,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Units
             Unit = unit;
             TileBehavior = tileBehavior;
             
-            SubscribeToUnitActions();
+            SubscribeToUnitEvents();
         }
         
         private void Start()
@@ -52,17 +54,17 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void OnEnable()
         {
-            SubscribeToUnitActions();
+            SubscribeToUnitEvents();
         }
 
         private void OnDisable()
         {
-            UnsubscribeFromUnitActions();
+            UnsubscribeFromUnitEvents();
         }
 
-        private void SubscribeToUnitActions()
+        private void SubscribeToUnitEvents()
         {
-            if (_subscribedToUnitActions)
+            if (_subscribedToCombatActions)
                 return;
             
             if (Unit == null)
@@ -71,13 +73,14 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnStart += OnTurnStart;
             Unit.OnTurnEnd += OnTurnEnd;
             Unit.OnMove += OnMove;
+            Unit.OnDamageTaken += OnDamageTaken;
 
-            _subscribedToUnitActions = true;
+            _subscribedToCombatActions = true;
         }
 
-        private void UnsubscribeFromUnitActions()
+        private void UnsubscribeFromUnitEvents()
         {
-            if (!_subscribedToUnitActions)
+            if (!_subscribedToCombatActions)
                 return;
             
             if (Unit == null)
@@ -86,51 +89,46 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnStart -= OnTurnStart;
             Unit.OnTurnEnd -= OnTurnEnd;
             Unit.OnMove -= OnMove;
+            Unit.OnDamageTaken -= OnDamageTaken;
             
-            _subscribedToUnitActions = false;
+            _subscribedToCombatActions = false;
         }
 
-        private void ChangeAnimationState(AnimationState state, AnimationState? onCompleteState = null)
+        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null)
         {
             _currentAnimationState = state;
-            PlayCurrentAnimation(onCompleteState);
+            PlayCurrentAnimation(onCompleteAction);
         }
 
-        private void PlayCurrentAnimation(AnimationState? onCompleteState = null)
+        private void PlayCurrentAnimation(Action onCompleteAction = null)
         {
-            ClipTransition transition = _animations[_currentAnimationState];
-            if (transition == null)
+            ClipTransition clip = _animations[_currentAnimationState];
+            if (clip == null)
             {
                 Debug.LogWarning($"Animation for {_currentAnimationState} is missing on {name}, skipping animation");
+                onCompleteAction?.Invoke();
                 return;
             }
-
-            if (onCompleteState.HasValue)
-            {
-                transition.Events.OnEnd = delegate { };
-                transition.Events.OnEnd += () => ChangeAnimationState(onCompleteState.Value);
-            }
-            _animator.Play(transition, 0.1f);
+            
+            AnimancerState state = _animator.Play(clip, 0.1f);
+            state.Events(this).OnEnd = onCompleteAction;
         }
         
         private void OnTurnStart()
         {
-            ChangeAnimationState(AnimationState.TurnStart, AnimationState.Idle);
+            ChangeAnimationState(AnimationState.TurnStart, () => ChangeAnimationState(AnimationState.Idle));
         }
 
         private void OnTurnEnd()
         {
-            ChangeAnimationState(AnimationState.TurnEnd, AnimationState.Idle);
+            ChangeAnimationState(AnimationState.TurnEnd, () => ChangeAnimationState(AnimationState.Idle));
         }
         
         private void OnMove(Tile previousTile, Tile newTile)
         {
             ChangeAnimationState(AnimationState.Move);
-
-            if (!CubeTileCoordinates.TryGetTileIndex(newTile.CubeCoordinates, out int tileIndex))
-                return;
             
-            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[tileIndex];
+            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[newTile];
             Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
             if (targetTileSpawnPoint == null)
                 return;
@@ -151,6 +149,35 @@ namespace _Scripts.Runtime.Combat.Units
                 transform.DORotateQuaternion(Quaternion.LookRotation(-transform.position, Vector3.up), rotateDuration);
                 transform.SetParent(targetTileBehavior.transform);
                 ChangeAnimationState(AnimationState.Idle);
+            });
+        }
+        
+        public void OnBasicAttackStarted(Unit attacker, Tile targetTile)
+        {
+            ChangeAnimationState(AnimationState.Attack, () =>
+            {
+                Unit.CombatManager.CompleteBasicAttackImpact(attacker, targetTile);
+            });
+        }
+
+        public void OnDamageTaken(int damage, IStatusEffectSource source)
+        {
+            if (Unit.Health.IsDead)
+            {
+                OnDeath();
+                return;
+            }
+            
+            ChangeAnimationState(AnimationState.GetHit, () => ChangeAnimationState(AnimationState.Idle));
+        }
+
+        private void OnDeath()
+        {
+            TileBehavior.FreeUnitFromSpawnPoint(this);
+            
+            ChangeAnimationState(AnimationState.Death, () =>
+            {
+                gameObject.SetActive(false);
             });
         }
     }

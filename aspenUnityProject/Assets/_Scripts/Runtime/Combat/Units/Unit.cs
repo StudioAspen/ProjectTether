@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
+using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace _Scripts.Runtime.Combat.Units
 {
@@ -25,6 +27,7 @@ namespace _Scripts.Runtime.Combat.Units
         public event Action OnTurnStart = delegate { };
         public event Action OnTurnEnd = delegate { };
         
+        public bool CanMove { get; private set; }
         /// <summary>
         /// Action invoked when the unit is moved from one tile to another.
         /// </summary>
@@ -35,6 +38,27 @@ namespace _Scripts.Runtime.Combat.Units
         /// </list>
         /// </remarks>
         public event Action<Tile, Tile> OnMove = delegate { };
+        
+        /// <summary>
+        /// Action invoked when the unit basic attacks another unit.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>int damage</c>: The basic attack damage.</description></item>
+        /// <item><description><c>Unit target</c>: The unit targeted by the basic attack.</description></item>
+        /// </list>
+        /// </remarks>
+        public event Action<int, Unit> OnBasicAttack = delegate { };
+        /// <summary>
+        /// Action invoked when the unit takes damage from another unit.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>int damage</c>: The amount of damage taken.</description></item>
+        /// <item><description><c>IStatusEffectSource source</c>: The source of the damage.</description></item>
+        /// </list>
+        /// </remarks>
+        public event Action<int, IStatusEffectSource> OnDamageTaken = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -69,6 +93,8 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void StartTurn()
         {
+            CanMove = true;
+            
             OnTurnStart?.Invoke();
         }
 
@@ -79,12 +105,21 @@ namespace _Scripts.Runtime.Combat.Units
 
         public bool TryMoveTo(Tile destination)
         {
+            if (!CanMove)
+                return false;
+            
             Tile previousTile = Tile;
             if (!Tile.TryTransferUnit(this, destination))
                 return false;
 
+            CanMove = false;
             OnMove?.Invoke(previousTile, destination);
             return true;
+        }
+
+        public void SetMovePermission(bool isEnabled)
+        {
+            CanMove = isEnabled;
         }
         
         /// <summary>
@@ -130,6 +165,40 @@ namespace _Scripts.Runtime.Combat.Units
                 _stats[stat].ClearBuffsFromSource(CurrentClassData);
             
             CurrentClassData = null;
+        }
+        
+        public void BasicAttack(Unit target)
+        {
+            int damage = CalculateAttackDamage(target, CurrentClassData.BasicAttackStatType, CurrentClassData.BasicAttackElement);
+            target.ReceiveDamage(damage, this, CurrentClassData.BasicAttackElement);
+            OnBasicAttack?.Invoke(damage, target);
+        }
+
+        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element)
+        {
+            Health.TakeDamage(damage);
+            OnDamageTaken?.Invoke(damage, source);
+        }
+
+        private int CalculateAttackDamage(Unit target, AttackStatType attackStatType, Element element)
+        {
+            GlobalDamageCalculationConstantsSO constants = CombatManager.DamageCalculationConstants;
+            
+            Stat attackStat = attackStatType.ToAttackStat();
+            Stat defenseStat = attackStatType.ToDefenseStat();
+
+            float userAttack = _stats[attackStat].GetFloatValue();
+            float targetDefense = target.Stats[defenseStat].GetFloatValue();
+
+            Affinity targetElementalAffinity = target.CurrentClassData.ElementalAffinities[element];
+            float affinityModifier = CombatManager.AffinityMultipliers.Multipliers[targetElementalAffinity];
+            
+            float randomnessModifier = Random.Range(constants.DamageRandomnessMultiplier.x, constants.DamageRandomnessMultiplier.y);
+            
+            float modifiers = affinityModifier * randomnessModifier;
+
+            float finalDamage = userAttack * (constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense)) * modifiers;
+            return Mathf.RoundToInt(finalDamage);
         }
     }
 }

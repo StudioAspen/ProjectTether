@@ -5,6 +5,7 @@ using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Persistent_Data;
+using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace _Scripts.Runtime.Combat
         
         [SerializeField, Required] private GlobalTierMultipliersSO _globalTierMultipliers;
         [SerializeField, Required] private GlobalAffinityMultipliersSO _globalAffinityMultipliers;
+        [SerializeField, Required] private GlobalDamageCalculationConstantsSO _globalDamageCalculationConstants;
         [SerializeField, Required] private GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
         [SerializeField, Required] private EncounterDataSO _fallbackEncounterData;
         
@@ -24,8 +26,10 @@ namespace _Scripts.Runtime.Combat
         
         [Header("Scene Setup")]
         [SerializeField] private List<TileBehavior> _tileBehaviors = new();
-        public IReadOnlyList<TileBehavior> TileBehaviors => _tileBehaviors;
-        private List<UnitBehavior> _unitBehaviors = new();
+        private Dictionary<Tile, TileBehavior> _tileBehaviorsDictionary = new();
+        public IReadOnlyDictionary<Tile, TileBehavior> TileBehaviors => _tileBehaviorsDictionary;
+        private Dictionary<Unit, UnitBehavior> _unitBehaviorsDictionary = new();
+        public IReadOnlyDictionary<Unit, UnitBehavior> UnitBehaviors => _unitBehaviorsDictionary;
         
         [field: Header("Config")]
         [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
@@ -58,6 +62,7 @@ namespace _Scripts.Runtime.Combat
                 currentEncounterData, 
                 _globalTierMultipliers,
                 _globalAffinityMultipliers,
+                _globalDamageCalculationConstants,
                 _globalUnitTurnPriority, 
                 PredictedTurnsPerUnit);
         }
@@ -65,6 +70,16 @@ namespace _Scripts.Runtime.Combat
         private void Start()
         {
             SetupBehaviors();
+        }
+
+        private void OnEnable()
+        {
+            SubscribeToCombatEvents();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeFromCombatEvents();
         }
 
         private void OnDestroy()
@@ -80,6 +95,7 @@ namespace _Scripts.Runtime.Combat
                     continue;
                 
                 TileBehavior tileBehavior = _tileBehaviors[tileIndex];
+                _tileBehaviorsDictionary.Add(tile, tileBehavior);
                 tileBehavior.Init(tile, this);
 
                 for (int unitIndex = 0; unitIndex < tile.Units.Count; unitIndex++)
@@ -98,13 +114,37 @@ namespace _Scripts.Runtime.Combat
                     UnitBehavior spawnedUnit = Instantiate(prefab, spawnPoint.position, Quaternion.LookRotation(-spawnPoint.position, Vector3.up));
                     spawnedUnit.transform.SetParent(tileBehavior.transform);
                     
-                    _unitBehaviors.Add(spawnedUnit);
+                    _unitBehaviorsDictionary.Add(unit, spawnedUnit);
                     spawnedUnit.Init(unit, tileBehavior);
                     tileBehavior.FillUnitSpawnPoint(spawnPoint, spawnedUnit);
                 }
             }
         }
-        
+
+        private void SubscribeToCombatEvents()
+        {
+            if (CombatManager == null)
+                return;
+
+            CombatManager.OnBasicAttackStarted += OnBasicAttackStarted;
+        }
+
+        private void UnsubscribeFromCombatEvents()
+        {
+            if (CombatManager == null)
+                return;
+            
+            CombatManager.OnBasicAttackStarted -= OnBasicAttackStarted;
+        }
+
+        private void OnBasicAttackStarted(Unit attacker, Tile targetTile)
+        {
+            if (!_unitBehaviorsDictionary.TryGetValue(attacker, out UnitBehavior unitBehavior))
+                return;
+            
+            unitBehavior.OnBasicAttackStarted(attacker, targetTile);
+        }
+
         [Button("Start Next Turn", ButtonSizes.Large)]
         public void StartNextTurn()
         {
@@ -134,7 +174,27 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            CombatManager?.MoveUnit(CombatManager.CurrentTurnUnit, targetTile);
+            CombatManager.MoveUnit(CombatManager.CurrentTurnUnit, targetTile);
+        }
+
+        [Button("Basic Attack Tile With Current Unit"), EnableIf("@CombatManager?.CurrentTurnUnit != null")]
+        public void BasicAttackTileWithCurrentUnit(int tileIndex)
+        {
+            Unit currentUnit = CombatManager?.CurrentTurnUnit;
+            if (currentUnit == null)
+            {
+                Debug.LogWarning($"Current turn unit is null");
+                return;
+            }
+            
+            Vector3Int tileCoordinates = CubeTileCoordinates.GetCoordinate(tileIndex);
+            if (!CombatManager.Tiles.TryGetValue(tileCoordinates, out Tile targetTile))
+            {
+                Debug.LogWarning($"Move target tile at index {tileIndex} is null");
+                return;
+            }
+            
+            CombatManager.StartUnitBasicAttackOnTile(currentUnit, targetTile);
         }
     }
 }

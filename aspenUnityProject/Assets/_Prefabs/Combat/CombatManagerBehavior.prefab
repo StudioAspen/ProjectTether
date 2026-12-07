@@ -1184,6 +1184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.CombatManagerBehavior
   _globalTierMultipliers: {fileID: 11400000, guid: 9974371cb2c64dd4ab97f5d25d30b115, type: 2}
   _globalAffinityMultipliers: {fileID: 11400000, guid: e76bc6e193892594cad8565ccc7c178d, type: 2}
+  _globalDamageCalculationConstants: {fileID: 11400000, guid: 69fa9a207df77a442bf1a88bb50aad92, type: 2}
   _globalUnitTurnPriority: {fileID: 11400000, guid: 2567ea9d2a45310438e766b7740e179d, type: 2}
   _fallbackEncounterData: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
   <PredictedTurnsPerUnit>k__BackingField: 10

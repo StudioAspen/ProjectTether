@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
 {
@@ -31,11 +32,10 @@ namespace _Scripts.Runtime.Combat
             if (damage < 0)
                 return;
             
-            CurrentValue -= damage;
+            CurrentValue = Mathf.Clamp(CurrentValue - damage, 0, MaxValue.GetIntValue());
             OnDamaged?.Invoke(damage);
             if (CurrentValue <= 0)
             {
-                CurrentValue = 0;
                 IsDead = true;
                 OnDeath?.Invoke();
             }
@@ -53,10 +53,8 @@ namespace _Scripts.Runtime.Combat
             if (amount < 0)
                 return;
             
-            CurrentValue += amount;
+            CurrentValue = Mathf.Clamp(CurrentValue + amount, 0, MaxValue.GetIntValue());;
             OnHeal?.Invoke(amount);
-            if (CurrentValue >= MaxValue.GetIntValue())
-                CurrentValue = MaxValue.GetIntValue();
         }
 
         /// <summary>

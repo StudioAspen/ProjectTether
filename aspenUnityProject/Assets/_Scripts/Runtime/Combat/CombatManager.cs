@@ -12,6 +12,7 @@ namespace _Scripts.Runtime.Combat
         private readonly EncounterDataSO _encounterData;
         public readonly GlobalTierMultipliersSO TierMultipliers;
         public readonly GlobalAffinityMultipliersSO AffinityMultipliers;
+        public readonly GlobalDamageCalculationConstantsSO DamageCalculationConstants;
 
         private Dictionary<Vector3Int, Tile> _tiles = new();
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
@@ -23,16 +24,21 @@ namespace _Scripts.Runtime.Combat
         public event Action<Unit> OnTurnStart = delegate { };
         public event Action<Unit> OnTurnEnd = delegate { };
 
+        public (Unit attacker, Tile targetTile)? PendingBasicAttack { get; private set; }
+        public event Action<Unit, Tile> OnBasicAttackStarted = delegate { };
+
         public CombatManager(
             EncounterDataSO encounterData, 
             GlobalTierMultipliersSO tierMultipliers,
             GlobalAffinityMultipliersSO affinityMultipliers,
+            GlobalDamageCalculationConstantsSO damageCalculationConstants,
             GlobalUnitTurnPrioritySO globalUnitTurnPriority, 
             int predictedTurnsPerUnit)
         {
             _encounterData = encounterData;
             TierMultipliers = tierMultipliers;
             AffinityMultipliers = affinityMultipliers;
+            DamageCalculationConstants = damageCalculationConstants;
             
             InitializeBattlefield();
             TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
@@ -105,6 +111,32 @@ namespace _Scripts.Runtime.Combat
                 Debug.LogWarning($"Failed to move unit {unit.Data.DisplayName} to tile at {tile.CubeCoordinates}");
                 return;
             }
+        }
+
+        public void StartUnitBasicAttackOnTile(Unit attacker, Tile targetTile)
+        {
+            if (PendingBasicAttack != null)
+                return;
+
+            PendingBasicAttack = (attacker, targetTile);
+            OnBasicAttackStarted?.Invoke(attacker, targetTile);
+        }
+
+        public void CompleteBasicAttackImpact(Unit attacker, Tile targetTile)
+        {
+            if (PendingBasicAttack == null)
+                return;
+
+            if (PendingBasicAttack.Value.attacker != attacker || PendingBasicAttack.Value.targetTile != targetTile)
+                return;
+
+            PendingBasicAttack = null;
+
+            List<Unit> targetUnits = new(targetTile.Units); // Make a copy because units may be removed from death
+            foreach (Unit targetUnit in targetUnits)
+                attacker.BasicAttack(targetUnit);
+            
+            EndCurrentTurn();
         }
 
         /// <summary>

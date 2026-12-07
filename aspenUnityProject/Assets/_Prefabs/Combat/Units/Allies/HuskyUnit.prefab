@@ -109,6 +109,25 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 5ff9f033617fc1a47a80c6fed8f32ed1, type: 3}
         _NormalizedStartTime: NaN
+    - Key: 6
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 82b6f4396f0e2b54c93ba839e563d5f1, type: 3}
+        _NormalizedStartTime: NaN
+    _enumKeyNames:
+    - TurnStart
+    - Idle
+    - Move
+    - Attack
+    - GetHit
+    - TurnEnd
+    - Death
+    _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
   references:
     version: 2
     RefIds: []

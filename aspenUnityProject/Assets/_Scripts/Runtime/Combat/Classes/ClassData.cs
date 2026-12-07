@@ -7,7 +7,8 @@ namespace _Scripts.Runtime.Combat.Classes
     [System.Serializable]
     public class ClassData
     {
-        [field: SerializeField] public AttackStatType DefaultAttackStatType { get; private set; }
+        [field: SerializeField] public AttackStatType BasicAttackStatType { get; private set; }
+        [field: SerializeField] public Element BasicAttackElement { get; private set; }
         
         [SerializeField, SerializedDictionary("Stat", "Tier",
              AllowAdd = false,

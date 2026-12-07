@@ -188,16 +188,21 @@ namespace _Scripts.Runtime.Combat.Units
             Stat defenseStat = attackStatType.ToDefenseStat();
 
             float userAttack = _stats[attackStat].GetFloatValue();
+
             float targetDefense = target.Stats[defenseStat].GetFloatValue();
-
+            float defenseMultiplier =
+                constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense);
+            
             Affinity targetElementalAffinity = target.CurrentClassData.ElementalAffinities[element];
-            float affinityModifier = CombatManager.AffinityMultipliers.Multipliers[targetElementalAffinity];
+            float affinityMultiplier = CombatManager.AffinityMultipliers.Multipliers[targetElementalAffinity];
             
-            float randomnessModifier = Random.Range(constants.DamageRandomnessMultiplier.x, constants.DamageRandomnessMultiplier.y);
+            float randomnessMultiplier = Random.Range(constants.DamageRandomnessMultiplier.x, constants.DamageRandomnessMultiplier.y);
             
-            float modifiers = affinityModifier * randomnessModifier;
-
-            float finalDamage = userAttack * (constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense)) * modifiers;
+            float finalDamage = 
+                userAttack * 
+                defenseMultiplier * 
+                affinityMultiplier *
+                randomnessMultiplier;
             return Mathf.RoundToInt(finalDamage);
         }
     }

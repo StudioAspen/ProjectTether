@@ -60,6 +60,16 @@ namespace _Scripts.Runtime.Combat.Units
         /// </list>
         /// </remarks>
         public event Action<int, IStatusEffectSource> OnDamageTaken = delegate { };
+        /// <summary>
+        /// Action invoked when the unit heals.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>int amount</c>: The amount healed.</description></item>
+        /// <item><description><c>IStatusEffectSource source</c>: The source of the heal.</description></item>
+        /// </list>
+        /// </remarks>
+        public event Action<int, IStatusEffectSource> OnHeal = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -177,8 +187,23 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void ReceiveDamage(int damage, IStatusEffectSource source, Element element)
         {
+            if (damage < 0)
+            {
+                ReceiveHeal(-damage, source);
+                return;
+            }
+            
             Health.TakeDamage(damage);
             OnDamageTaken?.Invoke(damage, source);
+        }
+
+        public void ReceiveHeal(int amount, IStatusEffectSource source)
+        {
+            if (amount < 0)
+                return;
+            
+            Health.Heal(amount);
+            OnHeal?.Invoke(amount, source);
         }
 
         private int CalculateAttackDamage(Unit target, AttackStatType attackStatType, Element element)

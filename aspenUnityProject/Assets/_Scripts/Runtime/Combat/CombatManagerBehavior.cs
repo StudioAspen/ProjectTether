@@ -25,6 +25,7 @@ namespace _Scripts.Runtime.Combat
         [SerializeField, Required] private GlobalDamageCalculationConstantsSO _globalDamageCalculationConstants;
         [SerializeField, Required] private GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
         [SerializeField, Required] private EncounterDataSO _fallbackEncounterData;
+        [SerializeField, Required] private GlobalThreatValuesSO _globalThreatValues;
         
         [field: SerializeField, Min(5), InfoBox("Must be greater than the intended display queue size")] 
         public int PredictedTurnsPerUnit { get; private set; } = 10;
@@ -51,6 +52,10 @@ namespace _Scripts.Runtime.Combat
         [Header("Debug")]
         [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;
 
+        [ShowInInspector, ReadOnly, DictionaryDrawerSettings(KeyLabel = "Ally", ValueLabel = "Threat Per Enemy")]
+        private Dictionary<string, Dictionary<string, float>> _debugThreats =>
+            CombatManager?.ThreatTracker.GetDebugThreats(CombatManager.GetAllActiveUnits());
+
         private void Awake()
         {
             EncounterDataSO currentEncounterData = GameSession.Instance.CurrentEncounterData;
@@ -72,7 +77,8 @@ namespace _Scripts.Runtime.Combat
                 _globalAffinityMultipliers,
                 _globalDamageCalculationConstants,
                 _globalUnitTurnPriority, 
-                PredictedTurnsPerUnit);
+                PredictedTurnsPerUnit,
+                _globalThreatValues);
 
             SetupStateMachine();
             SetupBehaviors();

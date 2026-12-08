@@ -1187,6 +1187,7 @@ MonoBehaviour:
   _globalDamageCalculationConstants: {fileID: 11400000, guid: 69fa9a207df77a442bf1a88bb50aad92, type: 2}
   _globalUnitTurnPriority: {fileID: 11400000, guid: 2567ea9d2a45310438e766b7740e179d, type: 2}
   _fallbackEncounterData: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
+  _globalThreatValues: {fileID: 11400000, guid: 3aec04e5099c3f84b9ae10a3ac6fc6e7, type: 2}
   <PredictedTurnsPerUnit>k__BackingField: 10
   _tileBehaviors:
   - {fileID: 1148206892631902299}

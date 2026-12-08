@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d167207e4f04a5b92088b420197bd54, type: 3}
+  m_Name: Global AI Threat Values
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Global_Config.GlobalThreatValuesSO
+  <StatThreatValue>k__BackingField: 0.1
+  <MissingHealthThreatValue>k__BackingField: -0.1
+  <LowHealthThresholdPercent>k__BackingField: 0.25
+  <LowHealthThreatValue>k__BackingField: 5
+  <DamageDealtThreatValue>k__BackingField: 0.2
+  <OutgoingHealDoneThreatValue>k__BackingField: 0.2

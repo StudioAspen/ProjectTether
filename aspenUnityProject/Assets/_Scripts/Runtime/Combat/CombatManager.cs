@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
+using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
@@ -31,13 +32,16 @@ namespace _Scripts.Runtime.Combat
         public bool IsBattleOver => BattleResult != BattleResult.InProgress;
         public event Action<BattleResult> OnBattleEnded = delegate { };
 
+        public ThreatTracker ThreatTracker { get; private set; }
+
         public CombatManager(
             EncounterDataSO encounterData, 
             GlobalTierMultipliersSO tierMultipliers,
             GlobalAffinityMultipliersSO affinityMultipliers,
             GlobalDamageCalculationConstantsSO damageCalculationConstants,
             GlobalUnitTurnPrioritySO globalUnitTurnPriority, 
-            int predictedTurnsPerUnit)
+            int predictedTurnsPerUnit,
+            GlobalThreatValuesSO threatValues)
         {
             _encounterData = encounterData;
             TierMultipliers = tierMultipliers;
@@ -45,6 +49,10 @@ namespace _Scripts.Runtime.Combat
             DamageCalculationConstants = damageCalculationConstants;
             
             InitializeBattlefield();
+
+            ThreatTracker = new ThreatTracker(threatValues);
+            foreach(Unit unit in _allUnits)
+                ThreatTracker.RegisterUnit(unit);
             
             TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
 
@@ -53,6 +61,8 @@ namespace _Scripts.Runtime.Combat
 
         public void Dispose()
         {
+            ThreatTracker.Dispose();
+            
             foreach (Tile tile in _tiles.Values)
                 tile.Dispose();
             

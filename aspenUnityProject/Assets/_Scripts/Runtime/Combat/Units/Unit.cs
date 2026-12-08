@@ -214,9 +214,12 @@ namespace _Scripts.Runtime.Combat.Units
                 ReceiveHeal(-damage, source);
                 return;
             }
-            
+
+            int previousHealth = Health.CurrentValue;
             Health.TakeDamage(damage);
-            OnDamageTaken?.Invoke(damage, source);
+            int actualDamage = Mathf.Max(0, previousHealth - Health.CurrentValue);
+            
+            OnDamageTaken?.Invoke(actualDamage, source);
         }
 
         public void ReceiveHeal(int amount, IStatusEffectSource source)
@@ -224,8 +227,11 @@ namespace _Scripts.Runtime.Combat.Units
             if (amount < 0)
                 return;
             
+            int previousHealth = Health.CurrentValue;
             Health.Heal(amount);
-            OnHeal?.Invoke(amount, source);
+            int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
+            
+            OnHeal?.Invoke(actualHeal, source);
         }
     }
 }

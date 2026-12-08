@@ -40,8 +40,9 @@ namespace _Scripts.Runtime.Combat.Units
             int maxHealth = _unitBehavior.Unit.Health.MaxValue.GetIntValue();
 
             string defendText = _unitBehavior.Unit.IsDefending ? "[DEFENDING]" : "";
+            string stunnedText = _unitBehavior.Unit.IsStunned ? "[STUNNED]" : "";
             
-            _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth} {defendText}";
+            _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}";
             _debugText.color = textColor;
             _debugText.fontStyle = isCurrentTurn ? FontStyles.Bold : FontStyles.Normal;
         }

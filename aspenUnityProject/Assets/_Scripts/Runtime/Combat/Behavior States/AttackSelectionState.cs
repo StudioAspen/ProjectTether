@@ -17,16 +17,12 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
         {
-            return new BasicAttackAction(_context.CombatManager, _context.CombatManager.CurrentTurnUnit,
-                _currentTile.Tile);
+            return new BasicAttackAction(_context.CombatManager, unit, target);
         }
 
         private protected override bool IsValidNeighbor(Tile neighborTile)
         {
-            if (!neighborTile.CanBeAttackedByFaction(_context.CombatManager.CurrentTurnUnit.Data.Faction))
-                return false;
-
-            return true;
+            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, neighborTile).CanStart();
         }
     }
 }

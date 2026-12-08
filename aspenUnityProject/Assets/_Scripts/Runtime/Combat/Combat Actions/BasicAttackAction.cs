@@ -18,6 +18,9 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override bool CanStart()
         {
+            if (Unit.IsStunned)
+                return false;
+
             if (!Tile.CanBeAttackedByFaction(Unit.Data.Faction))
                 return false;
 

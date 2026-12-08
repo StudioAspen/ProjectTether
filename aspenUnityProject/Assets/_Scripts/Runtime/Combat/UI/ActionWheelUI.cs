@@ -15,6 +15,8 @@ namespace _Scripts.Runtime.Combat.UI
 
         private bool _isSubscribedToCombatEvents;
 
+        private bool CanAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
+
         [SerializeField, Required] private Menu _menu;
         [SerializeField, Required] private Button _moveButton;
         [SerializeField, Required] private Button _attackButton;
@@ -36,6 +38,12 @@ namespace _Scripts.Runtime.Combat.UI
         private void OnEnable()
         {
             SubscribeToCombatEvents();
+        }
+
+        private void Update()
+        {
+            if (_combatManager != null && _combatManagerBehavior.StateMachine?.CurrentState is ActionSelectionState)
+                UpdateButtonStates();
         }
         
         private void OnDisable()
@@ -81,29 +89,39 @@ namespace _Scripts.Runtime.Combat.UI
         private void UpdateButtonStates()
         {
             bool hasUnit = _combatManager.CurrentTurnUnit != null;
+            bool canAct = CanAct;
             
-            bool canMove = hasUnit && _combatManager.CurrentTurnUnit.CanMove;
+            bool canMove = canAct && _combatManager.CurrentTurnUnit.CanMove;
             _moveButton.interactable = canMove;
 
-            _attackButton.interactable = hasUnit;
+            _attackButton.interactable = canAct;
 
-            _defendButton.interactable = hasUnit;
+            _defendButton.interactable = canAct;
                                          
             _passButton.interactable = hasUnit;
         }
 
         public void OnMovePressed()
         {
+            if (!CanAct || !_combatManager.CurrentTurnUnit.CanMove)
+                return;
+
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.MoveSelectionState);
         }
 
         public void OnAttackPressed()
         {
+            if (!CanAct)
+                return;
+
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AttackSelectionState);
         }
 
         public void OnDefendPressed()
         {
+            if (!CanAct)
+                return;
+
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ObserveState);
             _combatManager.CombatActionRunner.StartAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
         }

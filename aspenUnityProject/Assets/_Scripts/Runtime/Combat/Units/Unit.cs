@@ -30,6 +30,7 @@ namespace _Scripts.Runtime.Combat.Units
         public event Action OnTurnEnd = delegate { };
         
         public bool CanMove { get; private set; }
+        public bool IsStunned { get; private set; }
         /// <summary>
         /// Action invoked when the unit is moved from one tile to another.
         /// </summary>
@@ -106,6 +107,7 @@ namespace _Scripts.Runtime.Combat.Units
 
         public void StartTurn()
         {
+            SetStunned(false);
             SetMovePermission(true);
             SetDefending(false);
             
@@ -119,7 +121,7 @@ namespace _Scripts.Runtime.Combat.Units
 
         public bool CanMoveToTile(Tile destination)
         {
-            if (!CanMove)
+            if (IsStunned || !CanMove)
                 return false;
 
             if (!Tile.CanTransferUnit(this, destination))
@@ -143,6 +145,11 @@ namespace _Scripts.Runtime.Combat.Units
         public void SetMovePermission(bool isEnabled)
         {
             CanMove = isEnabled;
+        }
+
+        public void SetStunned(bool isStunned)
+        {
+            IsStunned = isStunned;
         }
 
         public void SetDefending(bool isDefending)

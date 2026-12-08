@@ -14,7 +14,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override bool CanStart()
         {
-            return true;
+            return !Unit.IsStunned;
         }
 
         public override void Start()

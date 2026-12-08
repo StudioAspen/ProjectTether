@@ -18,15 +18,12 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
         {
-            return new MoveAction(_context.CombatManager, _context.CombatManager.CurrentTurnUnit, _currentTile.Tile);
+            return new MoveAction(_context.CombatManager, unit, target);
         }
 
         private protected override bool IsValidNeighbor(Tile neighborTile)
         {
-            if (!neighborTile.CanAcceptUnit(_context.CombatManager.CurrentTurnUnit))
-                return false;
-
-            return true;
+            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, neighborTile).CanStart();
         }
     }
 }

@@ -46,7 +46,13 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
 
             _isDeciding = false;
-            CombatAction action = GetNextAction(combatManager, enemy);
+            if (enemy.IsStunned)
+            {
+                combatManager.StartNextTurn();
+                return;
+            }
+
+            var action = GetNextAction(combatManager, enemy);
             if (action == null)
             {
                 combatManager.StartNextTurn();

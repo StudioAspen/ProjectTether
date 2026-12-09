@@ -46,7 +46,7 @@ namespace _Scripts.Runtime.Combat.Units
             string defendText = _unit.IsDefending ? "[DEFENDING]" : "";
             string stunnedText = _unit.IsStunned ? "[STUNNED]" : "";
             
-            _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}";
+            _debugText.text = $"{displayName}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}";
             if (!_unit.Data.IsPlayerControlled)
             {
                 List<Unit> enemyTargets = _unit.CombatManager.GetAllActiveUnits(unit => unit.Data.Faction != _unit.Data.Faction);

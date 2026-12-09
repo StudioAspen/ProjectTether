@@ -706,7 +706,7 @@
                 {
                     "name": "",
                     "id": "9a1df545-529c-4b75-95ef-5eaa7e9fd005",
-                    "path": "<Keyboard>/escape",
+                    "path": "<Keyboard>/backspace",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1060,7 +1060,7 @@
                 {
                     "name": "",
                     "id": "180454ee-7a77-4553-9a60-02fd61a49bb6",
-                    "path": "<Keyboard>/z",
+                    "path": "<Keyboard>/backspace",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

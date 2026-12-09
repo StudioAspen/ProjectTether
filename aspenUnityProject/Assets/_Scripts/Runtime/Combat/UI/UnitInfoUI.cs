@@ -17,6 +17,8 @@ namespace _Scripts.Runtime.Combat.UI
 
             _debugText.text = $"Name: {_unit.Data.DisplayName}\n" +
                               $"HP: {_unit.Health.CurrentValue}/{_unit.Health.MaxValue.GetIntValue()}\n" +
+                              $"Defending: {_unit.IsDefending}\n" +
+                              $"Stunned: {_unit.IsStunned}\n" +
                               $"Basic Attack: {_unit.CurrentClassData.BasicAttackStatType}, {_unit.CurrentClassData.BasicAttackElement}\n" +
                               $"Base Attack Range: {_unit.CurrentClassData.MoveRange}\n";
 

@@ -69,10 +69,19 @@ namespace _Scripts.Runtime.Combat.Tiles
             return coordinates.AsReadOnly();
         }
         
-        public static List<Vector3Int> GetNeighboringCoordinates(Vector3Int position)
+        /// <summary>
+        /// Returns board coordinates within the given hex radius, excluding the center.
+        /// </summary>
+        public static List<Vector3Int> GetNeighboringCoordinates(Vector3Int position, int range = 1)
         {
-            List<Vector3Int> neighbors = new List<Vector3Int>(6);
+            if (range < 0)
+                throw new ArgumentOutOfRangeException(nameof(range));
 
+            List<Vector3Int> neighbors = new List<Vector3Int>(6);
+            if (range == 0)
+                return neighbors;
+
+            // Preserve direction order for immediate neighbors.
             for (int direction = 0; direction < 6; direction++)
             {
                 Vector3Int neighbor = position + ((CubeCoordinateDirections)direction).Vector();
@@ -80,9 +89,19 @@ namespace _Scripts.Runtime.Combat.Tiles
                     neighbors.Add(neighbor);
             }
 
+            if (range > 1)
+            {
+                foreach (Vector3Int coordinate in CoordinatesByTileIndex)
+                {
+                    int distance = GetDistanceBetween(position, coordinate);
+                    if (distance > 1 && distance <= range)
+                        neighbors.Add(coordinate);
+                }
+            }
+
             return neighbors;
         }
-        
+
         public static bool TryGetClosestCubeCoordinate(
             Vector2 direction,
             Vector3Int origin,

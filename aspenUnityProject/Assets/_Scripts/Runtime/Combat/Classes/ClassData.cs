@@ -9,6 +9,8 @@ namespace _Scripts.Runtime.Combat.Classes
     {
         [field: SerializeField] public AttackStatType BasicAttackStatType { get; private set; }
         [field: SerializeField] public Element BasicAttackElement { get; private set; }
+        [field: SerializeField, Min(1)] public int MoveRange { get; private set; } = 1;
+        [field: SerializeField, Min(1)] public int AttackRange { get; private set; } = 1;
         [field: SerializeField, Min(1f)] public float DefendSpeedMultiplier { get; private set; } = 1.2f;
         
         [SerializeField, SerializedDictionary("Stat", "Tier",

@@ -24,7 +24,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
-        private TerrainSO _terrain;
+        public TerrainSO Terrain { get; private set; }
         
         public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, TerrainSO terrain)
         {
@@ -33,13 +33,13 @@ namespace _Scripts.Runtime.Combat.Tiles
             
             StatusEffects = new StatusEffectContainer<Tile>(this);
             if (terrain != null)
-                _terrain = StatusEffects.ApplyStatusEffect(terrain, this);
+                Terrain = StatusEffects.ApplyStatusEffect(terrain, this);
         }
         
         public void Dispose()
         {
             StatusEffects.Dispose();
-            _terrain = null;
+            Terrain = null;
         }
 
         /// <summary>

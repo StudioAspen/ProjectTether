@@ -1,9 +1,7 @@
-using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
-using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
@@ -20,16 +18,15 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private protected override bool IsValidTileOption(Tile tile)
         {
-            Tile currentTile = _context.CombatManager.CurrentTurnUnit.Tile;
-            List<Vector3Int> neighborTileCoordinates =
-                CubeTileCoordinates.GetNeighboringCoordinates(currentTile.CubeCoordinates);
-
-            return neighborTileCoordinates.Contains(tile.CubeCoordinates);
+            Unit unit = _context.CombatManager.CurrentTurnUnit;
+            return GetNeighboringTiles(unit.Tile, unit.CurrentClassData.MoveRange).Contains(tile);
         }
         
-        private protected override bool IsTileSelectable(Tile neighborTile)
+        private protected override bool IsTileSelectable(Tile tile)
         {
-            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, neighborTile).CanStart();
+            Unit unit = _context.CombatManager.CurrentTurnUnit;
+            return GetReachableTiles(unit.Tile, unit.CurrentClassData.MoveRange,
+                unit.CanMoveToTile).Contains(tile);
         }
     }
 }

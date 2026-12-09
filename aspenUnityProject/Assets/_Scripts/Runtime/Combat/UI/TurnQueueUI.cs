@@ -6,16 +6,9 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class TurnQueueUI : MonoBehaviour
+    public class TurnQueueUI : CombatUI
     {
-        private CombatManagerBehavior _combatManagerBehavior;
-        
         [SerializeField] private TMP_Text _queueText;
-
-        private void Awake()
-        {
-            _combatManagerBehavior = FindAnyObjectByType<CombatManagerBehavior>();
-        }
 
         private void LateUpdate()
         {

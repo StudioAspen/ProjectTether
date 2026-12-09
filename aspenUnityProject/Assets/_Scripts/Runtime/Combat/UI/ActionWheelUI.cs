@@ -1,3 +1,4 @@
+using System;
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.State_Machine;
@@ -8,13 +9,8 @@ using UnityEngine.UI;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class ActionWheelUI : MonoBehaviour
+    public class ActionWheelUI : CombatUI
     {
-        private CombatManagerBehavior _combatManagerBehavior;
-        private CombatManager _combatManager;
-
-        private bool _isSubscribedToCombatEvents;
-
         private bool CanAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
 
         [SerializeField, Required] private Menu _menu;
@@ -23,55 +19,22 @@ namespace _Scripts.Runtime.Combat.UI
         [SerializeField, Required] private Button _defendButton;
         [SerializeField, Required] private Button _examineButton;
         [SerializeField, Required] private Button _passButton;
-        
-        private void Awake()
-        {
-            _combatManagerBehavior = FindAnyObjectByType<CombatManagerBehavior>();
-        }
-
-        private void Start()
-        {
-            _combatManager = _combatManagerBehavior.CombatManager;
-            
-            SubscribeToCombatEvents();
-        }
-
-        private void OnEnable()
-        {
-            SubscribeToCombatEvents();
-        }
 
         private void Update()
         {
             if (_combatManager != null && _combatManagerBehavior.StateMachine?.CurrentState is ActionSelectionState)
                 UpdateButtonStates();
         }
-        
-        private void OnDisable()
+
+        private protected override void SubscribeToEvents()
         {
-            if (_combatManagerBehavior != null)
-            {
-                _combatManagerBehavior.StateMachine.OnStateChanged -= CombatManagerBehavior_OnStateChanged;
-            }
-
-            _isSubscribedToCombatEvents = false;
-        }
-
-        private void SubscribeToCombatEvents()
-        {
-            if (_isSubscribedToCombatEvents)
-                return;
-
-            if (_combatManager == null)
-                return;
-            
-            if (_combatManagerBehavior.StateMachine == null)
-                return;
-            
             _combatManagerBehavior.StateMachine.OnStateChanged += CombatManagerBehavior_OnStateChanged;
             CombatManagerBehavior_OnStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
-            
-            _isSubscribedToCombatEvents = true;
+        }
+
+        private protected override void UnsubscribeToEvents()
+        {
+            _combatManagerBehavior.StateMachine.OnStateChanged -= CombatManagerBehavior_OnStateChanged;
         }
 
         private void CombatManagerBehavior_OnStateChanged(State<CombatManagerBehavior> newState)

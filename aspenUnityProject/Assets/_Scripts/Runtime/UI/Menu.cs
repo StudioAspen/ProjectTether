@@ -210,6 +210,18 @@ namespace _Scripts.Runtime.UI
         }
 
         /// <summary>
+        /// Helper to try and BackOrClose out of current menu
+        /// </summary>
+        /// <param name="menu"></param>
+        public static void BackOrCloseIfCurrent(Menu menu)
+        {
+            if (CurrentActiveMenu != menu)
+                return;
+            
+            menu.BackOrClose();
+        }
+
+        /// <summary>
         /// Jumps directly to a panel, clearing navigation history.
         /// Useful for return to main menu type actions.
         /// </summary>

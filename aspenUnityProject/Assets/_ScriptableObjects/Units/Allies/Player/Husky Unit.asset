@@ -43,6 +43,8 @@ MonoBehaviour:
   <DefaultClassData>k__BackingField:
     <BasicAttackStatType>k__BackingField: 0
     <BasicAttackElement>k__BackingField: 0
+    <MoveRange>k__BackingField: 2
+    <AttackRange>k__BackingField: 2
     <DefendSpeedMultiplier>k__BackingField: 1.2
     _statProficiencies:
       _serializedList:

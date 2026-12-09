@@ -82,6 +82,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected virtual void OnConfirm(InputAction.CallbackContext context)
         {
+            if (!IsValidTileOption(_selectedTile.Tile) || !IsTileSelectable(_selectedTile.Tile))
+                return;
+
             CombatAction onConfirmAction =
                 CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _selectedTile.Tile);
             if (!onConfirmAction.CanStart())
@@ -101,6 +104,65 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private protected abstract bool IsValidTileOption(Tile tile);
         
         private protected abstract bool IsTileSelectable(Tile tile);
+
+        /// <summary>
+        /// Returns existing tiles within the given AoE radius, excluding the center.
+        /// Intervening tiles do not block the area.
+        /// </summary>
+        private protected static List<Tile> GetNeighboringTiles(Tile center, int range)
+        {
+            if (center == null)
+                throw new ArgumentNullException(nameof(center));
+
+            List<Tile> neighbors = new List<Tile>();
+            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(center.CubeCoordinates, range))
+            {
+                if (center.CombatManager.Tiles.TryGetValue(coordinate, out Tile tile))
+                    neighbors.Add(tile);
+            }
+
+            return neighbors;
+        }
+
+        /// <summary>
+        /// Returns tiles reachable in at most range adjacent steps, excluding the center.
+        /// Every entered tile must pass the filter; rejected tiles block traversal.
+        /// The starting tile does not need to pass the filter.
+        /// </summary>
+        private protected static List<Tile> GetReachableTiles(Tile center, int range, Func<Tile, bool> isValidTile)
+        {
+            if (center == null)
+                throw new ArgumentNullException(nameof(center));
+            if (range < 0)
+                throw new ArgumentOutOfRangeException(nameof(range));
+            if (isValidTile == null)
+                throw new ArgumentNullException(nameof(isValidTile));
+
+            List<Tile> reachable = new List<Tile>();
+            HashSet<Vector3Int> visited = new HashSet<Vector3Int> { center.CubeCoordinates };
+            Queue<(Tile tile, int distance)> pending = new Queue<(Tile tile, int distance)>();
+            pending.Enqueue((center, 0));
+
+            while (pending.Count > 0)
+            {
+                (Tile current, int distance) = pending.Dequeue();
+                if (distance >= range)
+                    continue;
+
+                foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(current.CubeCoordinates))
+                {
+                    if (!visited.Add(coordinate) ||
+                        !center.CombatManager.Tiles.TryGetValue(coordinate, out Tile tile) ||
+                        !isValidTile(tile))
+                        continue;
+
+                    reachable.Add(tile);
+                    pending.Enqueue((tile, distance + 1));
+                }
+            }
+
+            return reachable;
+        }
 
         private HashSet<Tile> GetValidTiles() => _context.CombatManager.Tiles.Values.Where(IsValidTileOption).ToHashSet();
         

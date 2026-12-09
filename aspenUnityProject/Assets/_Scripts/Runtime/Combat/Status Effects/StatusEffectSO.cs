@@ -6,6 +6,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects
     {
         public TOwner Owner { get; private set; }
         public IStatusEffectSource Source { get; private set; }
+        
+        [field: Header("Display")]
+        [field: SerializeField] public string DisplayName { get; private set; } = "New Status Effect";
 
         /// <summary>
         /// Clones this effect for runtime use through Unity's serialization without initializing it or invoking OnApply.

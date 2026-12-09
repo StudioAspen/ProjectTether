@@ -95,6 +95,15 @@ namespace _Scripts.Runtime.Combat
             
             return _unitQueue[0];
         }
+
+        /// <summary>
+        /// Gets the number of queued turns before the unit's next turn.
+        /// </summary>
+        /// <returns>Zero if the unit is next, or -1 if the unit is null or not queued.</returns>
+        public int GetTurnsUntilUnit(Unit unit)
+        {
+            return unit == null ? -1 : _unitQueue.IndexOf(unit) + 1;
+        }
         
         /// <summary>
         /// Consumes the first queued turn and advances combat time to that unit's scheduled turn time.

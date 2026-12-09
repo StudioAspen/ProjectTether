@@ -86,20 +86,52 @@ namespace AYellowpaper.SerializedCollections
         }
 
 #if UNITY_EDITOR
-        public bool ApplyEditorSettings(SerializedDictionaryAttribute settings, System.Action beforeChange)
+        public bool SynchronizeEnumKeys()
         {
-            if (settings == null || (!settings.AutoPopulateEnum && settings.Order == SerializedDictionaryOrder.Manual))
+            // Only auto-populated dictionaries have a saved enum schema. This also works
+            // during Unity's serialization callbacks, without touching any Editor APIs.
+            if (!typeof(TKey).IsEnum || (!_dictionary._autoPopulateEnum && _dictionary._enumKeyNames.Count == 0))
                 return false;
 
-            var entries = new List<SerializedKeyValuePair<TKey, TValue>>(_dictionary._serializedList);
-            var enumFields = typeof(TKey).IsEnum
+            // Existing assets predate the opt-in flag but already contain name tracking.
+            bool trackingChanged = !_dictionary._autoPopulateEnum;
+            _dictionary._autoPopulateEnum = true;
+            GetEnumSchema(out var names, out var values);
+            if (names.SequenceEqual(_dictionary._enumKeyNames) &&
+                values.SequenceEqual(_dictionary._enumKeyValues))
+                return trackingChanged;
+
+            _dictionary._serializedList = SynchronizeEnumEntries(_dictionary._serializedList, names, values);
+            _dictionary._enumKeyNames = names;
+            _dictionary._enumKeyValues = values;
+            return true;
+        }
+
+        private static void GetEnumSchema(out List<string> names, out List<TKey> values)
+        {
+            var fields = typeof(TKey).IsEnum
                 ? typeof(TKey).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
                     .OrderBy(field => field.MetadataToken).ToArray()
                 : new System.Reflection.FieldInfo[0];
-            var enumNames = enumFields.Select(field => field.Name).ToList();
-            var enumValues = enumFields.Select(field => (TKey)field.GetValue(null)).ToList();
+            names = fields.Select(field => field.Name).ToList();
+            values = fields.Select(field => (TKey)field.GetValue(null)).ToList();
+        }
+
+        public bool ApplyEditorSettings(SerializedDictionaryAttribute settings, System.Action beforeChange)
+        {
+            if (settings == null)
+                return false;
+
+            bool clearEnumSchema = !settings.AutoPopulateEnum &&
+                (_dictionary._autoPopulateEnum || _dictionary._enumKeyNames.Count > 0);
+            if (!settings.AutoPopulateEnum && settings.Order == SerializedDictionaryOrder.Manual && !clearEnumSchema)
+                return false;
+
+            var entries = new List<SerializedKeyValuePair<TKey, TValue>>(_dictionary._serializedList);
+            GetEnumSchema(out var enumNames, out var enumValues);
             var enumKeys = enumValues.Distinct().ToArray();
             bool synchronizeEnum = settings.AutoPopulateEnum && typeof(TKey).IsEnum;
+            bool trackingChanged = synchronizeEnum != _dictionary._autoPopulateEnum;
             bool schemaChanged = synchronizeEnum &&
                 (!enumNames.SequenceEqual(_dictionary._enumKeyNames) ||
                  !enumValues.SequenceEqual(_dictionary._enumKeyValues));
@@ -121,15 +153,21 @@ namespace AYellowpaper.SerializedCollections
                     break;
             }
 
-            if (!schemaChanged && entries.SequenceEqual(_dictionary._serializedList))
+            if (!schemaChanged && !clearEnumSchema && !trackingChanged && entries.SequenceEqual(_dictionary._serializedList))
                 return false;
 
             beforeChange?.Invoke();
             _dictionary._serializedList = entries;
+            _dictionary._autoPopulateEnum = synchronizeEnum;
             if (synchronizeEnum)
             {
                 _dictionary._enumKeyNames = enumNames;
                 _dictionary._enumKeyValues = enumValues;
+            }
+            else if (clearEnumSchema)
+            {
+                _dictionary._enumKeyNames.Clear();
+                _dictionary._enumKeyValues.Clear();
             }
             _dictionary.OnAfterDeserialize();
             return true;
@@ -141,14 +179,9 @@ namespace AYellowpaper.SerializedCollections
             var currentByName = names.Select((name, index) => (name, value: values[index]))
                 .ToDictionary(pair => pair.name, pair => pair.value);
             var validKeys = new HashSet<TKey>(values);
-            var previousNames = new HashSet<string>(_dictionary._enumKeyNames);
             var previousByValue = _dictionary._enumKeyValues
                 .Select((value, index) => (value, name: _dictionary._enumKeyNames[index]))
                 .GroupBy(pair => pair.value).ToDictionary(group => group.Key, group => group.Select(pair => pair.name));
-            // A new name at the same numeric key is treated as a rename. A surviving name
-            // that moved into a removed member's numeric key must keep its own value instead.
-            var renamedKeys = new HashSet<TKey>(names.Select((name, index) => (name, value: values[index]))
-                .Where(pair => !previousNames.Contains(pair.name)).Select(pair => pair.value));
             var result = new List<SerializedKeyValuePair<TKey, TValue>>();
             var seen = new HashSet<TKey>();
             foreach (var entry in entries)
@@ -157,11 +190,14 @@ namespace AYellowpaper.SerializedCollections
                 if (previousByValue.TryGetValue(key, out var oldNames))
                 {
                     var survivingName = oldNames.FirstOrDefault(currentByName.ContainsKey);
-                    if (survivingName != null)
-                        key = currentByName[survivingName];
-                    else if (!renamedKeys.Contains(key))
+                    // Names identify entries. Never give a deleted member's value to a new
+                    // member just because it now has the same implicit numeric value.
+                    if (survivingName == null)
                         continue;
+                    key = currentByName[survivingName];
                 }
+                else if (previousByValue.Count > 0)
+                    continue;
 
                 if (validKeys.Contains(key) && seen.Add(key))
                     result.Add(new SerializedKeyValuePair<TKey, TValue>(key, entry.Value));

@@ -29,10 +29,11 @@ namespace AYellowpaper.SerializedCollections
         public bool ReadOnlyKeys { get; set; }
 
         /// <summary>
-        /// Synchronize keys with the enum when inspected: add missing members with default values,
-        /// remove obsolete/duplicate keys, and preserve existing values across declaration changes.
-        /// Name tracking begins on the first inspection; simultaneous renaming and renumbering
-        /// requires an explicit data migration.
+        /// Add missing enum members with default values, remove obsolete/duplicate keys, and
+        /// preserve values by member name across insertions, removals, and reordering.
+        /// Name tracking begins on the first inspection. Once tracked, mappings also migrate
+        /// automatically on deserialization and before saving/building, without inspection.
+        /// Renaming a member treats it as new; transfer its value explicitly before renaming.
         /// </summary>
         public bool AutoPopulateEnum { get; set; }
 

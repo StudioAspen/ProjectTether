@@ -18,6 +18,8 @@ namespace AYellowpaper.SerializedCollections
         internal List<string> _enumKeyNames = new List<string>();
         [SerializeField, HideInInspector]
         internal List<TKey> _enumKeyValues = new List<TKey>();
+        [SerializeField, HideInInspector]
+        internal bool _autoPopulateEnum;
 
         internal IKeyable LookupTable
         {
@@ -41,6 +43,7 @@ namespace AYellowpaper.SerializedCollections
                 _serializedList.Add(new SerializedKeyValuePair<TKey, TValue>(kvp.Key, kvp.Value));
             _enumKeyNames.AddRange(serializedDictionary._enumKeyNames);
             _enumKeyValues.AddRange(serializedDictionary._enumKeyValues);
+            _autoPopulateEnum = serializedDictionary._autoPopulateEnum;
 #endif
         }
 
@@ -147,6 +150,11 @@ namespace AYellowpaper.SerializedCollections
 
         public void OnAfterDeserialize()
         {
+#if UNITY_EDITOR
+            // Migrate before rebuilding the runtime lookup, including prefabs which were
+            // never selected in the Inspector after the enum declaration changed.
+            LookupTable.SynchronizeEnumKeys();
+#endif
             base.Clear();
 
             foreach (var kvp in _serializedList)
@@ -169,6 +177,10 @@ namespace AYellowpaper.SerializedCollections
         public void OnBeforeSerialize()
         {
 #if UNITY_EDITOR
+            // Ensure the remapped keys are written when saving or building a player.
+            if (LookupTable.SynchronizeEnumKeys())
+                OnAfterDeserialize();
+
             if (UnityEditor.BuildPipeline.isBuildingPlayer)
                 LookupTable.RemoveDuplicates();
 

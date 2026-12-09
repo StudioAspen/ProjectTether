@@ -119,8 +119,7 @@ namespace AYellowpaper.SerializedCollections.Editor
 
         private void ApplyEditorSettings()
         {
-            if (_dictionaryAttribute == null ||
-                (!_dictionaryAttribute.AutoPopulateEnum && _dictionaryAttribute.Order == SerializedDictionaryOrder.Manual))
+            if (_dictionaryAttribute == null)
                 return;
 
             // Flush pending serialized edits before reading the backing dictionary.

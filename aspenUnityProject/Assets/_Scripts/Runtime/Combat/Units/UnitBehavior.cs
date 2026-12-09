@@ -22,12 +22,10 @@ namespace _Scripts.Runtime.Combat.Units
 
         private enum AnimationState
         {
-            TurnStart,
             Idle,
             Move,
             Attack,
             GetHit,
-            TurnEnd,
             Death,
             Defend
         }
@@ -104,10 +102,10 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void PlayCurrentAnimation(Action onCompleteAction = null)
         {
-            ClipTransition clip = _animations[_currentAnimationState];
-            if (clip == null)
+            if (!_animations.TryGetValue(_currentAnimationState, out ClipTransition clip) ||
+                clip == null || clip.Clip == null)
             {
-                Debug.LogWarning($"Animation for {_currentAnimationState} is missing on {name}, skipping animation");
+                Debug.LogWarning($"Animation for {_currentAnimationState} is missing on {name}, skipping animation", this);
                 onCompleteAction?.Invoke();
                 return;
             }
@@ -118,12 +116,12 @@ namespace _Scripts.Runtime.Combat.Units
         
         private void OnTurnStart()
         {
-            ChangeAnimationState(AnimationState.TurnStart, () => ChangeAnimationState(AnimationState.Idle));
+            ChangeAnimationState(AnimationState.Idle);
         }
 
         private void OnTurnEnd()
         {
-            ChangeAnimationState(AnimationState.TurnEnd, () => ChangeAnimationState(AnimationState.Idle));
+            ChangeAnimationState(AnimationState.Idle);
         }
         
         public void OnMoveActionStarted(MoveAction moveAction)

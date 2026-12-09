@@ -36,7 +36,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         private protected override void UnsubscribeToEvents()
         {
-            _combatManagerBehavior.StateMachine.OnStateChanged += CombatManagerBehavior_OnStateChanged;
+            _combatManagerBehavior.StateMachine.OnStateChanged -= CombatManagerBehavior_OnStateChanged;
             
             _combatManagerBehavior.ExamineSelectionState.OnTileSelected -= OnTileSelected;
             _combatManagerBehavior.ExamineSelectionState.OnExamine -= OnExamine;

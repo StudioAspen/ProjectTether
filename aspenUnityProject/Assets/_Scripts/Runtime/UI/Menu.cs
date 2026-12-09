@@ -43,6 +43,8 @@ namespace _Scripts.Runtime.UI
         [ShowInInspector, ReadOnly] public static Menu CurrentActiveMenu { get; private set; }
         public static event Action<Menu> OnPanelChanged = delegate { };
 
+        public bool IsInteractable { get; private set; } = true;
+
         private void OnValidate()
         {
             Group = GetComponent<CanvasGroup>();
@@ -144,7 +146,7 @@ namespace _Scripts.Runtime.UI
 
         public void Focus()
         {
-            Group.interactable = true;
+            Group.interactable = IsInteractable;
             gameObject.SetActive(true);
             CurrentActiveMenu = this;
         
@@ -258,6 +260,12 @@ namespace _Scripts.Runtime.UI
                 else
                     EventSystem.current.SetSelectedGameObject(null);
             }
+        }
+
+        public void SetInteractable(bool interactable)
+        {
+            IsInteractable = interactable;
+            Group.interactable = CurrentActiveMenu == this && IsInteractable;
         }
 
         /// <summary>

@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat.UI
             }
             
             _tileInfoUI.SetData(examineSelectionState.SelectedTile);
-            _tileInfoMenu.Group.interactable = false;
+            _tileInfoMenu.SetInteractable(false);
             _tileInfoMenu.gameObject.SetActive(true);
         }
         
@@ -66,6 +66,7 @@ namespace _Scripts.Runtime.Combat.UI
         
         private void OnExamine(Tile tile)
         {
+            _tileInfoMenu.SetInteractable(true);
             Menu.Focus(_tileInfoMenu);
         }
         
@@ -77,7 +78,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         private void EndExamine()
         {
-            _tileInfoMenu.Group.interactable = false;
+            _tileInfoMenu.SetInteractable(false);
             _combatManagerBehavior.ExamineSelectionState.EndExamine();
         }
     }

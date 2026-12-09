@@ -120,9 +120,9 @@ namespace _Scripts.Runtime.Combat.Tiles
             CubeCoordinateDirections alternateDirection = inputDirection;
             if (isVerticalInput)
             {
-                // In the bird's-eye view, north and south each have two neighbors; prefer the left one.
-                inputDirection = direction.y > 0f ? CubeCoordinateDirections.NW : CubeCoordinateDirections.SW;
-                alternateDirection = direction.y > 0f ? CubeCoordinateDirections.NE : CubeCoordinateDirections.SE;
+                // In the bird's-eye view, prefer top left for north and bottom right for south.
+                inputDirection = direction.y > 0f ? CubeCoordinateDirections.NW : CubeCoordinateDirections.SE;
+                alternateDirection = direction.y > 0f ? CubeCoordinateDirections.NE : CubeCoordinateDirections.SW;
             }
 
             Vector3Int neighbor = origin + inputDirection.Vector();

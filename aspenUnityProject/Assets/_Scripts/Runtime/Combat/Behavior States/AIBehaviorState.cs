@@ -64,7 +64,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             BasicAttackAction bestAttack = null;
             float bestAttackThreat = float.NegativeInfinity;
-            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(aiUnit.Tile.CubeCoordinates))
+            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(
+                         aiUnit.Tile.CubeCoordinates, aiUnit.CurrentClassData.AttackRange))
             {
                 if (!combatManager.Tiles.TryGetValue(coordinate, out Tile tile))
                     continue;
@@ -99,7 +100,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Approach the ally with the shortest reachable path to attack range.
             // Prefer higher combined tile threat when paths are equally short.
             // Recalculate each turn because units and tile acceptance can change.
-            if (aiUnit.CanMove)
+            if (aiUnit.CanMove && aiUnit.CurrentClassData.MoveRange > 0)
             {
                 List<Tile> bestPath = null;
                 float bestPathThreat = float.NegativeInfinity;
@@ -119,10 +120,11 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                     }
                 }
 
-                // Index zero is the current tile. Only take the next step this turn.
+                // Index zero is the current tile. Stop at attack range or the movement limit.
                 if (bestPath != null)
                 {
-                    MoveAction moveAction = new MoveAction(combatManager, aiUnit, bestPath[1]);
+                    int destinationIndex = Mathf.Min(aiUnit.CurrentClassData.MoveRange, bestPath.Count - 1);
+                    MoveAction moveAction = new MoveAction(combatManager, aiUnit, bestPath[destinationIndex]);
                     if (moveAction.CanStart())
                         return moveAction;
                 }

@@ -20,7 +20,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         }
 
         /// <summary>
-        /// Finds a shortest path to an occupiable tile adjacent to the target.
+        /// Finds a shortest path to an occupiable tile within the unit's class attack range.
         /// The target itself can be occupied by an opposing faction.
         /// </summary>
         public static bool TryFindPathToAttackRange(Unit unit, Tile target, out List<Tile> path)
@@ -28,7 +28,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             return TryFindPath(unit, target, true, out path);
         }
 
-        private static bool TryFindPath(Unit unit, Tile target, bool stopAdjacent, out List<Tile> path)
+        private static bool TryFindPath(Unit unit, Tile target, bool stopInAttackRange, out List<Tile> path)
         {
             path = new List<Tile>();
             if (unit == null || unit.Health.IsDead || unit.Tile == null || target == null)
@@ -41,8 +41,10 @@ namespace _Scripts.Runtime.Combat.Tiles
                 !combatManager.Tiles.TryGetValue(target.CubeCoordinates, out Tile boardTarget) || boardTarget != target)
                 return false;
 
-            if (!stopAdjacent && target != start && !target.CanAcceptUnit(unit))
+            if (!stopInAttackRange && target != start && !target.CanAcceptUnit(unit))
                 return false;
+
+            int targetRange = stopInAttackRange ? unit.CurrentClassData.AttackRange : 0;
 
             // A simple open list is sufficient for the current 19-tile board.
             List<Tile> open = new() { start };
@@ -53,12 +55,12 @@ namespace _Scripts.Runtime.Combat.Tiles
             while (open.Count > 0)
             {
                 int bestIndex = 0;
-                int bestHeuristic = GetHeuristic(open[0], target, stopAdjacent);
+                int bestHeuristic = GetHeuristic(open[0], target, targetRange);
                 int bestScore = costSoFar[open[0]] + bestHeuristic;
 
                 for (int i = 1; i < open.Count; i++)
                 {
-                    int heuristic = GetHeuristic(open[i], target, stopAdjacent);
+                    int heuristic = GetHeuristic(open[i], target, targetRange);
                     int score = costSoFar[open[i]] + heuristic;
                     if (score > bestScore || (score == bestScore && heuristic >= bestHeuristic))
                         continue;
@@ -72,7 +74,7 @@ namespace _Scripts.Runtime.Combat.Tiles
                 open.RemoveAt(bestIndex);
 
                 int distance = CubeTileCoordinates.GetDistanceBetween(current.CubeCoordinates, target.CubeCoordinates);
-                if (distance == (stopAdjacent ? 1 : 0))
+                if (distance <= targetRange)
                 {
                     path.Add(current);
                     while (cameFrom.TryGetValue(current, out Tile previous))
@@ -106,10 +108,10 @@ namespace _Scripts.Runtime.Combat.Tiles
             return false;
         }
 
-        private static int GetHeuristic(Tile from, Tile target, bool stopAdjacent)
+        private static int GetHeuristic(Tile from, Tile target, int targetRange)
         {
             int distance = CubeTileCoordinates.GetDistanceBetween(from.CubeCoordinates, target.CubeCoordinates);
-            return stopAdjacent ? Mathf.Max(0, distance - 1) : distance;
+            return Mathf.Max(0, distance - targetRange);
         }
     }
 }

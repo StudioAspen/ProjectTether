@@ -74,7 +74,7 @@ namespace _Scripts.Runtime.Combat.UI
                 EndExamine();
         }
 
-        public void EndExamine()
+        private void EndExamine()
         {
             _combatManagerBehavior.ExamineSelectionState.EndExamine();
         }

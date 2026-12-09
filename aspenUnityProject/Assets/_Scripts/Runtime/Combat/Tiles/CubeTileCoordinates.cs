@@ -94,10 +94,49 @@ namespace _Scripts.Runtime.Combat.Tiles
             if (candidates == null || direction.sqrMagnitude == 0f)
                 return false;
 
+            closest = origin;
+
+            bool isVerticalInput = direction.x == 0f;
+            CubeCoordinateDirections inputDirection = CubeCoordinateDirectionsUtils.ToClosestCubeDirection(direction);
+            CubeCoordinateDirections alternateDirection = inputDirection;
+            if (isVerticalInput)
+            {
+                // In the bird's-eye view, north and south each have two neighbors; prefer the left one.
+                inputDirection = direction.y > 0f ? CubeCoordinateDirections.NW : CubeCoordinateDirections.SW;
+                alternateDirection = direction.y > 0f ? CubeCoordinateDirections.NE : CubeCoordinateDirections.SE;
+            }
+
+            Vector3Int neighbor = origin + inputDirection.Vector();
+            Vector3Int alternateNeighbor = origin + alternateDirection.Vector();
+            // Keep the current tile when the input points beyond the board's edge.
+            if (!TryGetTileIndex(neighbor, out _) && !TryGetTileIndex(alternateNeighbor, out _))
+                return true;
+
+            foreach (Vector3Int candidate in candidates)
+            {
+                if (candidate != neighbor)
+                    continue;
+
+                closest = candidate;
+                return true;
+            }
+
+            if (isVerticalInput)
+            {
+                foreach (Vector3Int candidate in candidates)
+                {
+                    if (candidate != alternateNeighbor)
+                        continue;
+
+                    closest = candidate;
+                    return true;
+                }
+            }
+
             direction.Normalize();
 
             float bestDot = float.NegativeInfinity;
-            bool found = false;
+            bool bestIsPreferredDirection = false;
 
             foreach (Vector3Int candidate in candidates)
             {
@@ -111,16 +150,23 @@ namespace _Scripts.Runtime.Combat.Tiles
                     -offset.z * Mathf.Sqrt(3f) * 0.5f
                 ).normalized;
 
+                // The selectable tiles also form an edge: don't jump into another hex direction.
+                CubeCoordinateDirections candidateHexDirection = CubeCoordinateDirectionsUtils.ToClosestCubeDirection(candidateDirection);
+                if (candidateHexDirection != inputDirection && candidateHexDirection != alternateDirection)
+                    continue;
+
                 float dot = Vector2.Dot(direction, candidateDirection);
-                if (dot <= bestDot)
+                bool isPreferredDirection = candidateHexDirection == inputDirection;
+                bool equallyAligned = Mathf.Approximately(dot, bestDot);
+                if (equallyAligned ? !isPreferredDirection || bestIsPreferredDirection : dot <= bestDot)
                     continue;
 
                 bestDot = dot;
+                bestIsPreferredDirection = isPreferredDirection;
                 closest = candidate;
-                found = true;
             }
 
-            return found;
+            return true;
         }
 
         public static int GetDistanceBetween(Vector3Int from, Vector3Int to)

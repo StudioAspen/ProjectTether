@@ -21,6 +21,7 @@ namespace _Scripts.Runtime.Combat.UI
         [SerializeField, Required] private Button _moveButton;
         [SerializeField, Required] private Button _attackButton;
         [SerializeField, Required] private Button _defendButton;
+        [SerializeField, Required] private Button _examineButton;
         [SerializeField, Required] private Button _passButton;
         
         private void Awake()
@@ -98,6 +99,8 @@ namespace _Scripts.Runtime.Combat.UI
 
             _defendButton.interactable = canAct;
                                          
+            _examineButton.interactable = canAct;
+            
             _passButton.interactable = hasUnit;
         }
 
@@ -124,6 +127,11 @@ namespace _Scripts.Runtime.Combat.UI
 
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ObserveState);
             _combatManager.CombatActionRunner.StartAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
+        }
+
+        public void OnExaminePressed()
+        {
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ExamineSelectionState);
         }
         
         public void OnPassPressed()

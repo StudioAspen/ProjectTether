@@ -40,7 +40,7 @@ namespace _Scripts.Runtime.State_Machine
 
         public void Dispose()
         {
-            CurrentState?.Dispose();
+            CurrentState?.Exit();
             OnStateChanged = null;
         }
     }

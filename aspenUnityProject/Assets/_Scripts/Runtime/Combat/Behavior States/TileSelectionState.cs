@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -11,7 +13,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 {
     public abstract class TileSelectionState : State<CombatManagerBehavior>
     {
-        private protected TileBehavior _currentTile;
+        private protected TileBehavior _selectedTile;
+
+        public Tile SelectedTile => _selectedTile.Tile;
+        public event Action<Tile> OnTileSelected = delegate { };
         
         protected TileSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
@@ -19,20 +24,20 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         public override void Enter()
         {
-            _currentTile = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
+            _selectedTile = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
             
-            _currentTile.Highlight(true, Color.blue);
-            
-            // Highlight neighbors
-            List<Vector3Int> neighborCoordinates =
-                CubeTileCoordinates.GetNeighboringCoordinates(_context.CombatManager.CurrentTurnUnit.Tile.CubeCoordinates);
-            List<Vector3Int> validNeighborCoordinates = GetValidNeighborCoordinates(neighborCoordinates);
-            foreach (Vector3Int neighborCoordinate in neighborCoordinates)
+            // Highlight valid tiles
+            HashSet<Tile> validTiles = GetValidTiles();
+            HashSet<Tile> selectableTiles = GetSelectableTiles(validTiles);
+            foreach (Tile validTile in validTiles)
             {
-                Tile tile = _context.CombatManager.Tiles[neighborCoordinate];
-                TileBehavior tileBehavior = _context.TileBehaviors[tile];
-                tileBehavior.Highlight(true, validNeighborCoordinates.Contains(neighborCoordinate) ? Color.green : Color.red);
+                Color color = selectableTiles.Contains(validTile) ? _context.SelectableTileColor : _context.NotSelectableTileColor;
+                
+                TileBehavior tileBehavior = _context.TileBehaviors[validTile];
+                tileBehavior.Highlight(true, color);
             }
+            
+            _selectedTile.Highlight(true, _context.SelectedTileColor);
             
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
@@ -61,24 +66,24 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         {
             Vector2 moveInput = context.ReadValue<Vector2>();
 
-            List<Vector3Int> neighborCoordinates =
-                CubeTileCoordinates.GetNeighboringCoordinates(_context.CombatManager.CurrentTurnUnit.Tile.CubeCoordinates);
-            List<Vector3Int> validNeighborCoordinates = GetValidNeighborCoordinates(neighborCoordinates);
-
-            if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _currentTile.Tile.CubeCoordinates,
-                    validNeighborCoordinates, out Vector3Int closestCoordinate))
+            HashSet<Tile> validTiles = GetValidTiles();
+            HashSet<Tile> selectableTiles = GetSelectableTiles(validTiles);
+            if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _selectedTile.Tile.CubeCoordinates,
+                    selectableTiles.Select(tile => tile.CubeCoordinates).ToList(), out Vector3Int closestCoordinate))
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];
-           
-            _currentTile.Highlight(true, validNeighborCoordinates.Contains(_currentTile.Tile.CubeCoordinates) ? Color.green : Color.red);
-            _currentTile = _context.TileBehaviors[targetTile];
-            _currentTile.Highlight(true, Color.blue);
+            
+            _selectedTile.Highlight(true, selectableTiles.Contains(_selectedTile.Tile) ? _context.SelectableTileColor : _context.NotSelectableTileColor);
+            _selectedTile = _context.TileBehaviors[targetTile];
+            _selectedTile.Highlight(true, _context.SelectedTileColor);
+            
+            OnTileSelected?.Invoke(targetTile);
         }
         
-        private void OnConfirm(InputAction.CallbackContext context)
+        private protected virtual void OnConfirm(InputAction.CallbackContext context)
         {
             CombatAction onConfirmAction =
-                CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _currentTile.Tile);
+                CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _selectedTile.Tile);
             if (!onConfirmAction.CanStart())
                 return;
 
@@ -91,25 +96,14 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             _stateMachine.ChangeState(_context.ActionSelectionState);
         }
         
-        private List<Vector3Int> GetValidNeighborCoordinates(List<Vector3Int> neighborCoordinates)
-        {
-            List<Vector3Int> validNeighborCoordinates = new();
-            foreach (Vector3Int neighborCoordinate in neighborCoordinates)
-            {
-                if (!_context.CombatManager.Tiles.TryGetValue(neighborCoordinate, out Tile neighborTile))
-                    continue;
-
-                if(!IsValidNeighbor(neighborTile))
-                    continue;
-                
-                validNeighborCoordinates.Add(neighborCoordinate);
-            }
-            
-            return validNeighborCoordinates;
-        }
-        
         private protected abstract CombatAction CreateOnConfirmAction(Unit unit, Tile target);
 
-        private protected abstract bool IsValidNeighbor(Tile neighborTile);
+        private protected abstract bool IsValidTileOption(Tile tile);
+        
+        private protected abstract bool IsTileSelectable(Tile tile);
+
+        private HashSet<Tile> GetValidTiles() => _context.CombatManager.Tiles.Values.Where(IsValidTileOption).ToHashSet();
+        
+        private HashSet<Tile> GetSelectableTiles(IEnumerable<Tile> tiles) => tiles.Where(IsTileSelectable).ToHashSet();
     }
 }

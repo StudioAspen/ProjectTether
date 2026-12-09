@@ -20,9 +20,18 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             return new BasicAttackAction(_context.CombatManager, unit, target);
         }
 
-        private protected override bool IsValidNeighbor(Tile neighborTile)
+        private protected override bool IsValidTileOption(Tile tile)
         {
-            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, neighborTile).CanStart();
+            Tile currentTile = _context.CombatManager.CurrentTurnUnit.Tile;
+            List<Vector3Int> neighborTileCoordinates =
+                CubeTileCoordinates.GetNeighboringCoordinates(currentTile.CubeCoordinates);
+
+            return neighborTileCoordinates.Contains(tile.CubeCoordinates);
+        }
+        
+        private protected override bool IsTileSelectable(Tile tile)
+        {
+            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, tile).CanStart();
         }
     }
 }

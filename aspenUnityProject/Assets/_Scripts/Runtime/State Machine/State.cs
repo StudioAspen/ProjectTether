@@ -14,12 +14,5 @@ namespace _Scripts.Runtime.State_Machine
         public abstract void Enter();
         public abstract void Exit();
         public abstract void Update();
-        
-        public void Dispose()
-        {
-            Exit();
-            OnDispose();
-        }
-        private protected virtual void OnDispose() { }
     }
 }

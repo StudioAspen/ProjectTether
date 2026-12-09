@@ -37,6 +37,7 @@ namespace _Scripts.Runtime.Combat
         public ObserveState ObserveState { get; private set; }
         public MoveSelectionState MoveSelectionState { get; private set; }
         public AttackSelectionState AttackSelectionState { get; private set; }
+        public ExamineSelectionState ExamineSelectionState { get; private set; }
         public BattleOverState BattleOverState { get; private set; }
         
         [Header("Scene Setup")]
@@ -49,6 +50,9 @@ namespace _Scripts.Runtime.Combat
         [field: Header("Config")]
         [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
+        [field: SerializeField] public Color SelectableTileColor { get; private set; } = Color.green;
+        [field: SerializeField] public Color NotSelectableTileColor { get; private set; } = Color.red;
+        [field: SerializeField] public Color SelectedTileColor { get; private set; } = Color.blue;
 
         [Header("Debug")]
         [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;
@@ -116,6 +120,7 @@ namespace _Scripts.Runtime.Combat
             ObserveState = new ObserveState(StateMachine, this);
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
             AttackSelectionState = new AttackSelectionState(StateMachine, this);
+            ExamineSelectionState = new ExamineSelectionState(StateMachine, this);
             BattleOverState = new BattleOverState(StateMachine, this);
         }
         
@@ -228,6 +233,9 @@ namespace _Scripts.Runtime.Combat
             if (StateMachine.CurrentState == BattleOverState)
                 return;
 
+            if (action is NoneAction)
+                return;
+            
             RouteCurrentTurn();
         }
 

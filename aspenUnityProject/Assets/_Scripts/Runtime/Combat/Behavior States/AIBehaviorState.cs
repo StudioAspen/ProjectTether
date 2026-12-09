@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -8,12 +9,16 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
-    public class EnemyBehaviorState : State<CombatManagerBehavior>
+    public class AIBehaviorState : State<CombatManagerBehavior>
     {
+        private CombatManager _combatManager;
+        private Unit _currentUnit => _combatManager.CurrentTurnUnit;
+        
         private bool _isDeciding;
         
-        public EnemyBehaviorState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
+        public AIBehaviorState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
+            _combatManager = context.CombatManager;
         }
 
         public override void Enter()
@@ -28,61 +33,50 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public override void Update()
         {
-            CombatManager combatManager = _context.CombatManager;
-            if (combatManager == null)
-                return;
-
-            if (combatManager.IsBattleOver || combatManager.CombatActionRunner.IsPendingAction)
+            if (_combatManager.IsBattleOver || _combatManager.CombatActionRunner.IsPendingAction)
                 return;
 
             if (!_isDeciding)
                 return;
-
-            Unit enemy = combatManager.CurrentTurnUnit;
-            if (enemy == null)
-                return;
-
-            if (enemy.Health.IsDead || enemy.Tile == null || enemy.Data.Faction != Faction.Enemy)
+            
+            if (_currentUnit == null)
                 return;
 
             _isDeciding = false;
-            if (enemy.IsStunned)
+            if (_currentUnit.IsStunned)
             {
-                combatManager.StartNextTurn();
+                _combatManager.StartNextTurn();
                 return;
             }
 
-            var action = GetNextAction(combatManager, enemy);
+            CombatAction action = GetNextAction(_combatManager, _currentUnit);
             if (action == null)
             {
-                combatManager.StartNextTurn();
+                _combatManager.StartNextTurn();
                 return;
             }
             
-            combatManager.CombatActionRunner.StartAction(action);
+            _combatManager.CombatActionRunner.StartAction(action);
         }
 
-        private CombatAction GetNextAction(CombatManager combatManager, Unit enemy)
+        private static CombatAction GetNextAction(CombatManager combatManager, Unit aiUnit)
         {
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             BasicAttackAction bestAttack = null;
             float bestAttackThreat = float.NegativeInfinity;
-            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(enemy.Tile.CubeCoordinates))
+            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(aiUnit.Tile.CubeCoordinates))
             {
                 if (!combatManager.Tiles.TryGetValue(coordinate, out Tile tile))
                     continue;
 
                 if (tile.Units.Count == 0)
                     continue;
-                
-                if(tile.CurrentFaction != Faction.Ally)
-                    continue;
 
-                BasicAttackAction attack = new BasicAttackAction(combatManager, enemy, tile);
+                BasicAttackAction attack = new BasicAttackAction(combatManager, aiUnit, tile);
                 if (!attack.CanStart())
                     continue;
 
-                float threat = GetTileThreat(combatManager, enemy, tile);
+                float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);
                 if (bestAttack == null || threat > bestAttackThreat)
                 {
                     bestAttack = attack;
@@ -94,7 +88,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             {
                 if (CustomUtils.RollChance(0.25f))
                 {
-                    DefendAction defend = new DefendAction(combatManager, enemy);
+                    DefendAction defend = new DefendAction(combatManager, aiUnit);
                     if (defend.CanStart())
                         return defend;
                 }
@@ -105,19 +99,18 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Approach the ally with the shortest reachable path to attack range.
             // Prefer higher combined tile threat when paths are equally short.
             // Recalculate each turn because units and tile acceptance can change.
-            if (enemy.CanMove)
+            if (aiUnit.CanMove)
             {
                 List<Tile> bestPath = null;
                 float bestPathThreat = float.NegativeInfinity;
-                foreach (Unit target in combatManager.GetAllActiveUnits())
+                List<Unit> potentialTargets =
+                    combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
+                foreach (Unit target in potentialTargets)
                 {
-                    if (target.Health.IsDead || target.Tile == null || target.Data.Faction != Faction.Ally)
+                    if (!CombatPathfinder.TryFindPathToAttackRange(aiUnit, target.Tile, out List<Tile> path) || path.Count < 2)
                         continue;
 
-                    if (!CombatPathfinder.TryFindPathToAttackRange(enemy, target.Tile, out List<Tile> path) || path.Count < 2)
-                        continue;
-
-                    float threat = GetTileThreat(combatManager, enemy, target.Tile);
+                    float threat = ThreatTracker.GetThreatFromTile(target.Tile, aiUnit);
                     if (bestPath == null || path.Count < bestPath.Count ||
                         (path.Count == bestPath.Count && threat > bestPathThreat))
                     {
@@ -129,22 +122,13 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 // Index zero is the current tile. Only take the next step this turn.
                 if (bestPath != null)
                 {
-                    MoveAction moveAction = new MoveAction(combatManager, enemy, bestPath[1]);
+                    MoveAction moveAction = new MoveAction(combatManager, aiUnit, bestPath[1]);
                     if (moveAction.CanStart())
                         return moveAction;
                 }
             }
             
             return null;
-        }
-
-        private float GetTileThreat(CombatManager combatManager, Unit enemy, Tile tile)
-        {
-            float threat = 0f;
-            foreach (Unit target in tile.Units)
-                threat += combatManager.ThreatTracker.GetThreat(enemy, target);
-
-            return threat;
         }
     }
 }

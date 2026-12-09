@@ -16,6 +16,7 @@ MonoBehaviour:
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
   <Prefab>k__BackingField: {fileID: 8181545276273327056, guid: 77afde482d5103347848410d51e14d16, type: 3}
+  <IsPlayerControlled>k__BackingField: 1
   <Faction>k__BackingField: 1
   _baseStats:
     _serializedList:
@@ -42,6 +43,7 @@ MonoBehaviour:
   <DefaultClassData>k__BackingField:
     <BasicAttackStatType>k__BackingField: 0
     <BasicAttackElement>k__BackingField: 0
+    <DefendSpeedMultiplier>k__BackingField: 1.2
     _statProficiencies:
       _serializedList:
       - Key: 0

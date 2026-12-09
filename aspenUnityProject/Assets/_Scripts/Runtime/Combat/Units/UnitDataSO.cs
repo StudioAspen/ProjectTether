@@ -18,6 +18,7 @@ namespace _Scripts.Runtime.Combat.Units
         [field: SerializeField] public UnitBehavior Prefab { get; private set; }
         
         [field: Header("Data")]
+        [field: SerializeField] public bool IsPlayerControlled { get; private set; } = false;
         [field: SerializeField] public Faction Faction { get; private set; } = Faction.Neutral;
         
         [SerializeField, SerializedDictionary("Stat", "Base Value",

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Tiles;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -10,6 +12,7 @@ namespace _Scripts.Runtime.Combat.Units
     public class UnitDebug : MonoBehaviour
     {
         private UnitBehavior _unitBehavior;
+        private Unit _unit => _unitBehavior.Unit;
         
         [SerializeField, Required] private TMP_Text _debugText;
 
@@ -20,29 +23,47 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void LateUpdate()
         {
-            if (_unitBehavior == null || _unitBehavior.Unit == null)
+            if (_unitBehavior == null || _unit == null)
                 return;
 
-            bool isCurrentTurn = _unitBehavior.Unit.CombatManager.CurrentTurnUnit == _unitBehavior.Unit;
+            Unit currentTurnUnit = _unit.CombatManager.CurrentTurnUnit;
+            bool isCurrentTurn = currentTurnUnit == _unit;
             
-            Faction faction = _unitBehavior.Unit.Data.Faction;
+            Faction faction = _unit.Data.Faction;
             Color textColor = Color.black;
             if (faction == Faction.Ally)
                 textColor = Color.green;
             else if(faction == Faction.Enemy)
                 textColor = Color.red;
             
-            string displayName = _unitBehavior.Unit.Data.DisplayName;
+            string displayName = _unit.Data.DisplayName;
             
             CubeTileCoordinates.TryGetTileIndex(_unitBehavior.TileBehavior.Tile.CubeCoordinates, out int tileIndex);
             
-            int currentHealth = _unitBehavior.Unit.Health.CurrentValue;
-            int maxHealth = _unitBehavior.Unit.Health.MaxValue.GetIntValue();
+            int currentHealth = _unit.Health.CurrentValue;
+            int maxHealth = _unit.Health.MaxValue.GetIntValue();
 
-            string defendText = _unitBehavior.Unit.IsDefending ? "[DEFENDING]" : "";
-            string stunnedText = _unitBehavior.Unit.IsStunned ? "[STUNNED]" : "";
+            string defendText = _unit.IsDefending ? "[DEFENDING]" : "";
+            string stunnedText = _unit.IsStunned ? "[STUNNED]" : "";
             
             _debugText.text = $"{displayName}\nTile {tileIndex}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}";
+            if (!_unit.Data.IsPlayerControlled)
+            {
+                List<Unit> enemyTargets = _unit.CombatManager.GetAllActiveUnits(unit => unit.Data.Faction != _unit.Data.Faction);
+                List<(Unit enemy, float threat)> enemyThreats = new();
+                foreach (Unit enemy in enemyTargets)
+                {
+                    float threat = _unit.ThreatTracker.GetThreat(enemy);
+                    enemyThreats.Add((enemy, threat));
+                }
+
+                enemyThreats = enemyThreats.OrderByDescending(enemyThreat => enemyThreat.threat).ToList();
+                foreach ((Unit enemy, float threat) in enemyThreats)
+                {
+                    _debugText.text += $"\n{enemy.Data.DisplayName} Threat: {threat:0.##}";
+                }
+            }
+
             _debugText.color = textColor;
             _debugText.fontStyle = isCurrentTurn ? FontStyles.Bold : FontStyles.Normal;
         }

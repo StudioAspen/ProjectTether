@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
+using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -16,6 +17,7 @@ namespace _Scripts.Runtime.Combat
         public readonly GlobalTierMultipliersSO TierMultipliers;
         public readonly GlobalAffinityMultipliersSO AffinityMultipliers;
         public readonly GlobalDamageCalculationConstantsSO DamageCalculationConstants;
+        public readonly GlobalThreatValuesSO ThreatValues;
 
         private Dictionary<Vector3Int, Tile> _tiles = new();
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
@@ -31,8 +33,38 @@ namespace _Scripts.Runtime.Combat
         public BattleResult BattleResult { get; private set; } = BattleResult.InProgress;
         public bool IsBattleOver => BattleResult != BattleResult.InProgress;
         public event Action<BattleResult> OnBattleEnded = delegate { };
-
-        public ThreatTracker ThreatTracker { get; private set; }
+        
+        /// <summary>
+        /// Action invoked when a unit is damaged.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>IStatusEffectSource source</c>: The source of damage.</description></item>
+        /// <item><description><c>Unit victim</c>: The unit targeted by the damage.</description></item>
+        /// <item><description><c>int amount</c>: The actual damage taken.</description></item>
+        /// </list>
+        /// </remarks>
+        public Action<IStatusEffectSource, Unit, int> OnUnitDamaged = delegate { };
+        /// <summary>
+        /// Action invoked when a unit is healed.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>IStatusEffectSource source</c>: The source of heal.</description></item>
+        /// <item><description><c>Unit healedUnit</c>: The unit targeted by heal.</description></item>
+        /// <item><description><c>int amount</c>: The actual damage healed.</description></item>
+        /// </list>
+        /// </remarks>
+        public Action<IStatusEffectSource, Unit, int> OnUnitHealed = delegate { };
+        /// <summary>
+        /// Action invoked when a unit dies.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>Unit unit</c>: The unit who died.</description></item>
+        /// </list>
+        /// </remarks>
+        public Action<Unit> OnUnitDeath = delegate { };
 
         public CombatManager(
             EncounterDataSO encounterData, 
@@ -47,12 +79,9 @@ namespace _Scripts.Runtime.Combat
             TierMultipliers = tierMultipliers;
             AffinityMultipliers = affinityMultipliers;
             DamageCalculationConstants = damageCalculationConstants;
+            ThreatValues = threatValues;
             
             InitializeBattlefield();
-
-            ThreatTracker = new ThreatTracker(threatValues);
-            foreach(Unit unit in _allUnits)
-                ThreatTracker.RegisterUnit(unit);
             
             TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
 
@@ -61,8 +90,6 @@ namespace _Scripts.Runtime.Combat
 
         public void Dispose()
         {
-            ThreatTracker.Dispose();
-            
             foreach (Tile tile in _tiles.Values)
                 tile.Dispose();
             
@@ -147,14 +174,26 @@ namespace _Scripts.Runtime.Combat
         /// Units removed from their tiles, including registered dead units, are excluded.
         /// </summary>
         /// <returns>A new list containing the units currently on combat tiles.</returns>
-        public List<Unit> GetAllActiveUnits()
+        public List<Unit> GetAllActiveUnits(Func<Unit, bool> filterFunc = null)
         {
             List<Unit> units = new();
             // Keep encounter tile/unit order deterministic for enemy tie priorities.
             foreach (Vector3Int coordinate in CubeTileCoordinates.GetAll())
             {
-                if (_tiles.TryGetValue(coordinate, out Tile tile))
+                if (!_tiles.TryGetValue(coordinate, out Tile tile))
+                    continue;
+
+                if (filterFunc == null)
+                {
                     units.AddRange(tile.Units);
+                    continue;
+                }
+                
+                foreach (Unit unit in tile.Units)
+                {
+                    if(filterFunc(unit))
+                        units.Add(unit);
+                }
             }
 
             return units;
@@ -176,6 +215,8 @@ namespace _Scripts.Runtime.Combat
             unit.Tile.RemoveUnit(unit);
             
             TurnQueue.UpdateQueue();
+            
+            OnUnitDeath?.Invoke(unit);
         }
 
         public void UpdateBattleResult()

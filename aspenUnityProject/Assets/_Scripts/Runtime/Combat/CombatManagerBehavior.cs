@@ -4,6 +4,7 @@ using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
+using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Confirmation;
@@ -31,7 +32,7 @@ namespace _Scripts.Runtime.Combat
         public int PredictedTurnsPerUnit { get; private set; } = 10;
         
         public StateMachine<CombatManagerBehavior> StateMachine { get; private set; }
-        public EnemyBehaviorState EnemyBehaviorState { get; private set; }
+        public AIBehaviorState AIBehaviorState { get; private set; }
         public ActionSelectionState ActionSelectionState { get; private set; }
         public ObserveState ObserveState { get; private set; }
         public MoveSelectionState MoveSelectionState { get; private set; }
@@ -51,10 +52,6 @@ namespace _Scripts.Runtime.Combat
 
         [Header("Debug")]
         [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;
-
-        [ShowInInspector, ReadOnly, DictionaryDrawerSettings(KeyLabel = "Ally", ValueLabel = "Threat Per Enemy")]
-        private Dictionary<string, Dictionary<string, float>> _debugThreats =>
-            CombatManager?.ThreatTracker.GetDebugThreats(CombatManager.GetAllActiveUnits());
 
         private void Awake()
         {
@@ -114,7 +111,7 @@ namespace _Scripts.Runtime.Combat
         {
             StateMachine = new StateMachine<CombatManagerBehavior>(this);
 
-            EnemyBehaviorState = new EnemyBehaviorState(StateMachine, this);
+            AIBehaviorState = new AIBehaviorState(StateMachine, this);
             ActionSelectionState = new ActionSelectionState(StateMachine, this);
             ObserveState = new ObserveState(StateMachine, this);
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
@@ -207,14 +204,10 @@ namespace _Scripts.Runtime.Combat
             if (unit == null)
                 return;
             
-            if (unit.Data.Faction == Faction.Ally)
-            {
+            if(unit.Data.IsPlayerControlled)
                 StateMachine.ChangeState(ActionSelectionState, true);
-                return;
-            }
-            
-            if (unit.Data.Faction == Faction.Enemy)
-                StateMachine.ChangeState(EnemyBehaviorState, true);
+            else
+                StateMachine.ChangeState(AIBehaviorState, true);
         }
         
         private void OnActionStarted(CombatAction action)

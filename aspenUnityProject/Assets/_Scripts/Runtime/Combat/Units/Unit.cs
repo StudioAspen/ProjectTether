@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
-using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
+using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
-using _Scripts.Runtime.Utilities;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace _Scripts.Runtime.Combat.Units
 {
@@ -74,6 +72,8 @@ namespace _Scripts.Runtime.Combat.Units
         /// </remarks>
         public event Action<int, IStatusEffectSource> OnHeal = delegate { };
         
+        public ThreatTracker ThreatTracker { get; private set; }
+        
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
             Data = data;
@@ -90,13 +90,15 @@ namespace _Scripts.Runtime.Combat.Units
             
             Health = new Health(_stats[Stat.HP]);
             Health.OnDeath += OnDeath;
-            
+
+            ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
             StatusEffects = new StatusEffectContainer<Unit>(this);
         }
 
         public void Dispose()
         {
             Health.OnDeath -= OnDeath;
+            ThreatTracker.Dispose();
             StatusEffects.Dispose();
         }
 
@@ -227,6 +229,7 @@ namespace _Scripts.Runtime.Combat.Units
             int actualDamage = Mathf.Max(0, previousHealth - Health.CurrentValue);
             
             OnDamageTaken?.Invoke(actualDamage, source);
+            CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
         }
 
         public void ReceiveHeal(int amount, IStatusEffectSource source)
@@ -239,6 +242,7 @@ namespace _Scripts.Runtime.Combat.Units
             int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
             
             OnHeal?.Invoke(actualHeal, source);
+            CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
         }
     }
 }

@@ -1,3 +1,4 @@
+using _Scripts.Runtime.Combat.Combat_Actions;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
@@ -22,15 +23,16 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             return (T)ScriptableObject.Instantiate(this);
         }
         
-        public void Init(TOwner owner, IStatusEffectSource source)
+        public void Init(TOwner owner, IStatusEffectSource source, ActionResolution resolution = null)
         {
             Owner = owner;
             Source = source;
             
-            OnApply();
+            OnApply(resolution);
         }
         
-        private protected abstract void OnApply();
+        // The context belongs to this application, not to later persistent-effect ticks.
+        private protected abstract void OnApply(ActionResolution resolution);
         public abstract void OnRemove();
 
         /// <summary>

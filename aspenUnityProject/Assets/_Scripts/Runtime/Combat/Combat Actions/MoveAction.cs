@@ -9,8 +9,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public readonly Tile Tile;
 
-        private bool _isCompleted;
-
         public MoveAction(CombatManager combatManager, Unit unit, Tile tile) : base(combatManager, unit)
         {
             Tile = tile;
@@ -62,16 +60,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public override void Resolve()
         {
    
-        }
-
-        public override void AddCompletionProgress()
-        {
-            _isCompleted = true;
-        }
-
-        public override bool CanComplete()
-        {
-            return _isCompleted;
         }
 
         public override void Complete()

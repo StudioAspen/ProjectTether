@@ -17,6 +17,7 @@ namespace _Scripts.Runtime.Combat.Units
         public TileBehavior TileBehavior { get; private set; }
 
         private bool _subscribedToCombatActions;
+        private Action _interruptAnimation;
 
         [SerializeField, Required] private AnimancerComponent _animator;
 
@@ -62,6 +63,10 @@ namespace _Scripts.Runtime.Combat.Units
         private void OnDisable()
         {
             UnsubscribeFromUnitEvents();
+
+            Action interrupt = _interruptAnimation;
+            _interruptAnimation = null;
+            interrupt?.Invoke();
         }
 
         private void SubscribeToUnitEvents()
@@ -96,10 +101,33 @@ namespace _Scripts.Runtime.Combat.Units
             _subscribedToCombatActions = false;
         }
 
-        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null)
+        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null, Action onInterruptedAction = null)
         {
+            Action interruptPrevious = _interruptAnimation;
+            bool finished = false;
+
+            _interruptAnimation = () =>
+            {
+                if (finished)
+                    return;
+
+                finished = true;
+                onInterruptedAction?.Invoke();
+            };
+
             _currentAnimationState = state;
-            PlayCurrentAnimation(onCompleteAction);
+            PlayCurrentAnimation(() =>
+            {
+                if (finished)
+                    return;
+
+                finished = true;
+                _interruptAnimation = null;
+                onCompleteAction?.Invoke();
+            });
+
+            // Establish the replacement before releasing work from the previous animation.
+            interruptPrevious?.Invoke();
         }
 
         private void PlayCurrentAnimation(Action onCompleteAction = null)
@@ -157,7 +185,6 @@ namespace _Scripts.Runtime.Combat.Units
                 transform.SetParent(targetTileBehavior.transform);
                 
                 Unit.CombatManager.CombatActionRunner.ResolvePendingAction(moveAction);
-                Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback().Invoke();
             });
         }
         
@@ -184,7 +211,6 @@ namespace _Scripts.Runtime.Combat.Units
                 ChangeAnimationState(AnimationState.Idle);
                 
                 Unit.CombatManager.CombatActionRunner.ResolvePendingAction(defendAction);
-                Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback().Invoke();
             });
         }
         
@@ -204,9 +230,9 @@ namespace _Scripts.Runtime.Combat.Units
             });
         }
 
-        public void OnDamageTaken(int damage, IStatusEffectSource source)
+        public void OnDamageTaken(int damage, IStatusEffectSource source, ActionResolution resolution)
         {
-            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback();
+            Action reportCompleteAction = resolution?.Register();
             
             if (Unit.Health.IsDead)
             {
@@ -217,19 +243,19 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.OnHit, () =>
             {
                 ChangeAnimationState(AnimationState.Idle);
-                reportCompleteAction.Invoke();
-            });
+                reportCompleteAction?.Invoke();
+            }, onInterruptedAction: reportCompleteAction);
         }
         
-        private void OnHeal(int amount, IStatusEffectSource source)
+        private void OnHeal(int amount, IStatusEffectSource source, ActionResolution resolution)
         {
-            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback();
+            Action reportCompleteAction = resolution?.Register();
             
             ChangeAnimationState(AnimationState.OnHeal, () =>
             {
                 ChangeAnimationState(AnimationState.Idle);
-                reportCompleteAction.Invoke();
-            });
+                reportCompleteAction?.Invoke();
+            }, onInterruptedAction: reportCompleteAction);
         }
 
         private void OnDeath(Action onCompleteAction = null)
@@ -238,9 +264,9 @@ namespace _Scripts.Runtime.Combat.Units
             
             ChangeAnimationState(AnimationState.Death, () =>
             {
-                onCompleteAction?.Invoke();
                 gameObject.SetActive(false);
-            });
+                onCompleteAction?.Invoke();
+            }, onInterruptedAction: onCompleteAction);
         }
     }
 }

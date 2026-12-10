@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 
 namespace _Scripts.Runtime.Combat.Combat_Actions
@@ -8,8 +6,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
     {
         public override bool EndsTurn => true;
 
-        private bool _isCompleted;
-        
         public DefendAction(CombatManager combatManager, Unit unit) : base(combatManager, unit)
         {
         }
@@ -28,16 +24,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         {
             Unit.SetDefending(true);
             _combatManager.TurnQueue.SpeedUpNextTurn(Unit, Unit.Suit.EquippedClassData.DefendSpeedMultiplier);
-        }
-
-        public override void AddCompletionProgress()
-        {
-            _isCompleted = true;
-        }
-
-        public override bool CanComplete()
-        {
-            return _isCompleted;
         }
 
         public override void Complete()

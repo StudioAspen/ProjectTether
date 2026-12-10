@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
@@ -240,7 +241,7 @@ namespace _Scripts.Runtime.Combat.Classes
             return true;
         }
 
-        public void CastAbility(AbilitySO ability, Unit caster, Tile targetTile)
+        public void CastAbility(AbilitySO ability, Unit caster, Tile targetTile, ActionResolution resolution = null)
         {
             if (caster == null || targetTile == null)
                 return;
@@ -252,10 +253,10 @@ namespace _Scripts.Runtime.Combat.Classes
                 return;
             
             foreach (var tileEffect in ability.TileEffects)
-                targetTile.StatusEffects.ApplyStatusEffect(tileEffect, caster);
+                targetTile.StatusEffects.ApplyStatusEffect(tileEffect, caster, resolution);
             
             foreach (var unitEffect in ability.SelfUnitEffects)
-                caster.StatusEffects.ApplyStatusEffect(unitEffect, caster);
+                caster.StatusEffects.ApplyStatusEffect(unitEffect, caster, resolution);
             
             CurrentEnergy = Mathf.Clamp(CurrentEnergy - ability.EnergyCost, 0, MaxEnergy.GetIntValue());
         }

@@ -7,6 +7,8 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         private protected readonly CombatManager _combatManager;
         public readonly Unit Unit;
 
+        public ActionResolution Resolution { get; } = new();
+
         public abstract bool EndsTurn { get; }
 
         public CombatAction(CombatManager combatManager, Unit unit)
@@ -20,8 +22,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         
         public abstract void Resolve();
 
-        public abstract void AddCompletionProgress();
-        public abstract bool CanComplete();
         public abstract void Complete();
     }
 }

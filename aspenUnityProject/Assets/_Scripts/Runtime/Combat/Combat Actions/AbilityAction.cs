@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -11,9 +10,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public readonly Tile Tile;
         public readonly AbilitySO Ability;
-
-        public List<Unit> TargetUnits = new();
-        private int _completedUnits = 0;
 
         public AbilityAction(CombatManager combatManager, Unit unit, Tile tile, AbilitySO ability) : base(combatManager, unit)
         {
@@ -47,22 +43,11 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Start()
         {
-            _completedUnits = 0;
         }
 
         public override void Resolve()
         {
-            Unit.Suit.CastAbility(Ability, Unit, Tile);
-        }
-
-        public override void AddCompletionProgress()
-        {
-            _completedUnits++;
-        }
-
-        public override bool CanComplete()
-        {
-            return _completedUnits >= TargetUnits.Count;
+            Unit.Suit.CastAbility(Ability, Unit, Tile, Resolution);
         }
 
         public override void Complete()

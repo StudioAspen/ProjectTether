@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
@@ -92,7 +93,7 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             return threat;
         }
 
-        private void OnDamageTaken(int actualDamage, IStatusEffectSource source)
+        private void OnDamageTaken(int actualDamage, IStatusEffectSource source, ActionResolution resolution)
         {
             if (source is not Unit attacker)
                 return;

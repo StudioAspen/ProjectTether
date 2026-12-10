@@ -31,7 +31,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public void Dispose()
         {
             OnActionStarted = null;
+            OnActionResolved = null;
             OnActionCompleted = null;
+            _pendingAction = null;
+            CurrentState = State.Ready;
         }
         
         public void StartAction(CombatAction action)
@@ -45,7 +48,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 return;
             }
             
-            if (action == null || action.Unit == null)
+            if (action == null || action.Unit == null || action.Resolution.IsComplete)
                 return;
 
             // Only current turn unit can start action
@@ -72,39 +75,26 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             if (action == null || !ReferenceEquals(_pendingAction, action))
                 return;
             
+            action.Resolution.OnCompleted += () =>
+            {
+                if (CurrentState != State.Resolved || !ReferenceEquals(_pendingAction, action))
+                    return;
+
+                ForceCompleteResolvedAction(action);
+            };
+
             action.Resolve();
             CurrentState = State.Resolved;
             OnActionResolved?.Invoke(action);
-            
-            if(action.CanComplete())
-                ForceCompleteResolvedAction(action);
-        }
 
-        public Action CreateResolvedActionCompletionCallback()
-        {
-            CombatAction action = _pendingAction;
-            bool reported = false;
-
-            return () =>
-            {
-                if (reported)
-                    return;
-
-                reported = true;
-
-                if (action == null || !ReferenceEquals(_pendingAction, action))
-                    return;
-
-                action.AddCompletionProgress();
-
-                if (CurrentState == State.Resolved && action.CanComplete())
-                    ForceCompleteResolvedAction(action);
-            };
+            // Synchronous animation fallbacks may have already released their work.
+            // Completion is allowed only after every effect has had a chance to register.
+            action.Resolution.CloseRegistration();
         }
         
         private void ForceCompleteResolvedAction(CombatAction action)
         {
-            if (CurrentState == State.Ready)
+            if (CurrentState != State.Resolved)
                 return;
             
             if (action == null || !ReferenceEquals(_pendingAction, action))

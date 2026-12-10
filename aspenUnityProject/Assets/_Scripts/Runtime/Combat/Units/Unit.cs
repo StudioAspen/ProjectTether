@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
@@ -61,9 +62,10 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int damage</c>: The amount of damage taken.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the damage.</description></item>
+        /// <item><description><c>ActionResolution resolution</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource> OnDamageTaken = delegate { };
+        public event Action<int, IStatusEffectSource, ActionResolution> OnDamageTaken = delegate { };
         /// <summary>
         /// Action invoked when the unit heals.
         /// </summary>
@@ -71,9 +73,10 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int amount</c>: The amount healed.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the heal.</description></item>
+        /// <item><description><c>ActionResolution resolution</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource> OnHeal = delegate { };
+        public event Action<int, IStatusEffectSource, ActionResolution> OnHeal = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -188,7 +191,7 @@ namespace _Scripts.Runtime.Combat.Units
             CombatManager.RegisterUnitDeath(this);
         }
         
-        public void BasicAttack(Unit target)
+        public void BasicAttack(Unit target, ActionResolution resolution = null)
         {
             int damage = DamageCalculator.CalculateAttackDamage(
                 this, 
@@ -196,15 +199,15 @@ namespace _Scripts.Runtime.Combat.Units
                 Suit.EquippedClassData.BasicAttackStatType,
                 Suit.EquippedClassData.BasicAttackElement);
             
-            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement);
+            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement, resolution);
             OnBasicAttack?.Invoke(damage, target);
         }
 
-        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element)
+        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element, ActionResolution resolution = null)
         {
             if (damage < 0)
             {
-                ReceiveHeal(-damage, source);
+                ReceiveHeal(-damage, source, resolution);
                 return;
             }
 
@@ -212,11 +215,11 @@ namespace _Scripts.Runtime.Combat.Units
             Health.TakeDamage(damage);
             int actualDamage = Mathf.Max(0, previousHealth - Health.CurrentValue);
             
-            OnDamageTaken?.Invoke(actualDamage, source);
+            OnDamageTaken?.Invoke(actualDamage, source, resolution);
             CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
         }
 
-        public void ReceiveHeal(int amount, IStatusEffectSource source)
+        public void ReceiveHeal(int amount, IStatusEffectSource source, ActionResolution resolution = null)
         {
             if (amount < 0)
                 return;
@@ -225,7 +228,7 @@ namespace _Scripts.Runtime.Combat.Units
             Health.Heal(amount);
             int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
             
-            OnHeal?.Invoke(actualHeal, source);
+            OnHeal?.Invoke(actualHeal, source, resolution);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
         }
     }

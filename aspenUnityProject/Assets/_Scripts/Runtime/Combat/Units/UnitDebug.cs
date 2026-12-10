@@ -42,11 +42,13 @@ namespace _Scripts.Runtime.Combat.Units
             
             int currentHealth = _unit.Health.CurrentValue;
             int maxHealth = _unit.Health.MaxValue.GetIntValue();
+            int currentEnergy = _unit.Suit.CurrentEnergy;
+            int maxEnergy = _unit.Suit.MaxEnergy.GetIntValue();
 
             string defendText = _unit.IsDefending ? "[DEFENDING]" : "";
             string stunnedText = _unit.IsStunned ? "[STUNNED]" : "";
             
-            _debugText.text = $"{displayName}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}";
+            _debugText.text = $"{displayName}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}\nEnergy: {currentEnergy}/{maxEnergy}";
             if (!_unit.Data.IsPlayerControlled)
             {
                 List<Unit> enemyTargets = _unit.CombatManager.GetAllActiveUnits(unit => unit.Data.Faction != _unit.Data.Faction);

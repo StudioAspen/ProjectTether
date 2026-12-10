@@ -27,10 +27,11 @@ namespace _Scripts.Runtime.Combat.UI
             foreach (AbilitySO ability in currentUnit.Suit.EquippedAbilities)
             {
                 Button button = Instantiate(_buttonPrefab, _abilityButtonsParent);
+                button.interactable = currentUnit.Suit.CanUseAbility(ability);
                 _abilityButtons.Add(button);
                 TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 
-                buttonText.text = $"{ability.DisplayName}";
+                buttonText.text = $"{ability.DisplayName} ({ability.EnergyCost})";
                 button.onClick.AddListener(() =>
                 {
                     Menu.BackOrCloseIfCurrent(_menu);

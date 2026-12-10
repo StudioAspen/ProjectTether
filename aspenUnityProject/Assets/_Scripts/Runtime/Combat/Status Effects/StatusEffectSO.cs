@@ -38,7 +38,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// Does nothing if this effect is no longer in the container.
         /// </summary>
         /// <param name="triggerOnRemoveCallback">Whether to invoke OnRemove when the effect is removed.</param>
-        private protected void RemoveSelfFromOwner(bool triggerOnRemoveCallback)
+        private protected void RemoveSelfFromOwner(bool triggerOnRemoveCallback = true)
         {
             Owner.StatusEffects.RemoveStatusEffect(this, triggerOnRemoveCallback);
         }

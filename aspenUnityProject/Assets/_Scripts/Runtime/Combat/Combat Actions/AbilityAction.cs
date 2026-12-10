@@ -49,7 +49,11 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Resolve()
         {
+            foreach (var tileEffect in Ability.TileEffects)
+                Tile.StatusEffects.ApplyStatusEffect(tileEffect, Unit);
             
+            foreach (var unitEffect in Ability.SelfUnitEffects)
+                Unit.StatusEffects.ApplyStatusEffect(unitEffect, Unit);
         }
 
         public override void AddCompletionProgress()

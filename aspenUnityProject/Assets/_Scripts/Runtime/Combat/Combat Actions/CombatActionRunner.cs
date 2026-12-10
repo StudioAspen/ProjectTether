@@ -93,7 +93,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
                 action.AddCompletionProgress();
 
-                if (action.CanComplete())
+                if (CurrentState == State.Resolved && action.CanComplete())
                     ForceCompleteResolvedAction(action);
             };
         }

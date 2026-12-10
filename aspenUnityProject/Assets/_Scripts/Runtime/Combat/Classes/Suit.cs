@@ -3,6 +3,7 @@ using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
+using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Classes
 {
@@ -255,6 +256,8 @@ namespace _Scripts.Runtime.Combat.Classes
             
             foreach (var unitEffect in ability.SelfUnitEffects)
                 caster.StatusEffects.ApplyStatusEffect(unitEffect, caster);
+            
+            CurrentEnergy = Mathf.Clamp(CurrentEnergy - ability.EnergyCost, 0, MaxEnergy.GetIntValue());
         }
     }
 }

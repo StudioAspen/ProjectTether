@@ -13,9 +13,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 {
     public abstract class TileSelectionState : State<CombatManagerBehavior>
     {
-        private protected TileBehavior _selectedTile;
+        private protected TileBehavior _selectedTileBehavior;
 
-        public Tile SelectedTile => _selectedTile.Tile;
+        public Tile SelectedTile => _selectedTileBehavior.Tile;
         public event Action<Tile> OnTileSelected = delegate { };
         
         protected TileSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
@@ -24,7 +24,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         public override void Enter()
         {
-            _selectedTile = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
+            _selectedTileBehavior = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
             
             // Highlight valid tiles
             HashSet<Tile> validTiles = GetValidTiles();
@@ -37,7 +37,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 tileBehavior.Highlight(true, color);
             }
             
-            _selectedTile.Highlight(true, _context.SelectedTileColor);
+            _selectedTileBehavior.Highlight(true, _context.SelectedTileColor);
             
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
@@ -68,26 +68,26 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
             HashSet<Tile> validTiles = GetValidTiles();
             HashSet<Tile> selectableTiles = GetSelectableTiles(validTiles);
-            if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _selectedTile.Tile.CubeCoordinates,
+            if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _selectedTileBehavior.Tile.CubeCoordinates,
                     selectableTiles.Select(tile => tile.CubeCoordinates).ToList(), out Vector3Int closestCoordinate))
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];
             
-            _selectedTile.Highlight(true, selectableTiles.Contains(_selectedTile.Tile) ? _context.SelectableTileColor : _context.NotSelectableTileColor);
-            _selectedTile = _context.TileBehaviors[targetTile];
-            _selectedTile.Highlight(true, _context.SelectedTileColor);
+            _selectedTileBehavior.Highlight(true, selectableTiles.Contains(_selectedTileBehavior.Tile) ? _context.SelectableTileColor : _context.NotSelectableTileColor);
+            _selectedTileBehavior = _context.TileBehaviors[targetTile];
+            _selectedTileBehavior.Highlight(true, _context.SelectedTileColor);
             
             OnTileSelected?.Invoke(targetTile);
         }
         
         private protected virtual void OnConfirm(InputAction.CallbackContext context)
         {
-            if (!IsValidTileOption(_selectedTile.Tile) || !IsTileSelectable(_selectedTile.Tile))
+            if (!IsValidTileOption(_selectedTileBehavior.Tile) || !IsTileSelectable(_selectedTileBehavior.Tile))
                 return;
 
             CombatAction onConfirmAction =
-                CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _selectedTile.Tile);
-            if (!onConfirmAction.CanStart())
+                CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _selectedTileBehavior.Tile);
+            if (onConfirmAction == null || !onConfirmAction.CanStart())
                 return;
 
             _context.CombatManager.CombatActionRunner.StartAction(onConfirmAction);

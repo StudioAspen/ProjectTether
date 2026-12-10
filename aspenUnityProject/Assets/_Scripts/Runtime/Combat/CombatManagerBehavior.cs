@@ -232,9 +232,6 @@ namespace _Scripts.Runtime.Combat
         {
             if (StateMachine.CurrentState == BattleOverState)
                 return;
-
-            if (action is NoneAction)
-                return;
             
             RouteCurrentTurn();
         }

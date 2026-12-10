@@ -67,10 +67,10 @@ namespace _Scripts.Runtime.Combat.UI
             if (_unitButtonsParent.childCount > 0)
                 StartCoroutine(SelectFirstButtonNextFrame());
         }
-
+        
         private IEnumerator SelectFirstButtonNextFrame()
         {
-            yield return null; // Wait one frame before selecting first unit
+            yield return null; // Wait one frame before selecting first unit or it will insta click it
             Menu.ChangeCurrentSelectedObject(_unitButtonsParent.GetChild(0).GetComponent<Selectable>());
         }
     }

@@ -232,6 +232,8 @@ namespace _Scripts.Runtime.UI
             FocusPanel(panel);
             SetPreviousPanel(null);
         }
+        
+        public bool IsCurrentActiveMenu() => Menu.CurrentActiveMenu == this;
 
         public void SetPreviousPanel(Menu previous) => PreviousPanel = previous;
 

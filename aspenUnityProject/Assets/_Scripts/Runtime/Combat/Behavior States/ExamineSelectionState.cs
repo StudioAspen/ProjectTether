@@ -11,7 +11,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
     public class ExamineSelectionState : TileSelectionState
     {
         public bool IsExamining { get; private set; }
-        public event Action<Tile> OnExamine = delegate { };
+        public event Action<bool, Tile> OnExamineStateChanged = delegate { };
         
         public ExamineSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
@@ -32,42 +32,50 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             
             SetExamineState(false);
             
-            GameManager.Instance.OnGameStateChanged -= GameManager_OnGameStateChanged;
-        }
-
-        private void GameManager_OnGameStateChanged(GameManager.State newState)
-        {
-            if (newState != GameManager.State.Combat)
-                return;
-
-            SetExamineState(IsExamining);
-        }
-
-        public void EndExamine()
-        {
-            if (!IsExamining)
-                return;
-
-            SetExamineState(false);
+            if(GameManager.Instance != null)
+                GameManager.Instance.OnGameStateChanged -= GameManager_OnGameStateChanged;
         }
 
         private void SetExamineState(bool isExamining)
         {
             IsExamining = isExamining;
+            OnExamineStateChanged?.Invoke(isExamining, SelectedTile);
+            
+            UpdateActiveInputs();
+        }
 
-            if (InputManager.Instance != null)
+        public void CancelExamine()
+        {
+            if (!IsExamining)
+                return;
+            
+            SetExamineState(false);
+        }
+
+        private void UpdateActiveInputs()
+        {
+            if (InputManager.Instance == null)
+                return;
+            
+            if (IsExamining)
             {
-                if (isExamining)
-                {
-                    InputManager.Instance.Actions.UI.Enable();
-                    InputManager.Instance.Actions.TileSelect.Disable();
-                }
-                else
-                {
-                    InputManager.Instance.Actions.UI.Disable();
-                    InputManager.Instance.Actions.TileSelect.Enable();
-                }
+                InputManager.Instance.Actions.UI.Enable();
+                InputManager.Instance.Actions.TileSelect.Disable();
             }
+            else
+            {
+                InputManager.Instance.Actions.UI.Disable();
+                InputManager.Instance.Actions.TileSelect.Enable();
+            }
+        }
+        
+        private void GameManager_OnGameStateChanged(GameManager.State newState)
+        {
+            if (newState != GameManager.State.Combat)
+                return;
+
+            // Unpause enables some of the inputs we don't want
+            UpdateActiveInputs(); 
         }
         
         private protected override void OnConfirm(InputAction.CallbackContext context)
@@ -76,12 +84,11 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             
             SetExamineState(true);
-            OnExamine?.Invoke(_context.CombatManager.CurrentTurnUnit.Tile);
         }
 
         private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
         {
-            return new NoneAction(_context.CombatManager, unit);
+            return null;
         }
 
         private protected override bool IsValidTileOption(Tile tile)
@@ -91,7 +98,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile neighborTile)
         {
-            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, neighborTile).CanStart();
+            return true;
         }
     }
 }

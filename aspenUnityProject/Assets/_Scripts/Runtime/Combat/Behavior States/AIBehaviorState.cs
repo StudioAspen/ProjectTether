@@ -5,7 +5,6 @@ using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Utilities;
-using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
@@ -64,13 +63,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             Tile bestAttackTile = null;
             float bestAttackThreat = float.NegativeInfinity;
-            foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(
-                         aiUnit.Tile.CubeCoordinates, aiUnit.CurrentClassData.AttackRange))
+            foreach (Tile tile in combatManager.Tiles.Values)
             {
-                if (!combatManager.Tiles.TryGetValue(coordinate, out Tile tile))
-                    continue;
-
-                if (tile.Units.Count == 0)
+                if (tile.Units.Count == 0 || tile.CurrentFaction == aiUnit.Data.Faction)
                     continue;
 
                 if (!BasicAttackAction.CanStart(combatManager, aiUnit, tile))
@@ -99,9 +94,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Approach the ally with the shortest reachable path to attack range.
             // Prefer higher combined tile threat when paths are equally short.
             // Recalculate each turn because units and tile acceptance can change.
-            if (aiUnit.CanMove && aiUnit.CurrentClassData.MoveRange > 0)
+            if (aiUnit.CanMove && aiUnit.Suit?.EquippedClassData?.MoveTargetingStrategy != null)
             {
                 List<Tile> bestPath = null;
+                Tile bestDestination = null;
                 float bestPathThreat = float.NegativeInfinity;
                 List<Unit> potentialTargets =
                     combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
@@ -110,23 +106,31 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                     if (!CombatPathfinder.TryFindPathToAttackRange(aiUnit, target.Tile, out List<Tile> path) || path.Count < 2)
                         continue;
 
+                    Tile destination = null;
+                    for (int i = path.Count - 1; i > 0; i--)
+                    {
+                        if (!MoveAction.CanStart(combatManager, aiUnit, path[i]))
+                            continue;
+
+                        destination = path[i];
+                        break;
+                    }
+
+                    if (destination == null)
+                        continue;
+
                     float threat = ThreatTracker.GetThreatFromTile(target.Tile, aiUnit);
                     if (bestPath == null || path.Count < bestPath.Count ||
                         (path.Count == bestPath.Count && threat > bestPathThreat))
                     {
                         bestPath = path;
+                        bestDestination = destination;
                         bestPathThreat = threat;
                     }
                 }
 
-                // Index zero is the current tile. Stop at attack range or the movement limit.
-                if (bestPath != null)
-                {
-                    int destinationIndex = Mathf.Min(aiUnit.CurrentClassData.MoveRange, bestPath.Count - 1);
-                    Tile destination = bestPath[destinationIndex];
-                    if (MoveAction.CanStart(combatManager, aiUnit, destination))
-                        return new MoveAction(combatManager, aiUnit, destination);
-                }
+                if (bestDestination != null)
+                    return new MoveAction(combatManager, aiUnit, bestDestination);
             }
             
             return null;

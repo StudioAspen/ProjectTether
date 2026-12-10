@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public override void Resolve()
         {
             Unit.SetDefending(true);
-            _combatManager.TurnQueue.SpeedUpNextTurn(Unit, Unit.CurrentClassData.DefendSpeedMultiplier);
+            _combatManager.TurnQueue.SpeedUpNextTurn(Unit, Unit.Suit.EquippedClassData.DefendSpeedMultiplier);
         }
 
         public override void AddCompletionProgress()

@@ -38,6 +38,7 @@ namespace _Scripts.Runtime.Combat
         public MoveSelectionState MoveSelectionState { get; private set; }
         public AttackSelectionState AttackSelectionState { get; private set; }
         public ExamineSelectionState ExamineSelectionState { get; private set; }
+        public AbilitySelectionState AbilitySelectionState { get; private set; }
         public BattleOverState BattleOverState { get; private set; }
         
         [Header("Scene Setup")]
@@ -129,6 +130,7 @@ namespace _Scripts.Runtime.Combat
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
             AttackSelectionState = new AttackSelectionState(StateMachine, this);
             ExamineSelectionState = new ExamineSelectionState(StateMachine, this);
+            AbilitySelectionState = new AbilitySelectionState(StateMachine, this);
             BattleOverState = new BattleOverState(StateMachine, this);
         }
         
@@ -236,6 +238,8 @@ namespace _Scripts.Runtime.Combat
                 unitBehavior.OnBasicAttackActionStarted(basicAttackAction);
             else if (action is DefendAction defendAction)
                 unitBehavior.OnDefendActionStarted(defendAction);
+            else if (action is AbilityAction abilityAction)
+                unitBehavior.OnAbilityActionStarted(abilityAction);
         }
 
         private void OnActionCompleted(CombatAction action)

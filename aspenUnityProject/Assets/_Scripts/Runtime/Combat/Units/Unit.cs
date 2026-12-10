@@ -22,7 +22,11 @@ namespace _Scripts.Runtime.Combat.Units
         
         public StatusEffectContainer<Unit> StatusEffects { get; private set; }
         
-        public ClassData CurrentClassData { get; private set; }
+        public Suit Suit { get; private set; }
+        
+        public readonly AbilityCaster AbilityCaster;
+        
+        public readonly ThreatTracker ThreatTracker;
         
         public event Action OnTurnStart = delegate { };
         public event Action OnTurnEnd = delegate { };
@@ -72,8 +76,6 @@ namespace _Scripts.Runtime.Combat.Units
         /// </remarks>
         public event Action<int, IStatusEffectSource> OnHeal = delegate { };
         
-        public ThreatTracker ThreatTracker { get; private set; }
-        
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
             Data = data;
@@ -85,20 +87,29 @@ namespace _Scripts.Runtime.Combat.Units
                 int baseValue = data.BaseStats[stat];
                 _stats[stat] = new BuffableFloat(baseValue);
             }
-
-            ApplyClass(Data.DefaultClassData);
             
             Health = new Health(_stats[Stat.HP]);
             Health.OnDeath += OnDeath;
 
-            ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
             StatusEffects = new StatusEffectContainer<Unit>(this);
+            
+            Suit = new Suit(); // Will be injected/grabbed from GameSession
+            Suit.UnlockClass(Data.DefaultClassData);
+            Suit.EquipClass(Data.DefaultClassData); // Will be injected/grabbed from GameSession
+            foreach (AbilitySO ability in Data.DefaultClassData.Abilities) // Abilities will be equipped outside combat later
+                Suit.EquipAbility(Data.DefaultClassData, ability);
+            Suit.ApplyToUnit(this);
+            
+            AbilityCaster = new AbilityCaster(this);
+            
+            ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
         }
 
         public void Dispose()
         {
             Health.OnDeath -= OnDeath;
             ThreatTracker.Dispose();
+            Suit.RemoveFromUnit(this);
             StatusEffects.Dispose();
         }
 
@@ -166,53 +177,16 @@ namespace _Scripts.Runtime.Combat.Units
         {
             CombatManager.RegisterUnitDeath(this);
         }
-
-        public void ApplyClass(ClassData classData)
-        {
-            if (ReferenceEquals(classData, CurrentClassData))
-                return;
-            
-            RemoveCurrentClass();
-            
-            CurrentClassData = classData;
-            
-            // Apply all bonus stats
-            foreach (Stat stat in classData.BonusStats.Keys)
-            {
-                int bonus = classData.BonusStats[stat];
-                _stats[stat].AddFlatAmount(bonus, classData);
-            }
-            
-            // Apply stat proficiency at the end
-            foreach (Stat stat in classData.StatProficiencies.Keys)
-            {
-                Tier tier = classData.StatProficiencies[stat];
-                float multiplier = CombatManager.TierMultipliers.Multipliers[tier];
-                _stats[stat].AddMultiplier(multiplier, classData, 1);
-            }
-        }
-
-        private void RemoveCurrentClass()
-        {
-            if (CurrentClassData == null)
-                return;
-
-            // Remove all class buffs
-            foreach (Stat stat in _stats.Keys)
-                _stats[stat].ClearBuffsFromSource(CurrentClassData);
-            
-            CurrentClassData = null;
-        }
         
         public void BasicAttack(Unit target)
         {
             int damage = DamageCalculator.CalculateAttackDamage(
                 this, 
                 target, 
-                CurrentClassData.BasicAttackStatType, 
-                CurrentClassData.BasicAttackElement);
+                Suit.EquippedClassData.BasicAttackStatType,
+                Suit.EquippedClassData.BasicAttackElement);
             
-            target.ReceiveDamage(damage, this, CurrentClassData.BasicAttackElement);
+            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement);
             OnBasicAttack?.Invoke(damage, target);
         }
 

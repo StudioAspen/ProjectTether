@@ -36,12 +36,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 !ReferenceEquals(targetTile, tile))
                 return false;
 
-            int distance = CubeTileCoordinates.GetDistanceBetween(
-                unit.Tile.CubeCoordinates, tile.CubeCoordinates);
-
-            return distance > 0 &&
-                   distance <= unit.CurrentClassData.AttackRange &&
-                   tile.CanBeAttackedByFaction(unit.Data.Faction);
+            return unit.Suit?.EquippedClassData?.BasicAttackTargetingStrategy?.IsTileTargetable(unit, tile) == true;
         }
 
         public override void Start()

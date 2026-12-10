@@ -121,6 +121,16 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 4e045e72b8879f34da50e258779a813e, type: 3}
         _NormalizedStartTime: NaN
+    - Key: 7
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
+        _NormalizedStartTime: NaN
     _enumKeyNames:
     - Idle
     - Move
@@ -129,7 +139,8 @@ MonoBehaviour:
     - OnHeal
     - Death
     - Defend
-    _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
+    - CastAbility
+    _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
     _autoPopulateEnum: 1
   references:
     version: 2

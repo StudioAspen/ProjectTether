@@ -19,8 +19,8 @@ namespace _Scripts.Runtime.Combat.UI
                               $"HP: {_unit.Health.CurrentValue}/{_unit.Health.MaxValue.GetIntValue()}\n" +
                               $"Defending: {_unit.IsDefending}\n" +
                               $"Stunned: {_unit.IsStunned}\n" +
-                              $"Basic Attack: {_unit.CurrentClassData.BasicAttackStatType}, {_unit.CurrentClassData.BasicAttackElement}\n" +
-                              $"Base Attack Range: {_unit.CurrentClassData.MoveRange}\n";
+                              $"Basic Attack: {_unit.Suit.EquippedClassData.BasicAttackStatType}, {_unit.Suit.EquippedClassData.BasicAttackElement}, {_unit.Suit.EquippedClassData.BasicAttackTargetingStrategy.GetType()}\n" +
+                              $"Move: {_unit.Suit.EquippedClassData.MoveTargetingStrategy.GetType()}\n";
 
             _debugText.text += "Stats:\n";
             foreach (Stat stat in _unit.Stats.Keys)

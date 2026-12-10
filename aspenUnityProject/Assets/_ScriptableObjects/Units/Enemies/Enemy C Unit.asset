@@ -16,6 +16,7 @@ MonoBehaviour:
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
   <Prefab>k__BackingField: {fileID: 7880707203047334937, guid: 628dda089724a35469685dc8710fe60d, type: 3}
+  <IsPlayerControlled>k__BackingField: 0
   <Faction>k__BackingField: 2
   _baseStats:
     _serializedList:
@@ -39,9 +40,16 @@ MonoBehaviour:
     - RES
     - SPE
     _enumKeyValues: 000000000100000002000000030000000400000005000000
+    _autoPopulateEnum: 1
   <DefaultClassData>k__BackingField:
+    <DisplayName>k__BackingField: Enemy Default Class
     <BasicAttackStatType>k__BackingField: 0
     <BasicAttackElement>k__BackingField: 0
+    <BasicAttackTargetingStrategy>k__BackingField:
+      rid: 7774125794383888522
+    <MoveTargetingStrategy>k__BackingField:
+      rid: 7774125794383888523
+    <DefendSpeedMultiplier>k__BackingField: 1.2
     _statProficiencies:
       _serializedList:
       - Key: 0
@@ -64,6 +72,7 @@ MonoBehaviour:
       - RES
       - SPE
       _enumKeyValues: 000000000100000002000000030000000400000005000000
+      _autoPopulateEnum: 1
     _bonusStats:
       _serializedList:
       - Key: 0
@@ -86,6 +95,7 @@ MonoBehaviour:
       - RES
       - SPE
       _enumKeyValues: 000000000100000002000000030000000400000005000000
+      _autoPopulateEnum: 1
     _elementalAffinities:
       _serializedList:
       - Key: 0
@@ -114,3 +124,20 @@ MonoBehaviour:
       - Wind
       - Fire
       _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+      _autoPopulateEnum: 1
+    <InnatePassive>k__BackingField: {fileID: 0}
+    _passives: []
+    _abilities: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125794383888522
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 4
+        _range: 1
+    - rid: 7774125794383888523
+      type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 1
+        _range: 1

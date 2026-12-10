@@ -1,4 +1,5 @@
 using System;
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.State_Machine;
@@ -11,13 +12,15 @@ namespace _Scripts.Runtime.Combat.UI
 {
     public class ActionWheelUI : CombatUI
     {
-        private bool CanAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
+        private bool _canAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
+        private bool _canMove => _canAct && _combatManager.CurrentTurnUnit.CanMove;
 
         [SerializeField, Required] private Menu _menu;
         [SerializeField, Required] private Button _moveButton;
         [SerializeField, Required] private Button _attackButton;
         [SerializeField, Required] private Button _defendButton;
         [SerializeField, Required] private Button _examineButton;
+        [SerializeField, Required] private Button _abilityButton;
         [SerializeField, Required] private Button _passButton;
 
         private void Update()
@@ -52,24 +55,17 @@ namespace _Scripts.Runtime.Combat.UI
 
         private void UpdateButtonStates()
         {
-            bool hasUnit = _combatManager.CurrentTurnUnit != null;
-            bool canAct = CanAct;
-            
-            bool canMove = canAct && _combatManager.CurrentTurnUnit.CanMove;
-            _moveButton.interactable = canMove;
-
-            _attackButton.interactable = canAct;
-
-            _defendButton.interactable = canAct;
-                                         
-            _examineButton.interactable = canAct;
-            
-            _passButton.interactable = hasUnit;
+            _moveButton.interactable = _canMove;
+            _attackButton.interactable = _canAct;
+            _defendButton.interactable = _canAct;
+            _examineButton.interactable = _canAct;
+            _abilityButton.interactable = _canAct && _combatManager.CurrentTurnUnit.Suit.EquippedAbilities.Count > 0;
+            _passButton.interactable = true;
         }
 
         public void OnMovePressed()
         {
-            if (!CanAct || !_combatManager.CurrentTurnUnit.CanMove)
+            if (!_canMove)
                 return;
 
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.MoveSelectionState);
@@ -77,7 +73,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         public void OnAttackPressed()
         {
-            if (!CanAct)
+            if (!_canAct)
                 return;
 
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AttackSelectionState);
@@ -85,7 +81,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         public void OnDefendPressed()
         {
-            if (!CanAct)
+            if (!_canAct)
                 return;
 
             _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ObserveState);

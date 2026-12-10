@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Status_Effects.Terrains;
+using _Scripts.Runtime.Combat.Terrains;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Encounter
 {
-    [CreateAssetMenu(fileName = "New Encounter", menuName = "Scriptable Objects/Combat/Encounter Data")]
+    [CreateAssetMenu(fileName = "New Encounter", menuName = "Scriptable Objects/Combat/Encounter")]
     public class EncounterDataSO : ScriptableObject
     {
         private const int TileCount = CubeTileCoordinates.TileCount;

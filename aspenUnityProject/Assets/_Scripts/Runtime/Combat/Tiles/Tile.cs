@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Status_Effects;
-using _Scripts.Runtime.Combat.Status_Effects.Terrains;
+using _Scripts.Runtime.Combat.Terrains;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -25,6 +25,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
         public TerrainSO Terrain { get; private set; }
+        private readonly List<StatusEffectSO<Tile>> _terrainEffectInstances = new();
         
         public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, TerrainSO terrain)
         {
@@ -32,8 +33,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             CubeCoordinates = cubeCoordinates;
             
             StatusEffects = new StatusEffectContainer<Tile>(this);
-            if (terrain != null)
-                Terrain = StatusEffects.ApplyStatusEffect(terrain, this);
+            ApplyTerrain(terrain);
         }
         
         public void Dispose()
@@ -148,6 +148,23 @@ namespace _Scripts.Runtime.Combat.Tiles
                 return true;
             
             return CurrentFaction != faction;
+        }
+
+        public void ApplyTerrain(TerrainSO newTerrain)
+        {
+            foreach (var effect in _terrainEffectInstances)
+                StatusEffects.RemoveStatusEffect(effect);
+            _terrainEffectInstances.Clear();
+            
+            Terrain = newTerrain;
+            if (newTerrain == null)
+                return;
+            
+            foreach (var effect in newTerrain.TileEffects)
+            {
+                var effectInstance = StatusEffects.ApplyStatusEffect(effect, this);
+                _terrainEffectInstances.Add(effectInstance);
+            }
         }
     }
 }

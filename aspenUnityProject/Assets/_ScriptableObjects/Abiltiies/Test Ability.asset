@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c0fe54efe144c588eebc4ee4285933d, type: 3}
+  m_Name: Test Ability
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.AbilitySO
+  <DisplayName>k__BackingField: New Ability
+  <EnergyCost>k__BackingField: 1
+  <CapacityCost>k__BackingField: 1
+  <TargetingStrategy>k__BackingField:
+    rid: 7774125794383888532
+  _tileEffects: []
+  _selfUnitEffects: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125794383888532
+      type: {class: LineTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _directionRanges:
+          _serializedList:
+          - Key: 0
+            Value: 0
+          - Key: 1
+            Value: 1
+          - Key: 2
+            Value: 2
+          - Key: 3
+            Value: 3
+          - Key: 4
+            Value: 2
+          - Key: 5
+            Value: 1
+          _enumKeyNames:
+          - SE
+          - SW
+          - W
+          - NW
+          - NE
+          - E
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1

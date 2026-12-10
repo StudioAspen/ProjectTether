@@ -28,7 +28,8 @@ namespace _Scripts.Runtime.Combat.Units
             OnHit,
             OnHeal,
             Death,
-            Defend
+            Defend,
+            CastAbility,
         }
 
         [SerializeField, ReadOnly] private AnimationState _currentAnimationState;
@@ -184,6 +185,22 @@ namespace _Scripts.Runtime.Combat.Units
                 
                 Unit.CombatManager.CombatActionRunner.ResolvePendingAction(defendAction);
                 Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback().Invoke();
+            });
+        }
+        
+        public void OnAbilityActionStarted(AbilityAction abilityAction)
+        {
+            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+            
+            transform.DOKill();
+            transform.DORotateQuaternion(
+                Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[abilityAction.Tile].transform.position - transform.position, Vector3.up), 
+                rotateDuration);
+            
+            ChangeAnimationState(AnimationState.CastAbility, () =>
+            {
+                ChangeAnimationState(AnimationState.Idle);
+                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(abilityAction);
             });
         }
 

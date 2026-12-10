@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Tiles
 {
     /// <summary>
-    /// A* searches over the current battlefield with a cost of one per neighboring tile.
+    /// Searches over the current battlefield with a cost of one per neighboring tile.
     /// Paths include the starting tile. Searches do not move units or consume movement.
     /// </summary>
     public static class CombatPathfinder
@@ -16,65 +17,70 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// </summary>
         public static bool TryFindPath(Unit unit, Tile destination, out List<Tile> path)
         {
-            return TryFindPath(unit, destination, false, out path);
+            return TryFindPath(unit, destination, null, out path);
         }
 
         /// <summary>
-        /// Finds a shortest path to an occupiable tile within the unit's class attack range.
+        /// Finds a shortest path to an occupiable tile from which the basic attack strategy can target the tile.
         /// The target itself can be occupied by an opposing faction.
         /// </summary>
         public static bool TryFindPathToAttackRange(Unit unit, Tile target, out List<Tile> path)
         {
-            return TryFindPath(unit, target, true, out path);
+            path = new List<Tile>();
+            var strategy = unit?.Suit?.EquippedClassData?.BasicAttackTargetingStrategy;
+            return strategy != null && TryFindPath(unit, target, strategy, out path);
         }
 
-        private static bool TryFindPath(Unit unit, Tile target, bool stopInAttackRange, out List<Tile> path)
+        /// <summary>
+        /// Finds a shortest path from a hypothetical origin without moving the unit.
+        /// </summary>
+        public static bool TryFindPathFrom(Unit unit, Tile origin, Tile destination, out List<Tile> path)
+        {
+            path = new List<Tile>();
+            return origin != null && TryFindPath(unit, destination, null, out path, origin);
+        }
+
+        /// <summary>
+        /// Finds a shortest path to an occupiable origin from which the strategy can target the tile.
+        /// A null strategy requires reaching the target tile itself.
+        /// </summary>
+        public static bool TryFindPath(Unit unit, Tile target, TileTargetingStrategy strategy, out List<Tile> path)
+        {
+            return TryFindPath(unit, target, strategy, out path, null);
+        }
+
+        private static bool TryFindPath(Unit unit, Tile target, TileTargetingStrategy strategy, out List<Tile> path,
+            Tile origin)
         {
             path = new List<Tile>();
             if (unit == null || unit.Health.IsDead || unit.Tile == null || target == null)
                 return false;
 
             CombatManager combatManager = unit.CombatManager;
-            Tile start = unit.Tile;
+            Tile start = origin ?? unit.Tile;
             if (combatManager == null ||
                 !combatManager.Tiles.TryGetValue(start.CubeCoordinates, out Tile boardStart) || boardStart != start ||
                 !combatManager.Tiles.TryGetValue(target.CubeCoordinates, out Tile boardTarget) || boardTarget != target)
                 return false;
 
-            if (!stopInAttackRange && target != start && !target.CanAcceptUnit(unit))
+            if (start != unit.Tile && !start.CanAcceptUnit(unit))
                 return false;
 
-            int targetRange = stopInAttackRange ? unit.CurrentClassData.AttackRange : 0;
+            if (strategy == null && target != start && !target.CanAcceptUnit(unit))
+                return false;
 
-            // A simple open list is sufficient for the current 19-tile board.
-            List<Tile> open = new() { start };
-            HashSet<Tile> closed = new();
+            // Every step has the same cost. BFS also supports strategies with no numeric radius.
+            Queue<Tile> open = new();
+            open.Enqueue(start);
+            HashSet<Tile> visited = new() { start };
             Dictionary<Tile, Tile> cameFrom = new();
-            Dictionary<Tile, int> costSoFar = new() { [start] = 0 };
 
             while (open.Count > 0)
             {
-                int bestIndex = 0;
-                int bestHeuristic = GetHeuristic(open[0], target, targetRange);
-                int bestScore = costSoFar[open[0]] + bestHeuristic;
-
-                for (int i = 1; i < open.Count; i++)
-                {
-                    int heuristic = GetHeuristic(open[i], target, targetRange);
-                    int score = costSoFar[open[i]] + heuristic;
-                    if (score > bestScore || (score == bestScore && heuristic >= bestHeuristic))
-                        continue;
-
-                    bestIndex = i;
-                    bestHeuristic = heuristic;
-                    bestScore = score;
-                }
-
-                Tile current = open[bestIndex];
-                open.RemoveAt(bestIndex);
-
-                int distance = CubeTileCoordinates.GetDistanceBetween(current.CubeCoordinates, target.CubeCoordinates);
-                if (distance <= targetRange)
+                Tile current = open.Dequeue();
+                if (strategy != null
+                    ? strategy.IsTileTargetable(unit, current, target)
+                    : current == target)
                 {
                     path.Add(current);
                     while (cameFrom.TryGetValue(current, out Tile previous))
@@ -87,31 +93,19 @@ namespace _Scripts.Runtime.Combat.Tiles
                     return true;
                 }
 
-                closed.Add(current);
                 foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(current.CubeCoordinates))
                 {
                     if (!combatManager.Tiles.TryGetValue(coordinate, out Tile neighbor) ||
-                        closed.Contains(neighbor) || !neighbor.CanAcceptUnit(unit))
+                        visited.Contains(neighbor) || !neighbor.CanAcceptUnit(unit))
                         continue;
 
-                    int newCost = costSoFar[current] + 1;
-                    if (costSoFar.TryGetValue(neighbor, out int knownCost) && newCost >= knownCost)
-                        continue;
-
+                    visited.Add(neighbor);
                     cameFrom[neighbor] = current;
-                    costSoFar[neighbor] = newCost;
-                    if (!open.Contains(neighbor))
-                        open.Add(neighbor);
+                    open.Enqueue(neighbor);
                 }
             }
 
             return false;
-        }
-
-        private static int GetHeuristic(Tile from, Tile target, int targetRange)
-        {
-            int distance = CubeTileCoordinates.GetDistanceBetween(from.CubeCoordinates, target.CubeCoordinates);
-            return Mathf.Max(0, distance - targetRange);
         }
     }
 }

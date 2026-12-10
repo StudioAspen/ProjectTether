@@ -12,8 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96c7397b9ba94568b63ed3f8469ea52f, type: 3}
   m_Name: Pharmacist Class
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.ClassSO
-  <DisplayName>k__BackingField: Pharmacist
   <Data>k__BackingField:
+    <DisplayName>k__BackingField: Pharmacist
+    <BasicAttackStatType>k__BackingField: 0
+    <BasicAttackElement>k__BackingField: 0
+    <MoveRange>k__BackingField: 1
+    <AttackRange>k__BackingField: 1
+    <DefendSpeedMultiplier>k__BackingField: 1.2
     _statProficiencies:
       _serializedList:
       - Key: 0
@@ -36,6 +41,7 @@ MonoBehaviour:
       - RES
       - SPE
       _enumKeyValues: 000000000100000002000000030000000400000005000000
+      _autoPopulateEnum: 1
     _bonusStats:
       _serializedList:
       - Key: 0
@@ -58,6 +64,7 @@ MonoBehaviour:
       - RES
       - SPE
       _enumKeyValues: 000000000100000002000000030000000400000005000000
+      _autoPopulateEnum: 1
     _elementalAffinities:
       _serializedList:
       - Key: 0
@@ -86,3 +93,7 @@ MonoBehaviour:
       - Wind
       - Fire
       _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+      _autoPopulateEnum: 1
+    <InnatePassive>k__BackingField: {fileID: 0}
+    _passives: []
+    _abilities: []

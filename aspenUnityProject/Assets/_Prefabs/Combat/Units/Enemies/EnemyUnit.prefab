@@ -278,6 +278,26 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
         _NormalizedStartTime: NaN
+    - Key: 5
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 82b6f4396f0e2b54c93ba839e563d5f1, type: 3}
+        _NormalizedStartTime: NaN
+    - Key: 6
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: b74c831e60463de49a0efd93fef1041e, type: 3}
+        _NormalizedStartTime: NaN
     - Key: 3
       Value:
         _FadeDuration: 0.25
@@ -296,26 +316,17 @@ MonoBehaviour:
           _NormalizedTimes: []
           _Callbacks: []
           _Names: []
-        _Clip: {fileID: -203655887218126122, guid: 82b6f4396f0e2b54c93ba839e563d5f1, type: 3}
-        _NormalizedStartTime: NaN
-    - Key: 5
-      Value:
-        _FadeDuration: 0.25
-        _Speed: 1
-        _Events:
-          _NormalizedTimes: []
-          _Callbacks: []
-          _Names: []
-        _Clip: {fileID: -203655887218126122, guid: b74c831e60463de49a0efd93fef1041e, type: 3}
+        _Clip: {fileID: -203655887218126122, guid: 4e045e72b8879f34da50e258779a813e, type: 3}
         _NormalizedStartTime: NaN
     _enumKeyNames:
     - Idle
     - Move
     - Attack
-    - GetHit
+    - OnHit
+    - OnHeal
     - Death
     - Defend
-    _enumKeyValues: 000000000100000002000000030000000400000005000000
+    _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
     _autoPopulateEnum: 1
   references:
     version: 2

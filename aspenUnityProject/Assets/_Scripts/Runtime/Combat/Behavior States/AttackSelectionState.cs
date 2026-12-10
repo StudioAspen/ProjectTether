@@ -24,7 +24,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile tile)
         {
-            return CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, tile).CanStart();
+            return BasicAttackAction.CanStart(
+                _context.CombatManager, _context.CombatManager.CurrentTurnUnit, tile);
         }
     }
 }

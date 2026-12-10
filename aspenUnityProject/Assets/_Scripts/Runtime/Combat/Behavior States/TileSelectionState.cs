@@ -124,46 +124,6 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             return neighbors;
         }
 
-        /// <summary>
-        /// Returns tiles reachable in at most range adjacent steps, excluding the center.
-        /// Every entered tile must pass the filter; rejected tiles block traversal.
-        /// The starting tile does not need to pass the filter.
-        /// </summary>
-        private protected static List<Tile> GetReachableTiles(Tile center, int range, Func<Tile, bool> isValidTile)
-        {
-            if (center == null)
-                throw new ArgumentNullException(nameof(center));
-            if (range < 0)
-                throw new ArgumentOutOfRangeException(nameof(range));
-            if (isValidTile == null)
-                throw new ArgumentNullException(nameof(isValidTile));
-
-            List<Tile> reachable = new List<Tile>();
-            HashSet<Vector3Int> visited = new HashSet<Vector3Int> { center.CubeCoordinates };
-            Queue<(Tile tile, int distance)> pending = new Queue<(Tile tile, int distance)>();
-            pending.Enqueue((center, 0));
-
-            while (pending.Count > 0)
-            {
-                (Tile current, int distance) = pending.Dequeue();
-                if (distance >= range)
-                    continue;
-
-                foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(current.CubeCoordinates))
-                {
-                    if (!visited.Add(coordinate) ||
-                        !center.CombatManager.Tiles.TryGetValue(coordinate, out Tile tile) ||
-                        !isValidTile(tile))
-                        continue;
-
-                    reachable.Add(tile);
-                    pending.Enqueue((tile, distance + 1));
-                }
-            }
-
-            return reachable;
-        }
-
         private HashSet<Tile> GetValidTiles() => _context.CombatManager.Tiles.Values.Where(IsValidTileOption).ToHashSet();
         
         private HashSet<Tile> GetSelectableTiles(IEnumerable<Tile> tiles) => tiles.Where(IsTileSelectable).ToHashSet();

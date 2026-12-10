@@ -20,13 +20,28 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override bool CanStart()
         {
-            if (Unit.IsStunned)
+            return CanStart(_combatManager, Unit, Tile);
+        }
+
+        public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile)
+        {
+            if (combatManager == null || unit == null || tile == null ||
+                !ReferenceEquals(unit.CombatManager, combatManager) ||
+                unit.Health.IsDead || unit.IsStunned || unit.Tile == null)
                 return false;
 
-            if (!Tile.CanBeAttackedByFaction(Unit.Data.Faction))
+            if (!combatManager.Tiles.TryGetValue(unit.Tile.CubeCoordinates, out Tile sourceTile) ||
+                !ReferenceEquals(sourceTile, unit.Tile) ||
+                !combatManager.Tiles.TryGetValue(tile.CubeCoordinates, out Tile targetTile) ||
+                !ReferenceEquals(targetTile, tile))
                 return false;
 
-            return true;
+            int distance = CubeTileCoordinates.GetDistanceBetween(
+                unit.Tile.CubeCoordinates, tile.CubeCoordinates);
+
+            return distance > 0 &&
+                   distance <= unit.CurrentClassData.AttackRange &&
+                   tile.CanBeAttackedByFaction(unit.Data.Faction);
         }
 
         public override void Start()

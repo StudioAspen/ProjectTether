@@ -62,7 +62,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private static CombatAction GetNextAction(CombatManager combatManager, Unit aiUnit)
         {
             // Basic attacks affect every unit on a tile, so compare their combined threat.
-            BasicAttackAction bestAttack = null;
+            Tile bestAttackTile = null;
             float bestAttackThreat = float.NegativeInfinity;
             foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(
                          aiUnit.Tile.CubeCoordinates, aiUnit.CurrentClassData.AttackRange))
@@ -73,19 +73,18 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 if (tile.Units.Count == 0)
                     continue;
 
-                BasicAttackAction attack = new BasicAttackAction(combatManager, aiUnit, tile);
-                if (!attack.CanStart())
+                if (!BasicAttackAction.CanStart(combatManager, aiUnit, tile))
                     continue;
 
                 float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);
-                if (bestAttack == null || threat > bestAttackThreat)
+                if (bestAttackTile == null || threat > bestAttackThreat)
                 {
-                    bestAttack = attack;
+                    bestAttackTile = tile;
                     bestAttackThreat = threat;
                 }
             }
 
-            if (bestAttack != null)
+            if (bestAttackTile != null)
             {
                 if (CustomUtils.RollChance(0.25f))
                 {
@@ -94,7 +93,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                         return defend;
                 }
 
-                return bestAttack;
+                return new BasicAttackAction(combatManager, aiUnit, bestAttackTile);
             }
             
             // Approach the ally with the shortest reachable path to attack range.
@@ -124,9 +123,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 if (bestPath != null)
                 {
                     int destinationIndex = Mathf.Min(aiUnit.CurrentClassData.MoveRange, bestPath.Count - 1);
-                    MoveAction moveAction = new MoveAction(combatManager, aiUnit, bestPath[destinationIndex]);
-                    if (moveAction.CanStart())
-                        return moveAction;
+                    Tile destination = bestPath[destinationIndex];
+                    if (MoveAction.CanStart(combatManager, aiUnit, destination))
+                        return new MoveAction(combatManager, aiUnit, destination);
                 }
             }
             

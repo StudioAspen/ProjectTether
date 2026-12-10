@@ -1,6 +1,5 @@
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
-using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Combat_Actions
 {
@@ -19,10 +18,25 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override bool CanStart()
         {
-            if (!Unit.CanMoveToTile(Tile))
+            return CanStart(_combatManager, Unit, Tile);
+        }
+
+        public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile)
+        {
+            if (combatManager == null || unit == null || tile == null ||
+                !ReferenceEquals(unit.CombatManager, combatManager) ||
+                unit.Health.IsDead || unit.Tile == null)
                 return false;
 
-            return true;
+            if (!unit.CanMoveToTile(tile))
+                return false;
+
+            if (!CombatPathfinder.TryFindPath(unit, tile, out var path))
+                return false;
+
+            // Paths include the starting tile, so movement costs one less than the tile count.
+            int steps = path.Count - 1;
+            return steps > 0 && steps <= unit.CurrentClassData.MoveRange;
         }
 
         public override void Start()

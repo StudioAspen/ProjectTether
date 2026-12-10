@@ -24,9 +24,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile tile)
         {
-            Unit unit = _context.CombatManager.CurrentTurnUnit;
-            return GetReachableTiles(unit.Tile, unit.CurrentClassData.MoveRange,
-                unit.CanMoveToTile).Contains(tile);
+            return MoveAction.CanStart(
+                _context.CombatManager, _context.CombatManager.CurrentTurnUnit, tile);
         }
     }
 }

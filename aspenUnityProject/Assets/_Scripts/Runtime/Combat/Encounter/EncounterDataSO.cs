@@ -70,6 +70,30 @@ namespace _Scripts.Runtime.Combat.Encounter
         [SerializeField, HideIf("@true")] private List<UnitListWrapper> _tileUnitLists = new();
         public IReadOnlyList<UnitListWrapper> TileUnitLists => _tileUnitLists;
 
+        /// <summary>
+        /// Checks that every populated unit slot has a combat prefab before starting the encounter.
+        /// Logs each missing prefab without modifying the encounter. Empty unit slots are allowed.
+        /// </summary>
+        public bool ValidateUnitPrefabs()
+        {
+            bool isValid = true;
+            for (int tileIndex = 0; tileIndex < _tileUnitLists.Count; tileIndex++)
+            {
+                foreach (UnitDataSO unitData in _tileUnitLists[tileIndex].Units)
+                {
+                    if (unitData == null || unitData.Prefab != null)
+                        continue;
+
+                    Debug.LogError(
+                        $"Cannot start encounter '{name}': unit '{unitData.name}' on tile {tileIndex} is missing a UnitBehavior prefab.",
+                        this);
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+
         #region Editor Layout
 #if UNITY_EDITOR
         [NonSerialized] private int _selectedTileIndex;

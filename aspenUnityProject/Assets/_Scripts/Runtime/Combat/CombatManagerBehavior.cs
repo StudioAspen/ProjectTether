@@ -62,13 +62,21 @@ namespace _Scripts.Runtime.Combat
             EncounterDataSO currentEncounterData = GameSession.Instance.CurrentEncounterData;
             if (currentEncounterData == null)
             {
-                Debug.LogWarning($"No current EncounterData in GameSession, falling back to {_fallbackEncounterData.name} data.");
                 currentEncounterData = _fallbackEncounterData;
+                if (currentEncounterData != null)
+                    Debug.LogWarning($"No current EncounterData in GameSession, falling back to {currentEncounterData.name} data.");
             }
 
             if (currentEncounterData == null)
             {
-                Debug.LogWarning($"No current EncounterData in GameSession AND no fallback EncounterData. CombatManager will not be initialized");
+                Debug.LogError("Cannot start combat: no current EncounterData in GameSession and no fallback EncounterData.", this);
+                enabled = false;
+                return;
+            }
+
+            if (!currentEncounterData.ValidateUnitPrefabs())
+            {
+                enabled = false;
                 return;
             }
             
@@ -140,11 +148,6 @@ namespace _Scripts.Runtime.Combat
                     Unit unit = tile.Units[unitIndex];
                     
                     UnitBehavior prefab = unit.Data.Prefab;
-                    if (prefab == null)
-                    {
-                        Debug.LogWarning($"Unit {unit.Data.name} is missing UnitBehavior Prefab");
-                        continue;
-                    }
 
                     Transform spawnPoint = tileBehavior.GetAvailableUnitSpawnPoint();
                     

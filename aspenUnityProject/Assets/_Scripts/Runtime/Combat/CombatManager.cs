@@ -143,15 +143,35 @@ namespace _Scripts.Runtime.Combat
             
             EndCurrentTurn();
             
-            CurrentTurnUnit = TurnQueue.ConsumeNextUnitTurn();
-            if (CurrentTurnUnit == null)
+            // End turn effects may have ended the battle
+            if (IsBattleOver)
+                return;
+
+            while (!IsBattleOver)
             {
-                Debug.LogError($"Current turn has no units in queue to select from");
+                CurrentTurnUnit = TurnQueue.ConsumeNextUnitTurn();
+                if (CurrentTurnUnit == null)
+                {
+                    Debug.LogError($"Current turn has no units in queue to select from");
+                    return;
+                }
+                
+                CurrentTurnUnit.StartTurn();
+                
+                // Start turn effects may have ended the battle
+                UpdateBattleResult();
+                if (IsBattleOver)
+                    return;
+
+                if (CurrentTurnUnit.Health.IsDead)
+                {
+                    CurrentTurnUnit = null;
+                    continue;
+                }
+                
+                OnTurnStarted?.Invoke(CurrentTurnUnit);
                 return;
             }
-            
-            CurrentTurnUnit.StartTurn();
-            OnTurnStarted?.Invoke(CurrentTurnUnit);
         }
 
         public void EndCurrentTurn()
@@ -168,6 +188,8 @@ namespace _Scripts.Runtime.Combat
             CurrentTurnUnit.EndTurn();
             OnTurnEnded?.Invoke(CurrentTurnUnit);
             CurrentTurnUnit = null;
+            
+            UpdateBattleResult();
         }
 
         /// <summary>

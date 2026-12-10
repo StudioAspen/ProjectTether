@@ -185,7 +185,14 @@ namespace _Scripts.Runtime.Combat
 
         private void StartBattle()
         {
-            CombatManager?.StartNextTurn();
+            if (CombatManager == null)
+                return;
+            
+            CombatManager.UpdateBattleResult();
+            if (CombatManager.IsBattleOver)
+                return;
+            
+            CombatManager.StartNextTurn();
         }
 
         private void OnBattleEnded(BattleResult result)

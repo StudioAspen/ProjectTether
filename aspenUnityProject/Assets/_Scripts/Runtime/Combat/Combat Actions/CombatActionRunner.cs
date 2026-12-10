@@ -5,11 +5,22 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 {
     public class CombatActionRunner
     {
+        public enum State
+        {
+            Ready,
+            Pending,
+            Resolved
+        }
+        
         private readonly CombatManager _combatManager;
+        
+        public State CurrentState { get; private set; }
+        public bool IsReady => CurrentState == State.Ready;
+        
         private CombatAction _pendingAction;
-        public bool IsPendingAction => _pendingAction != null;
         
         public event Action<CombatAction> OnActionStarted = delegate { };
+        public event Action<CombatAction> OnActionResolved = delegate { };
         public event Action<CombatAction> OnActionCompleted = delegate { };
 
         public CombatActionRunner(CombatManager combatManager)
@@ -28,14 +39,14 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             if (_combatManager.IsBattleOver)
                 return;
             
-            if (action == null)
-                return;
-            
-            if (IsPendingAction)
+            if (CurrentState != State.Ready)
             {
-                Debug.LogWarning($"Failed to start action, {_pendingAction.GetType()} is still pending");
+                Debug.LogWarning($"Failed to start action, {_pendingAction.GetType()} is in progress");
                 return;
             }
+            
+            if (action == null)
+                return;
 
             _pendingAction = action;
             if (!action.CanStart())
@@ -45,21 +56,27 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             }
             
             action.Start();
+            CurrentState = State.Pending;
             OnActionStarted?.Invoke(action);
         }
 
         public void ResolvePendingAction(CombatAction action)
         {
+            if (CurrentState != State.Pending)
+                return;
+            
             if (action == null || !ReferenceEquals(_pendingAction, action))
                 return;
             
             action.Resolve();
+            CurrentState = State.Resolved;
+            OnActionResolved?.Invoke(action);
             
             if(action.CanComplete())
-                ForceCompletePendingAction(action);
+                ForceCompleteResolvedAction(action);
         }
 
-        public Action CreatePendingActionCompletionCallback()
+        public Action CreateResolvedActionCompletionCallback()
         {
             CombatAction action = _pendingAction;
             bool reported = false;
@@ -77,19 +94,26 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 action.AddCompletionProgress();
 
                 if (action.CanComplete())
-                    ForceCompletePendingAction(action);
+                    ForceCompleteResolvedAction(action);
             };
         }
         
-        private void ForceCompletePendingAction(CombatAction action)
+        private void ForceCompleteResolvedAction(CombatAction action)
         {
+            if (CurrentState == State.Ready)
+                return;
+            
             if (action == null || !ReferenceEquals(_pendingAction, action))
                 return;
             
-            _pendingAction = null;
             action.Complete();
+            _pendingAction = null;
+            CurrentState = State.Ready;
             
             _combatManager.UpdateBattleResult();
+
+            if (action.EndsTurn)
+                _combatManager.StartNextTurn();
             
             OnActionCompleted?.Invoke(action);
         }

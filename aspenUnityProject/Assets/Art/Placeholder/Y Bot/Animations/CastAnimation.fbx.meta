@@ -34,8 +34,8 @@ ModelImporter:
       name: Cast
       takeName: mixamo.com
       internalID: -203655887218126122
-      firstFrame: 17
-      lastFrame: 96
+      firstFrame: 25
+      lastFrame: 85
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

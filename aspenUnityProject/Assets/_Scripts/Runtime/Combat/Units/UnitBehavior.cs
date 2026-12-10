@@ -156,7 +156,7 @@ namespace _Scripts.Runtime.Combat.Units
                 transform.SetParent(targetTileBehavior.transform);
                 
                 Unit.CombatManager.CombatActionRunner.ResolvePendingAction(moveAction);
-                Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback().Invoke();
+                Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback().Invoke();
             });
         }
         
@@ -183,13 +183,13 @@ namespace _Scripts.Runtime.Combat.Units
                 ChangeAnimationState(AnimationState.Idle);
                 
                 Unit.CombatManager.CombatActionRunner.ResolvePendingAction(defendAction);
-                Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback().Invoke();
+                Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback().Invoke();
             });
         }
 
         public void OnDamageTaken(int damage, IStatusEffectSource source)
         {
-            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback();
+            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback();
             
             if (Unit.Health.IsDead)
             {
@@ -206,7 +206,7 @@ namespace _Scripts.Runtime.Combat.Units
         
         private void OnHeal(int amount, IStatusEffectSource source)
         {
-            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreatePendingActionCompletionCallback();
+            Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback();
             
             ChangeAnimationState(AnimationState.OnHit, () =>
             {

@@ -6,6 +6,8 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 {
     public class DefendAction : CombatAction
     {
+        public override bool EndsTurn => true;
+
         private bool _isCompleted;
         
         public DefendAction(CombatManager combatManager, Unit unit) : base(combatManager, unit)
@@ -40,7 +42,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Complete()
         {
-            _combatManager.StartNextTurn();
         }
     }
 }

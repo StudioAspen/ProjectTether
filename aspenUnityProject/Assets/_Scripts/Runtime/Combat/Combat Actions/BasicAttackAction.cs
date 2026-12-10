@@ -6,6 +6,8 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 {
     public class BasicAttackAction : CombatAction
     {
+        public override bool EndsTurn => true;
+
         public readonly Tile Tile;
 
         public List<Unit> TargetUnits = new();
@@ -51,7 +53,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Complete()
         {
-            _combatManager.StartNextTurn();
         }
     }
 }

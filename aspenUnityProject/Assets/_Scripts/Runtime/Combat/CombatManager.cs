@@ -76,6 +76,7 @@ namespace _Scripts.Runtime.Combat
             GlobalThreatValuesSO threatValues)
         {
             _encounterData = encounterData;
+            
             TierMultipliers = tierMultipliers;
             AffinityMultipliers = affinityMultipliers;
             DamageCalculationConstants = damageCalculationConstants;
@@ -137,7 +138,7 @@ namespace _Scripts.Runtime.Combat
             if (IsBattleOver)
                 return;
             
-            if (CombatActionRunner.IsPendingAction)
+            if (!CombatActionRunner.IsReady)
                 return;
             
             EndCurrentTurn();
@@ -161,7 +162,7 @@ namespace _Scripts.Runtime.Combat
             if (CurrentTurnUnit == null)
                 return;
 
-            if (CombatActionRunner.IsPendingAction)
+            if (!CombatActionRunner.IsReady)
                 return;
 
             CurrentTurnUnit.EndTurn();

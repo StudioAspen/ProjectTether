@@ -6,6 +6,8 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 {
     public class MoveAction : CombatAction
     {
+        public override bool EndsTurn => false;
+
         public readonly Tile Tile;
 
         private bool _isCompleted;

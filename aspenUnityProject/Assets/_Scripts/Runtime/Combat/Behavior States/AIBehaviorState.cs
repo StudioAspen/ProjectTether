@@ -33,7 +33,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public override void Update()
         {
-            if (_combatManager.IsBattleOver || _combatManager.CombatActionRunner.IsPendingAction)
+            if (_combatManager.IsBattleOver || !_combatManager.CombatActionRunner.IsReady)
                 return;
 
             if (!_isDeciding)

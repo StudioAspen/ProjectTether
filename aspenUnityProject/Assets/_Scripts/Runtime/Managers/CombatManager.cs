@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using _Scripts.Consystently.UI;
 using _Scripts.Runtime.Combat;
+using _Scripts.Runtime.Combat.Abilities;
+using _Scripts.Runtime.Combat.Abilities;
 using _Scripts.Runtime.Combat.Mechanics;
 using _Scripts.Runtime.Combat.States.CombatManagerStates;
 using _Scripts.Runtime.Combat.States.ContextData;
+using _Scripts.Runtime.Combat.Statuses;
+using _Scripts.Runtime.Combat.Statuses;
 using _Scripts.Runtime.Entities.Scripts.Combat;
 using _Scripts.Runtime.Math;
 using _Scripts.Runtime.Persistent_Data;
@@ -25,46 +29,47 @@ namespace _Scripts.Runtime.Managers
     //TODO: break this down 
     public class CombatManager : MonoBehaviour, ICombatFunctionProvider
     {
-        private const float ArbitraryOffset = 10;
-        private const int TileNum = 19;
-        
         private InputSystem_Actions _input;
         private EncounterSO _currentEncounter;
 
         private bool toggledManualEnemy;
         
         [SerializeField] private Transform tilesParent;
-        private TileController[] TileControllers { get; }= new TileController[TileNum];
+        private TileController[] TileControllers { get; }= new TileController[CombatTileCoordinates.TileCount];
 
         /// <summary>
         /// Vector3Int -> TileControllers index (index is equal to desired count order of tiles)
         /// </summary>
         private Dictionary<Vector3Int, int> TileCubeCoords { get; }= new Dictionary<Vector3Int, int>();
+        private TurnQueue TurnOrder;
         
-        //TODO: update turn order to match the initiative proposal in the doc  - we will have to create a new class 
-        private TurnQueue TurnOrder { get; } = new TurnQueue();
-        private bool _currentlyInTurn;
-        private List<UnitController> DeadUnits {get; }= new List<UnitController>();
-        private int _deadEnemies;
-        private int _deadAllies;
+        //no use for now
         private List<UnitController> _deadUnitsThisTurn = new List<UnitController>();
         
         private readonly BattlePhase[] _phases = new BattlePhase[2];
         private BattlePhase _currentPhase;  
-        [SerializeField] private RangeDisplay rangeDisplay; 
-        
-        #region miscStateManagementVariables
-        
-        //need totals for defeat/win checks
-        private int _totalAllies { get; set; }
-        private int _totalEnemies { get; set; }
-        
-        //for easier targeting calculation
-        private List<AllyUnitController> PlayerUnits { get; } = new List<AllyUnitController>();
+        [SerializeField] private RangeDisplay rangeDisplay;
+
+        public BattleUnitsList BattleUnitsList { get; private set; } = new BattleUnitsList();
+       
+        /// <summary>
+        /// unit who is currently taking their turn 
+        /// </summary>
         private UnitController CurrentUnit { get; set; }
+        
         private Vector3Int SelectedTile { get; set; }
+        
+        /// <summary>
+        /// tracks position of cursor (cursor is mainly cosmetic) 
+        /// </summary>
         private Vector3Int _currentTile { get; set; } = new Vector3Int(0, 0, 0);
         private CombatActions _receivedAction { get; set; }
+
+        private bool _combatOver { get; set; } = false;
+        
+        /// <summary>
+        /// int used for knowing which thing is selected from a submenu
+        /// </summary>
         private int ActionSelection { get; set; }
 
         //no clue how to connect the Overclock status differently 
@@ -74,8 +79,6 @@ namespace _Scripts.Runtime.Managers
         [SerializeField] private List<StatusSO> _actionStatuses = new List<StatusSO>();
 
         private Dictionary<string, StatusSO> _actionStatusDic = new Dictionary<string, StatusSO>();
-        
-        #endregion
 
         //TODO: sub to each unit themselves 
         //TODO: figure out what to do when a unit dies 
@@ -83,8 +86,12 @@ namespace _Scripts.Runtime.Managers
         //animation/tile update handled per unit at the instant they move. 
         public static event Action<UnitController> unitMoved;
         //we may want sounds when the cursor moves around 
+
+        // Notify the camera system when a unit performs an action:
+        public static event Action<UnitController> unitActionStarted;
         public static event Action<Vector3> hoverTileChanged;  
         public static event Action<BattlePhase, UnitController> battlePhaseChanged;
+        
         public static event Action<TileController> examinedTile;
         public static event Action<UnitController> examinedUnit;
         public static event Action exitedExamine;
@@ -92,12 +99,18 @@ namespace _Scripts.Runtime.Managers
         /// <summary>
         /// true = win, false = lose
         /// </summary>
-        public static event Action<bool> finishedBattle; 
-        
+        public static event Action<bool> finishedBattle;
+
+        // For now, until there's a better way
+        #region UI_References
+        AbilitySelectionPanel _abilitySelectionPanel;
+        #endregion
+
         private void Awake()
         {
             _input = InputManager.Instance.Actions;
             _currentEncounter = GameSession.Instance.CurrentEncounterData;
+            _abilitySelectionPanel = GameObject.Find("AbilitySelectionPanel").GetComponent<AbilitySelectionPanel>();
         }
 
         //must occur after OnEnable bc other classes will subscribe OnEnable
@@ -105,34 +118,35 @@ namespace _Scripts.Runtime.Managers
         {
             SortTiles(tilesParent.GetComponentsInChildren<TileController>());
             GenerateCoords();
-            CreateObjects(); 
+            CreateObjects();
             
+            TurnOrder = new TurnQueue(BattleUnitsList.AllUnits); 
             rangeDisplay.Initialize(TileControllers);
             
-            _phases[0] = new PlayerPhase(new CombatContext(TileControllers, TileCubeCoords, _input, PlayerUnits, this));
-            _phases[1] = new EnemyPhase(new CombatContext(TileControllers, TileCubeCoords, _input, PlayerUnits, this));
-            BattleMenuHE.PlayerAction += HandleAction;
-            BattleMenuHE.PlayerSelectiveAction += HandleAction;
+            _phases[0] = new PlayerPhase(new CombatContext(TileControllers, TileCubeCoords, _input, BattleUnitsList.Allies, this));
+            _phases[1] = new EnemyPhase(new CombatContext(TileControllers, TileCubeCoords, _input, BattleUnitsList.Allies, this));
+            BattleMenuHE.PlayerWorldAction += HandleWorldAction;
+            BattleMenuHE.PlayerUIAction += HandleUIAction;
             BattleMenuHE.ToggledManualEnemy += ToggleManualEnemy;
+            _input.NoUICombatActions.Examine.performed += ExamineTile;
+            
             foreach (StatusSO status in _actionStatuses)
                 _actionStatusDic.Add(status.StatusId, status);
+            ChangeTurn();
         }
 
         private void OnDestroy()
         {
-            BattleMenuHE.PlayerAction -= HandleAction;
-            BattleMenuHE.PlayerSelectiveAction -= HandleAction;
+            BattleMenuHE.PlayerWorldAction -= HandleWorldAction;
+            BattleMenuHE.PlayerUIAction -= HandleUIAction;
             BattleMenuHE.ToggledManualEnemy -= ToggleManualEnemy;
-            _input.TileSelect.Disable();
-            TurnOrder.Clear();
-            PlayerUnits.Clear();
+            _input.NoUICombatActions.Examine.performed -= ExamineTile;
+            
+            _input.NoUICombatActions.Disable(); 
         }
 
-        //TODO: allow player to choose between allies when they have tied initiative?
         private void Update()
         {
-            if (TurnOrder.UpdateInitiatives() && !_currentlyInTurn)
-                ChangeTurn();
         }
 
         //Correct order is not guaranteed by GetComponentsInChildren
@@ -168,93 +182,84 @@ namespace _Scripts.Runtime.Managers
                     }
                     
                     UnitController unitController = Instantiate(unitData.Model, TileControllers[tileIndex].Position(), Quaternion.Euler(-90f,0,0));
-                    if (unitData.Faction == Faction.Ally)
-                    {
-                        tileController.AddUnit(unitController);
-                        PlayerUnits.Add(unitController as AllyUnitController);
-                        
-                        _totalAllies++;
-                    }
-                    else if (unitData.Faction == Faction.Enemy)
-                    {
-                        tileController.AddUnit(unitController);
-                        
-                        _totalEnemies++;
-                    }
-                    else
-                    {
-                        Debug.Log($"Neutral units not yet implemented");
-                    }
+                    tileController.AddUnit(unitController);
                     
                     unitController.Initialize(unitData);
                     unitController.SetTile(tileController.tileCoordinate);
-                    TurnOrder.Add(unitController);
+                    BattleUnitsList.AddUnit(unitController);
+                    unitController.OnDeath += HandleDeath;
                 }
                 
-                tileController.RepositionUnits(ArbitraryOffset);
+                tileController.RepositionUnits();
             }
         }
 
         
-        /// <summary>
-        ///Starts at tile 0 and spirals outwards to get the cube coords for every tile.
-        ///Coords are for determining proper tile selection when the user moves across the field 
-        /// </summary>
-        //For reference, tile 18 should be (2,0,-2) 
-        //3r(r+1)+1=tiles formula for generic implementation if additional rings are added.
         void GenerateCoords()
         {
-            int tile = 0;
-            Vector3Int currentPos = new Vector3Int(0, 0, 0);
-            TileCubeCoords.Add(currentPos, tile);
-            TileControllers[tile].tileCoordinate = currentPos;
-            for (int ring = 1; ring <= 2; ring++)
+            IReadOnlyList<Vector3Int> coordinates = CombatTileCoordinates.GetAll();
+            for (int tile = 0; tile < coordinates.Count; tile++)
             {
-                currentPos += CubeCoordDirections.NE.Vector();
-                tile++;
-                TileCubeCoords.Add(currentPos, tile);
-                TileControllers[tile].tileCoordinate = currentPos;
-                for (int southEasts = ring - 1; southEasts > 0; southEasts--)
-                {
-                    currentPos += CubeCoordDirections.SE.Vector();
-                    tile++;
-                    TileCubeCoords.Add(currentPos, tile);
-                    TileControllers[tile].tileCoordinate = currentPos;
-                }
-                for (int direction = (int)CubeCoordDirections.S; direction < Enum.GetNames(typeof(CubeCoordDirections)).Length; direction++)
-                {
-                    for (int times = ring; times > 0; times--)
-                    {
-                        currentPos += ((CubeCoordDirections)direction).Vector();
-                        tile++;
-                        TileCubeCoords.Add(currentPos, tile);
-                        TileControllers[tile].tileCoordinate = currentPos;
-                    }
-                }
+                Vector3Int coordinate = coordinates[tile];
+                TileCubeCoords.Add(coordinate, tile);
+                TileControllers[tile].tileCoordinate = coordinate;
             }
         } 
        
+        /// <summary>
+        /// should be called somehow whenever an action that should end a turn is performed by any unit
+        /// (e.g., attacking, using an ability, defending)
+        /// </summary>
         public void ChangeTurn()
         {
-            if (DeadUnits.Count >= (_totalAllies + _totalEnemies))
+            if (_combatOver)
             {
-                Debug.Log("All units dead.");
+                Debug.Log("combat over");
+                if(_currentPhase != null)
+                    _currentPhase.Exit();
                 _currentPhase = null;
                 return;
             }
             if (_currentPhase != null)
             {
                 _currentPhase.Exit();
+                _input.NoUICombatActions.Disable(); 
+                TurnOrder.Consume(); //dequeue only after turn ends to keep portrait of current unit
             }
-            CurrentUnit = TurnOrder.GetCappedUnits()[0];
-            _currentlyInTurn = true;
+            CurrentUnit = TurnOrder.GetCurrentTurn().CurrentUnit;
+            CurrentUnit.GetData().TriggerStatuses();
+            while (CurrentUnit.GetData().Stunned)
+            {
+               TurnOrder.Consume(); 
+               CurrentUnit = TurnOrder.GetCurrentTurn().CurrentUnit;
+               CurrentUnit.GetData().TriggerStatuses();
+               CurrentUnit.ResetValues();
+            }
+            
             if (toggledManualEnemy || CurrentUnit.GetData().Faction == Faction.Ally)
+            {
+                //manual enemy treats enemy phase like an ally phase
                 _currentPhase = _phases[0];
-            else if (CurrentUnit.GetData().Faction==Faction.Enemy)
+            }
+            else if (CurrentUnit.GetData().Faction == Faction.Enemy)
+            {
                 _currentPhase = _phases[1];
+
+                //debugging code for enemy phase 
+                /*
+                TurnOrder.Consume();
+                CurrentUnit = TurnOrder.GetCurrentTurn().CurrentUnit;
+                while (CurrentUnit.GetData().Faction == Faction.Enemy)
+                {
+                    TurnOrder.Consume();
+                    CurrentUnit = TurnOrder.GetCurrentTurn().CurrentUnit;
+                }
+                */
+            }
             else
                 return;
-            CurrentUnit.ResetValues();
+
+            _deadUnitsThisTurn.Clear();
             _currentPhase.Enter();
             battlePhaseChanged?.Invoke(_currentPhase, CurrentUnit);
         } 
@@ -282,10 +287,11 @@ namespace _Scripts.Runtime.Managers
         /// Actions that require tile selection lead to SelectTile
         /// </summary>
         /// <param name="action"></param>
-        private void HandleAction(CombatActions action)
+        private void HandleWorldAction(CombatActions action)
         {
             _receivedAction = action;
             UnitController currUnit = CurrentUnit;
+            Debug.Log(CurrentUnit);
             switch(action)
             {
                 case CombatActions.Attack:
@@ -298,7 +304,7 @@ namespace _Scripts.Runtime.Managers
                     return;
                 case CombatActions.Move:
                     _currentPhase.PushState();
-                    rangeDisplay.DisplayMoveRange(currUnit.TileCoords, TileControllers, 1, GetCurrentUnit().GetData().Faction); //currently only adjacent tiles
+                    rangeDisplay.DisplayMoveRange(currUnit.TileCoords, TileControllers, 1, CurrentUnit.GetData().Faction); //currently only adjacent tiles
                     return;
                 case CombatActions.View:
                     _currentPhase.PushState();
@@ -308,7 +314,7 @@ namespace _Scripts.Runtime.Managers
                         Overclock(currUnit);
                     return;
                 default:
-                    Debug.Log($"Unknown action: {action}");
+                    Debug.Log($"Action Not Implemented: {action}");
                     return;
             }
         }
@@ -318,22 +324,22 @@ namespace _Scripts.Runtime.Managers
         /// </summary>
         /// <param name="action"></param>
         /// <param name="selection"></param>
-        private void HandleAction(CombatActions action, int selection)
+        private void HandleUIAction(CombatActions action)
         {
             _receivedAction = action;
-            ActionSelection = selection;
             UnitController currUnit = CurrentUnit;
+
             switch (action)
             {
                 case CombatActions.Ability:
                     _currentPhase.PushState();
-                    rangeDisplay.DisplayAbilityRange(TileControllers, currUnit, currUnit.GetData().Moves[selection]);
+                    _abilitySelectionPanel.Intialize(currentUnit: currUnit, rangeDisplay: rangeDisplay, tileController: TileControllers);
                     return;
                 case CombatActions.Item:
-                    Debug.Log($"unknown action: {action}" );
+                    Debug.Log($"Action Not Implemented: {action}" );
                     return;
                 default:
-                    Debug.Log($"Unknown action: {action}");
+                    Debug.Log($"Action Not Implemented: {action}");
                     break;
             }
 //            rangeDisplay.DisplayRange();
@@ -344,6 +350,9 @@ namespace _Scripts.Runtime.Managers
             return TileControllers[TileCubeCoords[CurrentUnit.TileCoords]];
         }
         
+        /// <summary>
+        /// Sets cursor position to position of the current unit 
+        /// </summary>
         private void ResetCurrentTile()
         {
             SelectedTile = CurrentUnit.TileCoords;
@@ -370,14 +379,19 @@ namespace _Scripts.Runtime.Managers
                         HandleSelectMove(selectedTileController, currentUnit); 
                     return;
                 case CombatActions.Ability:
-                    if(currentUnit.AbilityReachable(currentUnit.GetData().Moves[ActionSelection],selectedTileController))
-                        HandleSelectAbility(currentUnit); 
+                    AbilityContext ac = new AbilityContext
+                    {
+                        Caster = currentUnit, 
+                        Target = selectedTileController,
+                        AllUnitInfo = BattleUnitsList
+                    };
+                    if(currentUnit.GetData().Moves[ActionSelection].IsReachable(ac.Caster, ac.Target))
+                        HandleSelectAbility(ac); 
                     break;
                 case CombatActions.Item:
                     Debug.Log("items are not implemented in mvp");
                     break;
                 case CombatActions.View:
-                    ExamineTile();
                     _currentPhase.PushState();
                     break;
                 default:
@@ -388,61 +402,36 @@ namespace _Scripts.Runtime.Managers
         
         private void HandleSelectAttack(UnitController currentUnit)
         {
+            // Camera Event: Focus on the attacking unit when an attack begins.
+            unitActionStarted?.Invoke(currentUnit);
             foreach (UnitController enemy in TileControllers[TileCubeCoords[SelectedTile]].UnitControllers)
             {
                 CombatFormulas.Damage(currentUnit, currentUnit.GetData().DefaultAttackTypes(), enemy);
-                CheckDead(enemy);
             }
-
-            RemoveDead();
             rangeDisplay.HideRange();
             FinishSelection();
         }
 
-        private void HandleSelectAbility(UnitController currentUnit)
+        
+        //TODO: move to ability class execute function
+        private void HandleSelectAbility(AbilityContext ac)
         {
-            TileController epicenter =  TileControllers[TileCubeCoords[SelectedTile]];
-            AbilitySO ability = currentUnit.GetData().Moves[ActionSelection];
-            rangeDisplay.HideRange();           
+            // Camera Event: Focus on the acting unit when an ability is used.
+            unitActionStarted?.Invoke(CurrentUnit);
+            AbilitySO ability = CurrentUnit.GetData().Moves[ActionSelection];
+            rangeDisplay.HideRange();
+            ability.Cast(ac);
             //epicenter hit 
-            foreach (UnitController enemy in TileControllers[TileCubeCoords[SelectedTile]].UnitControllers)
-            {
-                CombatFormulas.AbilityDamage(currentUnit, enemy, ability);
-                CheckDead(enemy);
-            }
-
-            //hit the area surrounding the epicenter
-            if (ability.AOE > 0)
-            {
-                foreach (CubeCoordDirections direction in Enum.GetValues(typeof(CubeCoordDirections)))
-                {
-                    Vector3Int affectedTile = epicenter.tileCoordinate;
-                    for (int tilesFromEpicenter = 0; tilesFromEpicenter < ability.AOE; tilesFromEpicenter++)
-                    {
-                        affectedTile += direction.Vector();
-                        if (TileCubeCoords.TryGetValue(affectedTile, out _))
-                        {
-                            foreach (UnitController enemy in TileControllers[TileCubeCoords[SelectedTile]]
-                                         .UnitControllers)
-                            {
-                                CombatFormulas.AbilityDamage(currentUnit, enemy, ability);
-                                CheckDead(enemy);
-                            }
-                        }
-                        else
-                            break;
-                    }
-                }
-                RemoveDead();
-            }
             FinishSelection();
         }
         
         private void HandleSelectMove(TileController selectedTileController, UnitController currentUnit)
         {
+            // Camera Event: Focus on the moving unit when movement begins.
+            unitActionStarted?.Invoke(currentUnit);
             selectedTileController.AddUnit(GetCurrTileController().RemoveUnit(currentUnit));
             currentUnit.TryMove(selectedTileController.Position(),selectedTileController.tileCoordinate);
-            selectedTileController.RepositionUnits(ArbitraryOffset); //maybe more efficient to call here than in AddUnit bc of the CreateObjects function 
+            selectedTileController.RepositionUnits(); //maybe more efficient to call here than in AddUnit bc of the CreateObjects function 
             RedoSelection();
         }
 
@@ -453,10 +442,10 @@ namespace _Scripts.Runtime.Managers
         private void Overclock(UnitController unit)
         {
             AllyUnit au = (AllyUnit)unit.GetData();
-            au.AddStatus(_actionStatusDic["overclock"]);
+           // au.AddStatus(_actionStatusDic["overclock"]);
             au.Overclock();
-            if(au.OverclockLevel == OverclockTiers.Extreme)
-                au.AddStatus(_actionStatusDic["burnout_0"]);
+           //if(au.OverclockLevel == OverclockTiers.Extreme)
+           //   au.AddStatus(_actionStatusDic["burnout_0"]);
             Debug.Log("overclocking");
             RedoSelection();
         }
@@ -468,15 +457,8 @@ namespace _Scripts.Runtime.Managers
 
         private void FinishSelection()
         {
-            Consume();
             ResetCurrentTile();
-            battlePhaseChanged?.Invoke(_currentPhase, CurrentUnit);
-        }
-        
-        public void Consume()
-        {
-            TurnOrder.ConsumeUnit(CurrentUnit);
-            _currentlyInTurn = false;           
+            ChangeTurn();
         }
 
         public void RedoSelection()
@@ -485,11 +467,12 @@ namespace _Scripts.Runtime.Managers
             rangeDisplay.HideRange();
             ResetCurrentTile();
             _currentPhase.Exit();
-            battlePhaseChanged?.Invoke(_currentPhase, CurrentUnit);
+            battlePhaseChanged?.Invoke(_currentPhase, CurrentUnit); //calls this to make the UI pop up again even when turn is same
         }
 
-        private void ExamineTile()
+        private void ExamineTile(InputAction.CallbackContext context)
         {
+           HandleWorldAction(CombatActions.View);
            examinedTile?.Invoke(GetTileController(SelectedTile)); 
         }
 
@@ -498,57 +481,56 @@ namespace _Scripts.Runtime.Managers
             examinedUnit?.Invoke(unitController);
         }
 
-        /// <summary>
-        /// Must be used in every attack function after the damage calculations
-        /// </summary>
-        /// <param name="unit"></param>
-        public void CheckDead(UnitController unit)
+        //todo: probably enqueue death effects 
+        private void HandleDeath(UnitController uc)
         {
-            _deadUnitsThisTurn.Clear();
-            Unit u = unit.GetData();
-            if (u.HealthRemaining < 0)
-            {
-                u.SetDead(true);
-                if (u.Faction == Faction.Ally)
-                    _deadAllies++;
-                else
-                    _deadEnemies++;  //neutral units do not exist, apparently
-                DeadUnits.Add(unit);
-                _deadUnitsThisTurn.Add(unit);
-                Debug.Log(u.Name);
-            }
-            unitsDead?.Invoke(_deadUnitsThisTurn);
+                /*
+                foreach (var status in CurrentUnit.GetData().Statuses.Values)
+                {
+                    if (status.StatusSOData.TriggerOnKill)
+                    {
+                        status.Trigger(CurrentUnit.GetData());
+                    }
+                }
+                */
+            Debug.Log($"{uc.GetData().Name} has died");
+            BattleUnitsList.KillUnit(uc);
             CheckCombatOver();
         }
 
-        /// <summary>
-        /// should be called checkdead() after the for loop 
-        /// </summary>
-        public void RemoveDead()
-        {
-         //  foreach(UnitController u in _deadUnitsThisTurn)  
-          //     TileControllers[TileCubeCoords[u.TileCoords]].RemoveUnit(u);
-        }
 
+        /// <summary>
+        /// returns true if battle is over, else false 
+        /// </summary>
+        /// <returns></returns>
         private void CheckCombatOver()
         {
-            if (_deadAllies > PlayerUnits.Count)
+            if (BattleUnitsList.DeadAllies >= BattleUnitsList.Allies.Count)
             {
                finishedBattle?.Invoke(false);
+               _combatOver = true;
                return;
             }
-            if (_deadEnemies >= _totalEnemies)
+            if (BattleUnitsList.DeadEnemies >= BattleUnitsList.Enemies.Count)
             {
-                foreach (AllyUnitController auc in PlayerUnits)
+                foreach (AllyUnitController auc in BattleUnitsList.Allies)
                 {
                     if(!((AllyUnit)auc.GetData()).CheckOverclock())
                        ((AllyUnit)auc.GetData()).Underclock();
                 }
                 finishedBattle?.Invoke(true);
+                _combatOver = true;
+                return;
             }
+            _combatOver = false;
         }
 
-        public void ExitExamine() { exitedExamine?.Invoke(); }
+        public void ExitExamine()
+        {
+            exitedExamine?.Invoke();
+            Debug.Log("e");
+        }
+
         public UnitController GetCurrentUnit() { return CurrentUnit; }
         public Vector3Int GetSelectedTile() { return _currentTile; }
 

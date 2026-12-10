@@ -4,6 +4,7 @@ using _Scripts.Runtime.Entities.Scripts;
 using _Scripts.Runtime.Entities.Scripts.Combat;
 using _Scripts.Runtime.Math;
 using UnityEngine;
+using UnityEngine.PlayerLoop;
 
 namespace _Scripts.Runtime.Combat.States.CombatManagerStates
 {
@@ -11,12 +12,12 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
     public class BrainlessAggroState : EnemyStateSO
     {
 
-        //I believe we need to pass ep because of how scriptable objects work
-        //the ep usage looks atrocious, but I am not sure how we could connect the SO to the combat states/data
         public override void Enter(EnemyCombatContext ecb)
         {
+            var u = ecb.GetCurrentUnit().GetData();
+            Debug.Log($"{u.Name} {u.HealthRemaining}");
             ecb.Target=GetNearestTarget(ecb);
-            if (ecb.GetCurrentUnit().GetData().HealthRemaining * 1.0 <= ecb.GetCurrentUnit().GetData().Health * PercentHPAtExit)
+            if (ecb.GetCurrentUnit().GetData().HealthRemaining * 1.0f <= ecb.GetCurrentUnit().GetData().Health * PercentHPAtExit)
                 ecb.EFunProvider.PopState();
 
             DoBattle(ecb);
@@ -47,7 +48,9 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
                 Debug.Log("enemy defended");
             }
 
-            ecb.CombatContext.CombatFunctionProvider.Consume();
+            Debug.Log("change turn");
+            ecb.CombatContext.cfb.ChangeTurn();
+
         }
 
         //brainless targeting for now. Target closest player unit 

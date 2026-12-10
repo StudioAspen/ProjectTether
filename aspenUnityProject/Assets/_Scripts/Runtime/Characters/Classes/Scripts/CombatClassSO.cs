@@ -1,5 +1,8 @@
 using _Scripts.Runtime.Combat;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Abilities;
+using _Scripts.Runtime.Combat.Statuses.StatusEffects;
+using LBG;
 using TMPro.EditorUtilities;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -9,7 +12,7 @@ namespace _Scripts.Runtime.Characters.Classes.Scripts
     [CreateAssetMenu(fileName = "CombatClass", menuName = "Scriptable Objects/Misc/Combat Class")]
     public class CombatClassSO : ScriptableObject
     {
-    
+         
         //TODO: add stat modifier later 
         [FormerlySerializedAs("className")] [SerializeField] private string _className;
         public string ClassName => _className;
@@ -36,6 +39,16 @@ namespace _Scripts.Runtime.Characters.Classes.Scripts
 
         [FormerlySerializedAs("classDescription")] [SerializeField] [TextArea(3 , 10)] private string _classDescription;
         public string ClassDescription => _classDescription;
+        
+        [Header("Behavior Effects")]
+        [SerializeReference, SubclassSelector(DrawBoxForListElements = true)] private List<StatusEffect> _onAttackEffects = new();
+        public IReadOnlyList<StatusEffect> OnAttackEffects => _onAttackEffects;
+        [SerializeReference, SubclassSelector(DrawBoxForListElements = true)] private List<StatusEffect> _onDodgeEffects = new();
+        public IReadOnlyList<StatusEffect> OnDodgeEffects => _onDodgeEffects;
+        [SerializeReference, SubclassSelector(DrawBoxForListElements = true)] private List<StatusEffect> _onHitEffects = new();
+        public IReadOnlyList<StatusEffect> OnHitEffects => _onHitEffects;
+        [SerializeReference, SubclassSelector(DrawBoxForListElements = true)] private List<StatusEffect> _onDeathEffects = new();
+        public IReadOnlyList<StatusEffect> OnDeathEffects => _onDeathEffects;
 
 
         [Header("Overclock", order = 4)]

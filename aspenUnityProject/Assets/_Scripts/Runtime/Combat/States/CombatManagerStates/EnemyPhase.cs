@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.States.ContextData;
-using _Scripts.Runtime.Entities.Scripts;
 using _Scripts.Runtime.Entities.Scripts.Combat;
-using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Math;
 using _Scripts.Runtime.Tile_System.Scripts;
 using UnityEngine;
@@ -16,7 +14,6 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
         //since we're using a stack already, we could represent enemy 'phases' with them quite easily
         //e.g., when the enemy is low on hp, pop the aggressive state and drop them into a defensive one
         private Stack<EnemyStateSO> stateStack = new Stack<EnemyStateSO>();
-        private const int ArbitraryOffset = 10;
 
 
         private List<EnemyStateSO> behaviourStates;
@@ -28,10 +25,8 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
         public override void Enter()
         {
             ecb = new EnemyCombatContext(CombatContext, this);
-            Debug.Log("enemy phase entered");
             stateStack.Clear();
-            Euc = (EnemyUnitController)CombatContext.CombatFunctionProvider.GetCurrentUnit();
-            Debug.Log(((EnemyUnit)Euc.GetData()).behaviourStates[0]);
+            Euc = (EnemyUnitController)CombatContext.cfb.GetCurrentUnit();
             behaviourStates = ((EnemyUnit)Euc.GetData()).behaviourStates;
             PushState();
         }
@@ -46,9 +41,11 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
 
         public override void Exit()
         {
-            stateStack.Clear();
+            while(stateStack.Count > 0)
+                PopState();
         }
 
+        
         //this will simply reset their behavior stack
         public override void PushState()
         {
@@ -70,9 +67,7 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
             if (stateStack.Count == 0)
                 return;
             stateStack.Pop().Exit(ecb);
-            if(stateStack.Count == 0)
-                Debug.Log("Enemy should be dead before/at this stage in the future implementation"); 
-            else
+            if(stateStack.Count > 0)
                 stateStack.Peek().Enter(ecb);
         }
         
@@ -94,33 +89,29 @@ namespace _Scripts.Runtime.Combat.States.CombatManagerStates
                          .UnitControllers)
             {
                 CombatFormulas.Damage(Euc, Euc.GetData().DefaultAttackTypes(), receiver);
-                CombatContext.CombatFunctionProvider.CheckDead(receiver);
             }
-
-            CombatContext.CombatFunctionProvider.RemoveDead();
-
             return true;
         }
 
         public bool CanMove(Vector3Int from, Vector3Int to, int range)
         {
-            return CombatContext.TileCubeCoords.ContainsKey(to) && CombatContext.CombatFunctionProvider.GetTileController(to).IsMoveable(from, range, Faction.Enemy);
+            return CombatContext.TileCubeCoords.ContainsKey(to) && CombatContext.cfb.GetTileController(to).IsMoveable(from, range, Faction.Enemy);
         }
 
         public void HandleMove(Vector3Int from, Vector3Int to, int range)
         {
             if(!CanMove(from, to, range))
                 return;
-            TileController selectedTile = CombatContext.CombatFunctionProvider.GetTileController(to);
-            selectedTile.AddUnit(CombatContext.CombatFunctionProvider.GetCurrTileController().RemoveUnit(Euc));
+            TileController selectedTile = CombatContext.cfb.GetTileController(to);
+            selectedTile.AddUnit(CombatContext.cfb.GetCurrTileController().RemoveUnit(Euc));
             Euc.TryMove(selectedTile.Position(),selectedTile.tileCoordinate); 
-            selectedTile.RepositionUnits(ArbitraryOffset);
+            selectedTile.RepositionUnits();
         }
 
         //I guess bro
         public ICombatFunctionProvider GetGM()
         {
-            return CombatContext.CombatFunctionProvider;
+            return CombatContext.cfb;
         }
         #endregion
     }

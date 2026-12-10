@@ -9,32 +9,37 @@ namespace _Scripts.Runtime.Tile_System.Scripts
 {
     public class TileController : MonoBehaviour
     {
-        [SerializeField] private TileSO baseData;
+        [SerializeField] private TerrainSO baseData;
         
-        private Tile tileData;
-        private const int MaxUnits = 4;
-        private const float ArbitraryOffset = 10;
+        private Terrain terrainData;
+        private const int MAX_UNITS = 4;
+        private const float ArbitraryOffset = 5;
 
         [SerializeField, Range(0,18)]
         private int tileNum;
 
         public Vector3Int tileCoordinate;
+
+        //too lazy to swap to dictionary. n is literally going to be 10 at most in 99% of situations
+        public List<Terrain> Terrains { get; private set; } = new List<Terrain>();
         
-        //change to array if unit positions should not change on unit removal. Everything else so far has been an array because
-        //I assumed early on that specific positions within the tile mattered (they don't currently) 
         public List<UnitController> UnitControllers { get; private set; }= new List<UnitController>();
 
-        public void Initialize(TileSO baseData)
+        public void Initialize(TerrainSO baseData)
         {
-            tileData = new Tile(baseData);
+            terrainData = new Terrain(baseData);
         }
             
 
         public bool AddUnit(UnitController unitController)
         {
-            if (UnitControllers.Contains(unitController) || UnitControllers.Count >= MaxUnits)
+            if (UnitControllers.Contains(unitController) || UnitControllers.Count >= MAX_UNITS)
                 return false;
             UnitControllers.Add(unitController);
+            foreach (var t in Terrains)
+            {
+                t.OnEnter(unitController);
+            }
 //            RepositionUnits(ArbitraryOffset);
             return true;
         }
@@ -60,7 +65,15 @@ namespace _Scripts.Runtime.Tile_System.Scripts
         {
             UnitController removed = unitController;
             UnitControllers.Remove(unitController);
-            RepositionUnits(ArbitraryOffset);
+            RepositionUnits();
+            if (Terrains.Count < 1)
+            {
+                foreach (var t in Terrains)
+                {
+                    t.OnExit(unitController);
+                }
+            }
+
             return removed;
         }
 
@@ -70,7 +83,7 @@ namespace _Scripts.Runtime.Tile_System.Scripts
         }
 
         //. . . triangle box 
-        public void RepositionUnits(float offset)
+        public void RepositionUnits()
         {
             int count = UnitControllers.Count;
             if (count <= 1)
@@ -78,11 +91,14 @@ namespace _Scripts.Runtime.Tile_System.Scripts
             for (int unit = 0; unit < count; unit++)
             {
                 float angle = (2f * Mathf.PI * unit) / count;
-                UnitControllers[unit].Move(transform.position + new Vector3(offset * -Mathf.Cos(angle), 0, offset * Mathf.Sin(angle)));
+                UnitControllers[unit].Move(transform.position + new Vector3(ArbitraryOffset * -Mathf.Cos(angle), 0, ArbitraryOffset* Mathf.Sin(angle)));
             }
         }
-        
 
+        /// <summary>
+        /// 0-18
+        /// </summary>
+        /// <returns></returns>
         public int Num()
         {
             return tileNum;
@@ -93,10 +109,10 @@ namespace _Scripts.Runtime.Tile_System.Scripts
             return UnitControllers.Count;
         }
 
-        //currently, units can only move to adjacent tiles 
+        //currently, units can only move to adjacent tiles with the movement button
         public bool IsMoveable(Vector3Int from, int range, Faction faction)
         {
-            if (tileCoordinate == from || UnitControllers.Count >= MaxUnits || from.HexGridDistance(tileCoordinate) > range)
+            if (tileCoordinate == from || UnitControllers.Count >= MAX_UNITS || from.HexGridDistance(tileCoordinate) > range)
                 return false;
             foreach (UnitController unit in UnitControllers)
             {
@@ -104,6 +120,29 @@ namespace _Scripts.Runtime.Tile_System.Scripts
                     return false;
             }
             return true; 
+        }
+
+        public void AddTerrain(TerrainContext TerrainData)
+        {
+            Terrain terrain = new Terrain(TerrainData);
+            Terrains.Add(terrain);
+        }
+
+        /// <summary>
+        /// checks if terrains need to be removed and deletes terrains that need to be deleted
+        /// </summary>
+        public void CheckTerrain()
+        {
+            for (int i = 0; i < Terrains.Count; i++)
+            {
+                if (Terrains[i].TerrainData.Duration == 0)
+                {
+                    int last = Terrains.Count - 1;
+                    if (i < last)
+                        Terrains[i] = Terrains[last];
+                    Terrains.RemoveAt(last); 
+                }
+            }
         }
 
     }

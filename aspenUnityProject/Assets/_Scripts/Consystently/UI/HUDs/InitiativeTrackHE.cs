@@ -1,3 +1,8 @@
+using System.Collections.Generic;
+using System.Globalization;
+using _Scripts.Runtime.Combat.Mechanics;
+using _Scripts.Runtime.Entities.Scripts.Combat;
+using _Scripts.Runtime.Utilities;
 using UnityEngine;
 
 namespace _Scripts.Consystently.UI
@@ -10,7 +15,8 @@ namespace _Scripts.Consystently.UI
     [SerializeField] protected InitiativeSlot _slotPrefab;
 
     public InitiativeSlot[] initiativeSlots { get; protected set; } = new InitiativeSlot[16];
-
+    private PriorityQueue<TurnQueueItem, float> _unitTurns; 
+    
     protected override void Start()
     {
       base.Start();
@@ -26,6 +32,25 @@ namespace _Scripts.Consystently.UI
 
       // Active Slot needs to stretch to be larger than the rest
       initiativeSlots[0].RTransform.sizeDelta = Vector2.zero;
+      TurnQueue.OnShuffled += UpdatePanels;
     }
+
+    protected virtual void OnDestroy() 
+    {
+     TurnQueue.OnShuffled -= UpdatePanels; 
+    }
+
+    private void UpdatePanels(SortedSet<TurnQueueItem> turnQueue)
+    {
+      int i = 0;
+      foreach(TurnQueueItem tqi in turnQueue)
+      {
+        if (i > initiativeSlots.Length-1)
+          break;
+        initiativeSlots[i].SetText((tqi.Initiative*100).ToString(CultureInfo.CurrentCulture));
+        initiativeSlots[i].SetPortrait(tqi.GetUnitData().Portrait);
+        i++;
+      }
+    } 
   }
 }

@@ -16,7 +16,6 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField] public Element BasicAttackElement { get; private set; }
         [field: SerializeReference] public TileTargetingStrategy BasicAttackTargetingStrategy { get; private set; } = new RangeTargetingStrategy();
         [field: SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy();
-
         [field: SerializeField, Min(1f)] public float DefendSpeedMultiplier { get; private set; } = 1.2f;
         
         [SerializeField, SerializedDictionary("Stat", "Tier",
@@ -36,6 +35,8 @@ namespace _Scripts.Runtime.Combat.Classes
              ReadOnlyKeys = true)]
         private SerializedDictionary<Stat, int> _bonusStats = new();
         public IReadOnlyDictionary<Stat, int> BonusStats => _bonusStats;
+        
+        [field: SerializeField, Min(0)] public int BonusEnergy { get; private set; }
         
         [SerializeField, SerializedDictionary("Element", "Affinity",
              AllowAdd = false,

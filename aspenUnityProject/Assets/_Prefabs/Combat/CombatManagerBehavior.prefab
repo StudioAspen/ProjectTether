@@ -1188,6 +1188,7 @@ MonoBehaviour:
   _globalUnitTurnPriority: {fileID: 11400000, guid: 2567ea9d2a45310438e766b7740e179d, type: 2}
   _fallbackEncounterData: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
   _globalThreatValues: {fileID: 11400000, guid: 3aec04e5099c3f84b9ae10a3ac6fc6e7, type: 2}
+  _globalSuitConstants: {fileID: 11400000, guid: 710612d04ba388340bb133cac072b3a6, type: 2}
   <PredictedTurnsPerUnit>k__BackingField: 10
   _tileBehaviors:
   - {fileID: 1148206892631902299}
@@ -1211,6 +1212,9 @@ MonoBehaviour:
   - {fileID: 7952331124790744141}
   <UnitMoveDuration>k__BackingField: 0.5
   <UnitRotateDuration>k__BackingField: 0.2
+  <SelectableTileColor>k__BackingField: {r: 0, g: 1, b: 0, a: 1}
+  <NotSelectableTileColor>k__BackingField: {r: 1, g: 0, b: 0, a: 1}
+  <SelectedTileColor>k__BackingField: {r: 0, g: 0, b: 1, a: 1}
 --- !u!1 &9044388132941509926
 GameObject:
   m_ObjectHideFlags: 0

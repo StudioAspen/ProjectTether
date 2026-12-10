@@ -18,6 +18,7 @@ namespace _Scripts.Runtime.Combat
         public readonly GlobalAffinityMultipliersSO AffinityMultipliers;
         public readonly GlobalDamageCalculationConstantsSO DamageCalculationConstants;
         public readonly GlobalThreatValuesSO ThreatValues;
+        public readonly GlobalSuitConstantsSO SuitConstants;
 
         private Dictionary<Vector3Int, Tile> _tiles = new();
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
@@ -73,7 +74,8 @@ namespace _Scripts.Runtime.Combat
             GlobalDamageCalculationConstantsSO damageCalculationConstants,
             GlobalUnitTurnPrioritySO globalUnitTurnPriority, 
             int predictedTurnsPerUnit,
-            GlobalThreatValuesSO threatValues)
+            GlobalThreatValuesSO threatValues,
+            GlobalSuitConstantsSO suitConstants)
         {
             _encounterData = encounterData;
             
@@ -81,6 +83,7 @@ namespace _Scripts.Runtime.Combat
             AffinityMultipliers = affinityMultipliers;
             DamageCalculationConstants = damageCalculationConstants;
             ThreatValues = threatValues;
+            SuitConstants = suitConstants;
             
             InitializeBattlefield();
             

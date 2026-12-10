@@ -225,7 +225,7 @@ namespace _Scripts.Runtime.Combat.Units
         {
             Action reportCompleteAction = Unit.CombatManager.CombatActionRunner.CreateResolvedActionCompletionCallback();
             
-            ChangeAnimationState(AnimationState.OnHit, () =>
+            ChangeAnimationState(AnimationState.OnHeal, () =>
             {
                 ChangeAnimationState(AnimationState.Idle);
                 reportCompleteAction.Invoke();

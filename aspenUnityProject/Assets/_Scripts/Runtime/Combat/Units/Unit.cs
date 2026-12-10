@@ -24,7 +24,6 @@ namespace _Scripts.Runtime.Combat.Units
         
         public Suit Suit { get; private set; }
         
-        public readonly AbilityCaster AbilityCaster;
         
         public readonly ThreatTracker ThreatTracker;
         
@@ -92,15 +91,26 @@ namespace _Scripts.Runtime.Combat.Units
             Health.OnDeath += OnDeath;
 
             StatusEffects = new StatusEffectContainer<Unit>(this);
-            
-            Suit = new Suit(); // Will be injected/grabbed from GameSession
-            Suit.UnlockClass(Data.DefaultClassData);
-            Suit.EquipClass(Data.DefaultClassData); // Will be injected/grabbed from GameSession
-            foreach (AbilitySO ability in Data.DefaultClassData.Abilities) // Abilities will be equipped outside combat later
-                Suit.EquipAbility(Data.DefaultClassData, ability);
+
+            if (Data.IsPlayerControlled)
+            {
+                // All will be injected from GameSession for player controlled units
+                Suit = new Suit(combatManager.SuitConstants);
+                Suit.UnlockClass(Data.DefaultClassData);
+                Suit.EquipClass(Data.DefaultClassData);
+                foreach (AbilitySO ability in Data.DefaultClassData.Abilities)
+                    Suit.EquipAbility(Data.DefaultClassData, ability);
+            }
+            else
+            {
+                Suit = new Suit(combatManager.SuitConstants);
+                Suit.UnlockClass(Data.DefaultClassData);
+                Suit.EquipClass(Data.DefaultClassData);
+                foreach (AbilitySO ability in Data.DefaultClassData.Abilities)
+                    Suit.EquipAbility(Data.DefaultClassData, ability);
+            }
+            Suit.RefillEnergy();
             Suit.ApplyToUnit(this);
-            
-            AbilityCaster = new AbilityCaster(this);
             
             ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
         }

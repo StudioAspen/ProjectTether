@@ -39,6 +39,9 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 !ReferenceEquals(targetTile, tile))
                 return false;
 
+            if (!unit.Suit.CanUseAbility(ability))
+                return false;
+
             return ability.TargetingStrategy?.IsTileTargetable(unit, tile) == true;
         }
 
@@ -49,11 +52,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Resolve()
         {
-            foreach (var tileEffect in Ability.TileEffects)
-                Tile.StatusEffects.ApplyStatusEffect(tileEffect, Unit);
-            
-            foreach (var unitEffect in Ability.SelfUnitEffects)
-                Unit.StatusEffects.ApplyStatusEffect(unitEffect, Unit);
+            Unit.Suit.CastAbility(Ability, Unit, Tile);
         }
 
         public override void AddCompletionProgress()

@@ -27,6 +27,7 @@ namespace _Scripts.Runtime.Combat
         [SerializeField, Required] private GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
         [SerializeField, Required] private EncounterDataSO _fallbackEncounterData;
         [SerializeField, Required] private GlobalThreatValuesSO _globalThreatValues;
+        [SerializeField, Required] private GlobalSuitConstantsSO _globalSuitConstants;
         
         [field: SerializeField, Min(5), InfoBox("Must be greater than the intended display queue size")] 
         public int PredictedTurnsPerUnit { get; private set; } = 10;
@@ -88,7 +89,8 @@ namespace _Scripts.Runtime.Combat
                 _globalDamageCalculationConstants,
                 _globalUnitTurnPriority, 
                 PredictedTurnsPerUnit,
-                _globalThreatValues);
+                _globalThreatValues,
+                _globalSuitConstants);
 
             SetupStateMachine();
             SetupBehaviors();

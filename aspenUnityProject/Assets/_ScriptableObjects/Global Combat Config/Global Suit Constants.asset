@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de4371b2685042659740ab5f50a55c44, type: 3}
+  m_Name: Global Suit Constants
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Global_Config.GlobalSuitConstantsSO
+  <BaseMaxAbilityCapacity>k__BackingField: 6
+  <BaseMaxPassiveCapacity>k__BackingField: 2
+  <BaseEnergyValue>k__BackingField: 50

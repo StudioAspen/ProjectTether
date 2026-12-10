@@ -45,7 +45,11 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 return;
             }
             
-            if (action == null)
+            if (action == null || action.Unit == null)
+                return;
+
+            // Only current turn unit can start action
+            if (!ReferenceEquals(action.Unit, _combatManager.CurrentTurnUnit))
                 return;
 
             _pendingAction = action;

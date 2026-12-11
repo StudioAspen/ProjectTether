@@ -23,7 +23,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile)
         {
             if (combatManager == null || unit == null || tile == null ||
-                !ReferenceEquals(unit.CombatManager, combatManager) ||
                 unit.Health.IsDead || unit.IsStunned || unit.Tile == null)
                 return false;
 
@@ -36,22 +35,15 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             return unit.Suit?.EquippedClassData?.BasicAttackTargetingStrategy?.IsTileTargetable(unit, tile) == true;
         }
 
-        public override void Start()
-        {
-        }
-
-        public override void Resolve()
+        private protected override void ApplyEffects()
         {
             var targets = new List<Unit>(Tile.Units); // Units may be removed on death.
             foreach (Unit targetUnit in targets)
-                Unit.BasicAttack(targetUnit, Resolution);
+                Unit.BasicAttack(targetUnit, Reactions);
 
             Unit.Suit.RegenerateEnergy(Unit.Suit.EquippedClassData.OnBasicAttackEnergyRegen);
         }
 
-        public override void Complete()
-        {
-        }
         
         public override string GetLogMessage()
         {

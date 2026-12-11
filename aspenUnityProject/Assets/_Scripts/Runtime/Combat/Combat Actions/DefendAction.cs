@@ -15,19 +15,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             return !Unit.IsStunned;
         }
 
-        public override void Start()
-        {
-            
-        }
-
-        public override void Resolve()
+        private protected override void ApplyEffects()
         {
             Unit.SetDefending(true);
             _combatManager.TurnQueue.SpeedUpNextTurn(Unit, Unit.Suit.EquippedClassData.DefendSpeedMultiplier);
-        }
-
-        public override void Complete()
-        {
         }
         
         public override string GetLogMessage()

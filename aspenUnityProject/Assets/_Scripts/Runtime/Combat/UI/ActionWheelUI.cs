@@ -84,8 +84,7 @@ namespace _Scripts.Runtime.Combat.UI
             if (!_canAct)
                 return;
 
-            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.ObserveState);
-            _combatManager.CombatActionRunner.StartAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
+            _combatManager.ActionRunner.TryStartTurnAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
         }
 
         public void OnExaminePressed()

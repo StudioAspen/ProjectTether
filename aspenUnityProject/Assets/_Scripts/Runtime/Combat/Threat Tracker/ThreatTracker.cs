@@ -93,7 +93,7 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             return threat;
         }
 
-        private void OnDamageTaken(int actualDamage, IStatusEffectSource source, ActionResolution resolution)
+        private void OnDamageTaken(int actualDamage, IStatusEffectSource source, ActionReactionGroup reactions)
         {
             if (source is not Unit attacker)
                 return;

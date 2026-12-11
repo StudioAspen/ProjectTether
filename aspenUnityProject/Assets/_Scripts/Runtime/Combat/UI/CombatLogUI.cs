@@ -17,7 +17,7 @@ namespace _Scripts.Runtime.Combat.UI
         
         private protected override void SubscribeToEvents()
         {
-            _combatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
+            _combatManager.ActionRunner.OnActionStarted += OnActionStarted;
             _combatManager.OnUnitDamaged += OnUnitDamaged;
             _combatManager.OnUnitHealed += OnUnitHealed;
             _combatManager.OnUnitDeath += OnUnitDeath;
@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         private protected override void UnsubscribeToEvents()
         {
-            _combatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
+            _combatManager.ActionRunner.OnActionStarted -= OnActionStarted;
             _combatManager.OnUnitDamaged -= OnUnitDamaged;
             _combatManager.OnUnitHealed -= OnUnitHealed;
             _combatManager.OnUnitDeath -= OnUnitDeath;
@@ -47,7 +47,8 @@ namespace _Scripts.Runtime.Combat.UI
         
         private void OnActionStarted(CombatAction action)
         {
-            Log(action.GetLogMessage());
+            if (action.IsUnitAction)
+                Log(action.GetLogMessage());
         }
         
         private void OnUnitDamaged(IStatusEffectSource source, Unit unit, int damage)

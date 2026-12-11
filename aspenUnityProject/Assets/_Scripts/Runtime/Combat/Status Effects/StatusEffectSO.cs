@@ -23,19 +23,19 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             return (T)ScriptableObject.Instantiate(this);
         }
         
-        public void Init(TOwner owner, IStatusEffectSource source, ActionResolution resolution = null)
+        public void Init(TOwner owner, IStatusEffectSource source, ActionReactionGroup reactions = null)
         {
             Owner = owner;
             Source = source;
             
             OnInit();
-            OnApply(resolution);
+            OnApply(reactions);
         }
 
         private protected virtual void OnInit() { }
         
         // The context belongs to this application, not to later persistent-effect ticks.
-        private protected abstract void OnApply(ActionResolution resolution);
+        private protected abstract void OnApply(ActionReactionGroup reactions);
         public abstract void OnRemove();
 
         /// <summary>

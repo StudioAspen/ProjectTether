@@ -57,8 +57,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         private protected virtual void OnMove(Tile previousTile, Tile newTile) { }
         private protected virtual void OnBasicAttack(int damage, Unit target) { }
         private protected virtual void OnDamageTaken(
-            int damage, IStatusEffectSource source, ActionResolution resolution) { }
+            int damage, IStatusEffectSource source, ActionReactionGroup reactions) { }
         private protected virtual void OnHeal(
-            int amount, IStatusEffectSource source, ActionResolution resolution) { }
+            int amount, IStatusEffectSource source, ActionReactionGroup reactions) { }
     }
 }

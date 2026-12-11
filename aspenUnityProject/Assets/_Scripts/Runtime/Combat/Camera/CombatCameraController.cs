@@ -60,8 +60,8 @@ namespace _Scripts.Runtime.Combat
             
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged += OnExamineStateChanged;
 
-            _combatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
-            _combatManager.CombatActionRunner.OnActionResolved += OnActionResolved;
+            _combatManager.ActionRunner.OnActionStarted += OnActionStarted;
+            _combatManager.ActionRunner.OnActionCompleted += OnActionCompleted;
             
             _isSubscribedToCombatEvents = true;
         }
@@ -81,8 +81,8 @@ namespace _Scripts.Runtime.Combat
             
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged -= OnExamineStateChanged;
             
-            _combatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
-            _combatManager.CombatActionRunner.OnActionResolved -= OnActionResolved;
+            _combatManager.ActionRunner.OnActionStarted -= OnActionStarted;
+            _combatManager.ActionRunner.OnActionCompleted -= OnActionCompleted;
             
             _isSubscribedToCombatEvents = false;
         }
@@ -123,11 +123,13 @@ namespace _Scripts.Runtime.Combat
         
         private void OnActionStarted(CombatAction action)
         {
+            if (!action.IsUnitAction)
+                return;
             if(_combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
                 _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
         }
         
-        private void OnActionResolved(CombatAction action)
+        private void OnActionCompleted(CombatAction action)
         {
             if (action is BasicAttackAction attackAction)
             {

@@ -11,11 +11,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
     {
         [SerializeField, Min(0f)] private int _healAmount = 5;
 
-        private protected override void Execute(ActionResolution resolution)
+        private protected override void Execute(ActionReactionGroup reactions)
         {
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit unit in targets)
-                unit.ReceiveHeal(_healAmount, Source, resolution);
+                unit.ReceiveHeal(_healAmount, Source, reactions);
         }
     }
 }

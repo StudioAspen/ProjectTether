@@ -90,8 +90,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             if (onConfirmAction == null || !onConfirmAction.CanStart())
                 return;
 
-            _context.CombatManager.CombatActionRunner.StartAction(onConfirmAction);
-            _stateMachine.ChangeState(_context.ObserveState);
+            _context.CombatManager.ActionRunner.TryStartTurnAction(onConfirmAction);
         }
 
         private void OnCancel(InputAction.CallbackContext context)

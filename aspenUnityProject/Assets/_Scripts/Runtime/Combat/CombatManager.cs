@@ -29,7 +29,7 @@ namespace _Scripts.Runtime.Combat
         public event Action<Unit> OnTurnStarted = delegate { };
         public event Action<Unit> OnTurnEnded = delegate { };
 
-        public readonly CombatActionRunner CombatActionRunner;
+        public readonly CombatActionRunner ActionRunner;
 
         public BattleResult BattleResult { get; private set; } = BattleResult.InProgress;
         public bool IsBattleOver => BattleResult != BattleResult.InProgress;
@@ -89,7 +89,7 @@ namespace _Scripts.Runtime.Combat
             
             TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
 
-            CombatActionRunner = new CombatActionRunner(this);
+            ActionRunner = new CombatActionRunner(this);
         }
 
         public void Dispose()
@@ -100,7 +100,7 @@ namespace _Scripts.Runtime.Combat
             foreach (Unit unit in _allUnits)
                 unit.Dispose();
             
-            CombatActionRunner.Dispose();
+            ActionRunner.Dispose();
         }
 
         /// <summary>
@@ -141,7 +141,7 @@ namespace _Scripts.Runtime.Combat
             if (IsBattleOver)
                 return;
             
-            if (!CombatActionRunner.IsReady)
+            if (!ActionRunner.IsReadyForNewSequence)
                 return;
             
             EndCurrentTurn();
@@ -185,7 +185,7 @@ namespace _Scripts.Runtime.Combat
             if (CurrentTurnUnit == null)
                 return;
 
-            if (!CombatActionRunner.IsReady)
+            if (!ActionRunner.IsReadyForNewSequence)
                 return;
 
             CurrentTurnUnit.EndTurn();

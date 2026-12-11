@@ -32,7 +32,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public override void Update()
         {
-            if (_combatManager.IsBattleOver || !_combatManager.CombatActionRunner.IsReady)
+            if (_combatManager.IsBattleOver || !_combatManager.ActionRunner.IsReadyForNewSequence)
                 return;
 
             if (!_isDeciding)
@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             }
             
-            _combatManager.CombatActionRunner.StartAction(action);
+            _combatManager.ActionRunner.TryStartTurnAction(action);
         }
 
         private static CombatAction GetNextAction(CombatManager combatManager, Unit aiUnit)

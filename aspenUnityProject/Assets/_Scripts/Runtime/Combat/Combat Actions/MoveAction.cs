@@ -22,8 +22,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile)
         {
             if (combatManager == null || unit == null || tile == null ||
-                !ReferenceEquals(unit.CombatManager, combatManager) || unit.Health.IsDead ||
-                unit.Tile == null || !unit.CanMoveToTile(tile))
+                unit.Health.IsDead || unit.Tile == null || !unit.CanMoveToTile(tile))
                 return false;
 
             return unit.Suit?.EquippedClassData?.MoveTargetingStrategy?.IsTileTargetable(unit, tile) == true &&
@@ -33,7 +32,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile, int range, Tile origin = null)
         {
             if (range <= 0 || combatManager == null || unit == null || tile == null ||
-                !ReferenceEquals(unit.CombatManager, combatManager) ||
                 unit.Health.IsDead || unit.Tile == null)
                 return false;
 
@@ -52,21 +50,11 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             return steps > 0 && steps <= range;
         }
 
-        public override void Start()
+        private protected override void OnBeforePresentation()
         {
             Unit.MoveToTile(Tile);
         }
 
-        public override void Resolve()
-        {
-   
-        }
-
-        public override void Complete()
-        {
-            
-        }
-        
         public override string GetLogMessage()
         {
             return $"{Unit.Data.DisplayName} moved to {Tile.GetDisplayName()}";

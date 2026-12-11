@@ -22,13 +22,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// <typeparam name="T">The type of status effect to apply.</typeparam>
         /// <param name="statusEffect">The effect to copy for this application.</param>
         /// <param name="source">The source responsible for applying the effect.</param>
-        /// <param name="resolution">Optional action context for work started during application.</param>
+        /// <param name="reactions">Optional action context for work started during application.</param>
         /// <returns>The initialized runtime copy of the supplied effect.</returns>
-        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source, ActionResolution resolution = null) where T : StatusEffectSO<TOwner>
+        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source, ActionReactionGroup reactions = null) where T : StatusEffectSO<TOwner>
         {
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
             _effects.Add(runtimeInstance);
-            runtimeInstance.Init(_owner, source, resolution);
+            runtimeInstance.Init(_owner, source, reactions);
             
             return runtimeInstance;
         }

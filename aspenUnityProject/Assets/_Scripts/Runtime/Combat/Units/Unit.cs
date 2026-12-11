@@ -62,10 +62,10 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int damage</c>: The amount of damage taken.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the damage.</description></item>
-        /// <item><description><c>ActionResolution resolution</c>: Optional context for reactions to this action.</description></item>
+        /// <item><description><c>ActionReactionGroup reactions</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource, ActionResolution> OnDamageTaken = delegate { };
+        public event Action<int, IStatusEffectSource, ActionReactionGroup> OnDamageTaken = delegate { };
         /// <summary>
         /// Action invoked when the unit heals.
         /// </summary>
@@ -73,10 +73,10 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int amount</c>: The amount healed.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the heal.</description></item>
-        /// <item><description><c>ActionResolution resolution</c>: Optional context for reactions to this action.</description></item>
+        /// <item><description><c>ActionReactionGroup reactions</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource, ActionResolution> OnHeal = delegate { };
+        public event Action<int, IStatusEffectSource, ActionReactionGroup> OnHeal = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -191,7 +191,7 @@ namespace _Scripts.Runtime.Combat.Units
             CombatManager.RegisterUnitDeath(this);
         }
         
-        public void BasicAttack(Unit target, ActionResolution resolution = null)
+        public void BasicAttack(Unit target, ActionReactionGroup reactions = null)
         {
             int damage = DamageCalculator.CalculateAttackDamage(
                 this, 
@@ -199,15 +199,15 @@ namespace _Scripts.Runtime.Combat.Units
                 Suit.EquippedClassData.BasicAttackStatType,
                 Suit.EquippedClassData.BasicAttackElement);
             
-            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement, resolution);
+            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement, reactions);
             OnBasicAttack?.Invoke(damage, target);
         }
 
-        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element, ActionResolution resolution = null)
+        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element, ActionReactionGroup reactions = null)
         {
             if (damage < 0)
             {
-                ReceiveHeal(-damage, source, resolution);
+                ReceiveHeal(-damage, source, reactions);
                 return;
             }
 
@@ -216,12 +216,12 @@ namespace _Scripts.Runtime.Combat.Units
                 if (IsDefending)
                     Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
 
-                OnDamageTaken?.Invoke(actualDamage, source, resolution);
+                OnDamageTaken?.Invoke(actualDamage, source, reactions);
                 CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
             });
         }
 
-        public void ReceiveHeal(int amount, IStatusEffectSource source, ActionResolution resolution = null)
+        public void ReceiveHeal(int amount, IStatusEffectSource source, ActionReactionGroup reactions = null)
         {
             if (amount < 0)
                 return;
@@ -230,7 +230,7 @@ namespace _Scripts.Runtime.Combat.Units
             Health.Heal(amount);
             int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
             
-            OnHeal?.Invoke(actualHeal, source, resolution);
+            OnHeal?.Invoke(actualHeal, source, reactions);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
         }
 

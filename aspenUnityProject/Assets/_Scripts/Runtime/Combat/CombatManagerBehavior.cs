@@ -108,6 +108,7 @@ namespace _Scripts.Runtime.Combat
 
         private void OnDisable()
         {
+            CombatManager?.ActionRunner.Cancel();
             UnsubscribeFromCombatEvents();
         }
 
@@ -172,8 +173,9 @@ namespace _Scripts.Runtime.Combat
 
             CombatManager.OnTurnStarted += OnTurnStarted;
             CombatManager.OnBattleEnded += OnBattleEnded;
-            CombatManager.CombatActionRunner.OnActionStarted += OnActionStarted;
-            CombatManager.CombatActionRunner.OnActionCompleted += OnActionCompleted;
+            CombatManager.ActionRunner.OnActionStarted += OnActionStarted;
+            CombatManager.ActionRunner.OnSequenceStarting += OnSequenceStarting;
+            CombatManager.ActionRunner.OnSequenceCompleted += OnSequenceCompleted;
         }
 
         private void UnsubscribeFromCombatEvents()
@@ -183,8 +185,9 @@ namespace _Scripts.Runtime.Combat
             
             CombatManager.OnTurnStarted -= OnTurnStarted;
             CombatManager.OnBattleEnded -= OnBattleEnded;
-            CombatManager.CombatActionRunner.OnActionStarted -= OnActionStarted;
-            CombatManager.CombatActionRunner.OnActionCompleted -= OnActionCompleted;
+            CombatManager.ActionRunner.OnActionStarted -= OnActionStarted;
+            CombatManager.ActionRunner.OnSequenceStarting -= OnSequenceStarting;
+            CombatManager.ActionRunner.OnSequenceCompleted -= OnSequenceCompleted;
         }
 
         private void StartBattle()
@@ -216,7 +219,7 @@ namespace _Scripts.Runtime.Combat
 
         private void RouteCurrentTurn()
         {
-            if (CombatManager == null || CombatManager.IsBattleOver)
+            if (CombatManager == null || CombatManager.IsBattleOver || !CombatManager.ActionRunner.IsReadyForNewSequence)
                 return;
             
             Unit unit = CombatManager.CurrentTurnUnit;
@@ -231,7 +234,9 @@ namespace _Scripts.Runtime.Combat
         
         private void OnActionStarted(CombatAction action)
         {
-            if (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
+            if (!action.IsUnitAction ||
+                !_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior) ||
+                unitBehavior == null || !unitBehavior.isActiveAndEnabled)
                 return;
             
             if (action is MoveAction moveAction)
@@ -244,12 +249,19 @@ namespace _Scripts.Runtime.Combat
                 unitBehavior.OnAbilityActionStarted(abilityAction);
         }
 
-        private void OnActionCompleted(CombatAction action)
+        private void OnSequenceStarting(CombatAction action)
+        {
+            StateMachine.ChangeState(ObserveState);
+        }
+
+        private void OnSequenceCompleted(CombatAction action)
         {
             if (StateMachine.CurrentState == BattleOverState)
                 return;
             
-            RouteCurrentTurn();
+            // Turn-ending sequences are routed by OnTurnStarted after the entire queue drains.
+            if (!action.EndsTurn && ReferenceEquals(CombatManager.CurrentTurnUnit, action.Unit))
+                RouteCurrentTurn();
         }
 
         private void OnWin()

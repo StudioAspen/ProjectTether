@@ -5,13 +5,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects
     public abstract class OneShotStatusEffect<TOwner> : 
         StatusEffectSO<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
-        private protected override void OnApply(ActionResolution resolution)
+        private protected override void OnApply(ActionReactionGroup reactions)
         {
-            Execute(resolution);
+            Execute(reactions);
             RemoveSelfFromOwner();
         }
         
-        private protected abstract void Execute(ActionResolution resolution);
+        private protected abstract void Execute(ActionReactionGroup reactions);
 
         public override void OnRemove()
         {

@@ -67,6 +67,7 @@ namespace _Scripts.Runtime.Combat.Units
             Action interrupt = _interruptAnimation;
             _interruptAnimation = null;
             interrupt?.Invoke();
+            transform.DOKill();
         }
 
         private void SubscribeToUnitEvents()
@@ -101,7 +102,8 @@ namespace _Scripts.Runtime.Combat.Units
             _subscribedToCombatActions = false;
         }
 
-        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null, Action onInterruptedAction = null)
+        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null,
+            Action onInterruptedAction = null)
         {
             Action interruptPrevious = _interruptAnimation;
             bool finished = false;
@@ -132,7 +134,8 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void PlayCurrentAnimation(Action onCompleteAction = null)
         {
-            if (!_animations.TryGetValue(_currentAnimationState, out ClipTransition clip) ||
+            if (!isActiveAndEnabled || _animator == null ||
+                !_animations.TryGetValue(_currentAnimationState, out ClipTransition clip) ||
                 clip == null || clip.Clip == null)
             {
                 Debug.LogWarning($"Animation for {_currentAnimationState} is missing on {name}, skipping animation", this);
@@ -141,7 +144,10 @@ namespace _Scripts.Runtime.Combat.Units
             }
             
             AnimancerState state = _animator.Play(clip, 0.1f);
-            state.Events(this).OnEnd = onCompleteAction;
+            AnimancerEvent.Sequence events = state.Events(this);
+            // Restore authored events so replaying a clip cannot retain callbacks from an earlier action.
+            events.CopyFrom(clip.Events);
+            events.OnEnd = onCompleteAction;
         }
         
         private void OnTurnStart()
@@ -156,106 +162,122 @@ namespace _Scripts.Runtime.Combat.Units
         
         public void OnMoveActionStarted(MoveAction moveAction)
         {
-            ChangeAnimationState(AnimationState.Move);
-            
-            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveAction.Tile];
-            Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
-            
-            Vector3 destination = targetTileBehavior.transform.position;
-            if (targetTileSpawnPoint != null)
+            moveAction.RegisterPresentation(completeAction =>
             {
-                destination = targetTileSpawnPoint.position;
-                targetTileBehavior.FillUnitSpawnPoint(targetTileSpawnPoint, this);
-            }
-            
-            TileBehavior.FreeUnitFromSpawnPoint(this);
-            TileBehavior = targetTileBehavior;
+                ChangeAnimationState(AnimationState.Move);
 
-            float moveDuration = TileBehavior.CombatManagerBehavior.UnitMoveDuration;
-            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
-            
-            transform.DOKill();
-            transform.DORotateQuaternion(
-                Quaternion.LookRotation(destination - transform.position, Vector3.up), 
-                rotateDuration);
-            transform.DOMove(destination, moveDuration).OnComplete(() =>
-            {
-                ChangeAnimationState(AnimationState.Idle);
-                
-                transform.SetParent(targetTileBehavior.transform);
-                
-                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(moveAction);
+                TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveAction.Tile];
+                Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
+
+                Vector3 destination = targetTileBehavior.transform.position;
+                if (targetTileSpawnPoint != null)
+                {
+                    destination = targetTileSpawnPoint.position;
+                    targetTileBehavior.FillUnitSpawnPoint(targetTileSpawnPoint, this);
+                }
+
+                TileBehavior.FreeUnitFromSpawnPoint(this);
+                TileBehavior = targetTileBehavior;
+
+                float moveDuration = TileBehavior.CombatManagerBehavior.UnitMoveDuration;
+                float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+
+                transform.DOKill();
+                transform.DORotateQuaternion(
+                    Quaternion.LookRotation(destination - transform.position, Vector3.up), rotateDuration);
+                transform.DOMove(destination, moveDuration).OnComplete(() =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    transform.SetParent(targetTileBehavior.transform);
+                    completeAction.Invoke();
+                }).OnKill(() => completeAction.Invoke());
             });
         }
         
         public void OnBasicAttackActionStarted(BasicAttackAction basicAttackAction)
         {
-            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
-            
-            transform.DOKill();
-            transform.DORotateQuaternion(
-                Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[basicAttackAction.Tile].transform.position - transform.position, Vector3.up), 
-                rotateDuration);
-            
-            ChangeAnimationState(AnimationState.Attack, () =>
+            basicAttackAction.RegisterPresentation(completeAction =>
             {
-                ChangeAnimationState(AnimationState.Idle);
-                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(basicAttackAction);
+                float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+                transform.DOKill();
+                transform.DORotateQuaternion(
+                    Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[basicAttackAction.Tile].transform.position - transform.position, Vector3.up),
+                    rotateDuration);
+
+                ChangeAnimationState(AnimationState.Attack, () =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    completeAction.Invoke();
+                }, onInterruptedAction: completeAction);
             });
         }
 
         public void OnDefendActionStarted(DefendAction defendAction)
         {
-            ChangeAnimationState(AnimationState.Defend, () =>
+            defendAction.RegisterPresentation(completeAction =>
             {
-                ChangeAnimationState(AnimationState.Idle);
-                
-                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(defendAction);
+                ChangeAnimationState(AnimationState.Defend, () =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    completeAction.Invoke();
+                }, onInterruptedAction: completeAction);
             });
         }
         
         public void OnAbilityActionStarted(AbilityAction abilityAction)
         {
-            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
-            
-            transform.DOKill();
-            transform.DORotateQuaternion(
-                Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[abilityAction.Tile].transform.position - transform.position, Vector3.up), 
-                rotateDuration);
-            
-            ChangeAnimationState(AnimationState.CastAbility, () =>
+            abilityAction.RegisterPresentation(completeAction =>
             {
-                ChangeAnimationState(AnimationState.Idle);
-                Unit.CombatManager.CombatActionRunner.ResolvePendingAction(abilityAction);
+                float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+                transform.DOKill();
+                transform.DORotateQuaternion(
+                    Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[abilityAction.Tile].transform.position - transform.position, Vector3.up),
+                    rotateDuration);
+
+                ChangeAnimationState(AnimationState.CastAbility, () =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    completeAction.Invoke();
+                }, onInterruptedAction: completeAction);
             });
         }
 
-        public void OnDamageTaken(int damage, IStatusEffectSource source, ActionResolution resolution)
+        public void OnDamageTaken(int damage, IStatusEffectSource source, ActionReactionGroup reactions)
         {
-            Action reportCompleteAction = resolution?.Register();
-            
-            if (Unit.Health.IsDead)
+            PlayReaction(reactions, completeAction =>
             {
-                OnDeath(reportCompleteAction);
-                return;
-            }
-            
-            ChangeAnimationState(AnimationState.OnHit, () =>
-            {
-                ChangeAnimationState(AnimationState.Idle);
-                reportCompleteAction?.Invoke();
-            }, onInterruptedAction: reportCompleteAction);
+                if (Unit.Health.IsDead)
+                {
+                    OnDeath(completeAction);
+                    return;
+                }
+
+                ChangeAnimationState(AnimationState.OnHit, () =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    completeAction?.Invoke();
+                }, onInterruptedAction: completeAction);
+            });
         }
         
-        private void OnHeal(int amount, IStatusEffectSource source, ActionResolution resolution)
+        private void OnHeal(int amount, IStatusEffectSource source, ActionReactionGroup reactions)
         {
-            Action reportCompleteAction = resolution?.Register();
-            
-            ChangeAnimationState(AnimationState.OnHeal, () =>
+            PlayReaction(reactions, completeAction =>
             {
-                ChangeAnimationState(AnimationState.Idle);
-                reportCompleteAction?.Invoke();
-            }, onInterruptedAction: reportCompleteAction);
+                ChangeAnimationState(AnimationState.OnHeal, () =>
+                {
+                    ChangeAnimationState(AnimationState.Idle);
+                    completeAction?.Invoke();
+                }, onInterruptedAction: completeAction);
+            });
+        }
+
+        private static void PlayReaction(ActionReactionGroup reactions, Action<Action> startReactionAnimation)
+        {
+            if (reactions != null)
+                reactions.Join(new CallbackCombatAction(startReactionAnimation));
+            else
+                startReactionAnimation.Invoke(null);
         }
 
         private void OnDeath(Action onCompleteAction = null)

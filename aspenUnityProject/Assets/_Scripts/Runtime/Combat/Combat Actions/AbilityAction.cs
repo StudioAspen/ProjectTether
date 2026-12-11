@@ -25,7 +25,6 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public static bool CanStart(CombatManager combatManager, Unit unit, Tile tile, AbilitySO ability)
         {
             if (ability == null || combatManager == null || unit == null || tile == null ||
-                !ReferenceEquals(unit.CombatManager, combatManager) ||
                 unit.Health.IsDead || unit.IsStunned || unit.Tile == null)
                 return false;
 
@@ -41,11 +40,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             return ability.TargetingStrategy?.IsTileTargetable(unit, tile) == true;
         }
 
-        public override void Start()
-        {
-        }
-
-        public override void Resolve()
+        private protected override void ApplyEffects()
         {
             if (Unit == null || Tile == null)
                 return;
@@ -54,14 +49,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
                 return;
 
             foreach (var tileEffect in Ability.TileEffects)
-                Tile.StatusEffects.ApplyStatusEffect(tileEffect, Unit, Resolution);
+                Tile.StatusEffects.ApplyStatusEffect(tileEffect, Unit, Reactions);
 
             foreach (var unitEffect in Ability.SelfUnitEffects)
-                Unit.StatusEffects.ApplyStatusEffect(unitEffect, Unit, Resolution);
-        }
-
-        public override void Complete()
-        {
+                Unit.StatusEffects.ApplyStatusEffect(unitEffect, Unit, Reactions);
         }
         
         public override string GetLogMessage()

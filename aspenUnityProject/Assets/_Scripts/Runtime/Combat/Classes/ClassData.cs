@@ -15,8 +15,11 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField] public AttackStatType BasicAttackStatType { get; private set; }
         [field: SerializeField] public Element BasicAttackElement { get; private set; }
         [field: SerializeReference] public TileTargetingStrategy BasicAttackTargetingStrategy { get; private set; } = new RangeTargetingStrategy();
+        [field: SerializeField, Min(0)] public int OnBasicAttackEnergyRegen { get; private set; } = 1;
+        
         [field: SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy();
         [field: SerializeField, Min(1f)] public float DefendSpeedMultiplier { get; private set; } = 1.2f;
+        [field: SerializeField, Min(0)] public int OnDefendHitEnergyRegen { get; private set; } = 1;
         
         [SerializeField, SerializedDictionary("Stat", "Tier",
              AllowAdd = false,

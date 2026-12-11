@@ -45,6 +45,8 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             var targets = new List<Unit>(Tile.Units); // Units may be removed on death.
             foreach (Unit targetUnit in targets)
                 Unit.BasicAttack(targetUnit, Resolution);
+
+            Unit.Suit.RegenerateEnergy(Unit.Suit.EquippedClassData.OnBasicAttackEnergyRegen);
         }
 
         public override void Complete()

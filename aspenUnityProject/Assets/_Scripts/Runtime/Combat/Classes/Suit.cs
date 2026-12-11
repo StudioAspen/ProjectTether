@@ -222,9 +222,20 @@ namespace _Scripts.Runtime.Combat.Classes
             _equippedPassiveEffectInstances.Clear();
         }
 
-        public void RefillEnergy()
+        public void RefillEnergyToMax()
         {
             CurrentEnergy = MaxEnergy.GetIntValue();
+        }
+
+        public void RegenerateEnergy(int amount)
+        {
+            if (amount <= 0)
+                return;
+            
+            if (CurrentEnergy >= MaxEnergy.GetIntValue())
+                return;
+            
+            CurrentEnergy = Mathf.Clamp(CurrentEnergy + amount, 0, MaxEnergy.GetIntValue());
         }
         
         public bool CanUseAbility(AbilitySO ability)

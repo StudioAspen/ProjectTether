@@ -16,37 +16,15 @@ MonoBehaviour:
   <EnergyCost>k__BackingField: 1
   <CapacityCost>k__BackingField: 1
   <TargetingStrategy>k__BackingField:
-    rid: 7774125794383888532
+    rid: 7774125794383888586
   _tileEffects:
   - {fileID: 11400000, guid: f397abf841242e747a312f9738f3b8dd, type: 2}
   _selfUnitEffects: []
   references:
     version: 2
     RefIds:
-    - rid: 7774125794383888532
-      type: {class: LineTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+    - rid: 7774125794383888586
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 2
-        _directionRanges:
-          _serializedList:
-          - Key: 0
-            Value: 0
-          - Key: 1
-            Value: 1
-          - Key: 2
-            Value: 2
-          - Key: 3
-            Value: 3
-          - Key: 4
-            Value: 2
-          - Key: 5
-            Value: 1
-          _enumKeyNames:
-          - SE
-          - SW
-          - W
-          - NW
-          - NE
-          - E
-          _enumKeyValues: 000000000100000002000000030000000400000005000000
-          _autoPopulateEnum: 1
+        _range: 3

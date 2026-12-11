@@ -66,5 +66,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         {
             
         }
+        
+        public override string GetLogMessage()
+        {
+            return $"{Unit.Data.DisplayName} moved to {Tile.GetDisplayName()}";
+        }
     }
 }

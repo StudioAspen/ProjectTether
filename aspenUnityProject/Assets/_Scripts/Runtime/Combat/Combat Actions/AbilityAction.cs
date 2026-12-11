@@ -53,5 +53,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public override void Complete()
         {
         }
+        
+        public override string GetLogMessage()
+        {
+            return $"{Unit.Data.DisplayName} casted {Ability.DisplayName} on {Tile.GetDisplayName()}";
+        }
     }
 }

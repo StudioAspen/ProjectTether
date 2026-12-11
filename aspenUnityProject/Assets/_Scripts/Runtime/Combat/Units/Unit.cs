@@ -234,5 +234,10 @@ namespace _Scripts.Runtime.Combat.Units
             OnHeal?.Invoke(actualHeal, source, resolution);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
         }
+
+        public string GetDisplayName()
+        {
+            return Data.DisplayName;
+        }
     }
 }

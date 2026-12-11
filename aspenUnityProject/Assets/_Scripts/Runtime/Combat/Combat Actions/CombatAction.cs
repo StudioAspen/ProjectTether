@@ -1,3 +1,4 @@
+using _Scripts.Runtime.Combat.UI;
 using _Scripts.Runtime.Combat.Units;
 
 namespace _Scripts.Runtime.Combat.Combat_Actions
@@ -23,5 +24,10 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
         public abstract void Resolve();
 
         public abstract void Complete();
+
+        public virtual string GetLogMessage()
+        {
+            return $"{Unit.Data.DisplayName} performed a {GetType()}";
+        }
     }
 }

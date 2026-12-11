@@ -166,5 +166,10 @@ namespace _Scripts.Runtime.Combat.Tiles
                 _terrainEffectInstances.Add(effectInstance);
             }
         }
+
+        public string GetDisplayName()
+        {
+            return $"Tile {CubeCoordinates}";
+        }
     }
 }

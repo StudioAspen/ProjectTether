@@ -187,4 +187,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.UI.CombatLogUI
   _debugText: {fileID: 5834820227806992823}
-  _textVisibilityDuration: 2
+  _textVisibilityDuration: 1
+  _textFadeDuration: 0.5

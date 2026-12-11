@@ -12,7 +12,8 @@ namespace _Scripts.Runtime.Combat.UI
     public class CombatLogUI : CombatUI
     {
         [SerializeField, Required] private TMP_Text _debugText;
-        [SerializeField, Min(0f)] private float _textVisibilityDuration = 2f;
+        [SerializeField, Min(0f)] private float _textVisibilityDuration = 1.5f;
+        [SerializeField, Min(0f)] private float _textFadeDuration = 1f;
         
         private protected override void SubscribeToEvents()
         {
@@ -38,7 +39,10 @@ namespace _Scripts.Runtime.Combat.UI
 
             _debugText.DOKill();
             _debugText.alpha = 1f;
-            _debugText.DOFade(0, _textVisibilityDuration);
+            DOVirtual.DelayedCall(_textVisibilityDuration, () =>
+            {
+                _debugText.DOFade(0f, _textFadeDuration);
+            }).SetId(_debugText);
         }
         
         private void OnActionStarted(CombatAction action)

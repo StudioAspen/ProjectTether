@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
-using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -252,24 +250,13 @@ namespace _Scripts.Runtime.Combat.Classes
             return true;
         }
 
-        public void CastAbility(AbilitySO ability, Unit caster, Tile targetTile, ActionResolution resolution = null)
+        public bool TryConsumeAbilityCost(AbilitySO ability)
         {
-            if (caster == null || targetTile == null)
-                return;
-
-            if (!ReferenceEquals(caster.Suit, this))
-                return;
-            
             if (!CanUseAbility(ability))
-                return;
-            
-            foreach (var tileEffect in ability.TileEffects)
-                targetTile.StatusEffects.ApplyStatusEffect(tileEffect, caster, resolution);
-            
-            foreach (var unitEffect in ability.SelfUnitEffects)
-                caster.StatusEffects.ApplyStatusEffect(unitEffect, caster, resolution);
+                return false;
             
             CurrentEnergy = Mathf.Clamp(CurrentEnergy - ability.EnergyCost, 0, MaxEnergy.GetIntValue());
+            return true;
         }
     }
 }

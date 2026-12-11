@@ -47,7 +47,17 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public override void Resolve()
         {
-            Unit.Suit.CastAbility(Ability, Unit, Tile, Resolution);
+            if (Unit == null || Tile == null)
+                return;
+
+            if (!Unit.Suit.TryConsumeAbilityCost(Ability))
+                return;
+
+            foreach (var tileEffect in Ability.TileEffects)
+                Tile.StatusEffects.ApplyStatusEffect(tileEffect, Unit, Resolution);
+
+            foreach (var unitEffect in Ability.SelfUnitEffects)
+                Unit.StatusEffects.ApplyStatusEffect(unitEffect, Unit, Resolution);
         }
 
         public override void Complete()

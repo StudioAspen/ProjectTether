@@ -28,8 +28,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             Owner = owner;
             Source = source;
             
+            OnInit();
             OnApply(resolution);
         }
+
+        private protected virtual void OnInit() { }
         
         // The context belongs to this application, not to later persistent-effect ticks.
         private protected abstract void OnApply(ActionResolution resolution);

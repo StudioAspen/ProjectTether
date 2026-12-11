@@ -90,9 +90,6 @@ namespace _Scripts.Runtime.Combat.Units
                 _stats[stat] = new BuffableFloat(baseValue);
             }
             
-            Health = new Health(_stats[Stat.HP]);
-            Health.OnDeath += OnDeath;
-
             StatusEffects = new StatusEffectContainer<Unit>(this);
 
             if (Data.IsPlayerControlled)
@@ -114,6 +111,10 @@ namespace _Scripts.Runtime.Combat.Units
             }
             Suit.RefillEnergyToMax();
             Suit.ApplyToUnit(this);
+
+            // Initialize health after the suit has applied its max HP modifiers.
+            Health = new Health(_stats[Stat.HP]);
+            Health.OnDeath += OnDeath;
             
             ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
         }

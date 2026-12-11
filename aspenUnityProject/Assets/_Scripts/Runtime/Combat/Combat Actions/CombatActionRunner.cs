@@ -44,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
             
             if (CurrentState != State.Ready)
             {
-                Debug.LogWarning($"Failed to start action, {_pendingAction.GetType()} is in progress");
+                Debug.LogWarning($"Failed to start action, {_pendingAction.GetType().Name} is in progress");
                 return;
             }
             

@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Combat_Actions
 
         public virtual string GetLogMessage()
         {
-            return $"{Unit.Data.DisplayName} performed a {GetType()}";
+            return $"{Unit.Data.DisplayName} performed a {GetType().Name}";
         }
     }
 }

@@ -39,6 +39,8 @@ namespace _Scripts.Runtime.Combat.UI
                     _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AbilitySelectionState);
                 });
             }
+            
+            Menu.ChangeCurrentSelectedObject(_abilityButtons[0]);
         }
 
         public void DestroyAbilityButtons()

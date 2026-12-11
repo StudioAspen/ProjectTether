@@ -52,6 +52,10 @@ namespace _Scripts.Runtime.Combat.UI
         
         private void OnUnitDamaged(IStatusEffectSource source, Unit unit, int damage)
         {
+            // Death is raised before damage, so preserve the death message on lethal hits.
+            if (unit.Health.IsDead)
+                return;
+
             Log($"{unit.Data.DisplayName} took {damage} damage from {source.GetDisplayName()}");
         }
 

@@ -21,10 +21,12 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Takes damage and handles death if current health drops to 0 or lower
+        /// Applies damage, notifies damage listeners, then raises death on a lethal hit.
+        /// IsDead is updated before notifications so listeners can detect lethal damage.
         /// </summary>
         /// <param name="damage">The damage to take</param>
-        public void TakeDamage(int damage)
+        /// <param name="onDamageApplied">Receives actual damage taken before death is raised.</param>
+        public void TakeDamage(int damage, Action<int> onDamageApplied = null)
         {
             if (IsDead)
                 return;
@@ -32,13 +34,16 @@ namespace _Scripts.Runtime.Combat
             if (damage < 0)
                 return;
             
+            int previousHealth = CurrentValue;
             CurrentValue = Mathf.Clamp(CurrentValue - damage, 0, MaxValue.GetIntValue());
+            int actualDamage = Mathf.Max(0, previousHealth - CurrentValue);
+            bool died = CurrentValue <= 0;
+            IsDead = died;
+
             OnDamaged?.Invoke(damage);
-            if (CurrentValue <= 0)
-            {
-                IsDead = true;
+            onDamageApplied?.Invoke(actualDamage);
+            if (died)
                 OnDeath?.Invoke();
-            }
         }
 
         /// <summary>

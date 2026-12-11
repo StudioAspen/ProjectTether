@@ -211,15 +211,14 @@ namespace _Scripts.Runtime.Combat.Units
                 return;
             }
 
-            int previousHealth = Health.CurrentValue;
-            Health.TakeDamage(damage);
-            int actualDamage = Mathf.Max(0, previousHealth - Health.CurrentValue);
-            
-            if (IsDefending)
-                Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
-            
-            OnDamageTaken?.Invoke(actualDamage, source, resolution);
-            CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
+            Health.TakeDamage(damage, actualDamage =>
+            {
+                if (IsDefending)
+                    Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
+
+                OnDamageTaken?.Invoke(actualDamage, source, resolution);
+                CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
+            });
         }
 
         public void ReceiveHeal(int amount, IStatusEffectSource source, ActionResolution resolution = null)

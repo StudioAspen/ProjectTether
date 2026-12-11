@@ -134,6 +134,11 @@ namespace _Scripts.Runtime.Combat
                 if(_combatManagerBehavior.TileBehaviors.TryGetValue(attackAction.Tile, out TileBehavior tileBehavior))
                     _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
             }
+            else if (action is AbilityAction abilityAction)
+            {
+                if(_combatManagerBehavior.TileBehaviors.TryGetValue(abilityAction.Tile, out TileBehavior tileBehavior))
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+            }
         }
     }
 }

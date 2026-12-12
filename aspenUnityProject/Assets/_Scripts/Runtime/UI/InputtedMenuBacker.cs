@@ -34,7 +34,7 @@ namespace _Scripts.Runtime.UI
                 return;
             }
             
-            if(Menu.CurrentActiveMenu == _menu)
+            if(_menu.IsCurrentActiveMenu())
                 _menu.BackOrClose();
         }
     }

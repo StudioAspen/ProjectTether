@@ -32,6 +32,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             base.Exit();
             
             SetExamineState(false);
+
+            // Tile selection disables UI input, restore it when leaving Examine
+            if (InputManager.Instance != null)
+                InputManager.Instance.Actions.UI.Enable();
             
             if(GameManager.Instance != null)
                 GameManager.Instance.OnGameStateChanged -= GameManager_OnGameStateChanged;

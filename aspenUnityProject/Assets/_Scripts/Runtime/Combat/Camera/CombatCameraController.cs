@@ -1,4 +1,3 @@
-using System;
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
@@ -10,82 +9,29 @@ using _Scripts.Runtime.State_Machine;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Camera
 {
     /// <summary>
     /// Reads combat state to choose a view without adding camera logic to combat systems.
     /// </summary>
-    public class CombatCameraController : MonoBehaviour
+    public class CombatCameraController : CombatPresenter
     {
-        private CombatManagerBehavior _combatManagerBehavior;
         [SerializeField, Required] private CombatCameraRig _combatCameraRig;
 
-        private CombatManager _combatManager;
-        private StateMachine<CombatManagerBehavior> _behaviorStateMachine;
-        
-        private bool _isSubscribedToCombatEvents;
-
-        private void Awake()
+        private protected override void SubscribeToEvents()
         {
-            _combatManagerBehavior = FindAnyObjectByType<CombatManagerBehavior>();
-        }
-
-        private void Start()
-        {
-            SubscribeToCombatEvents();
-        }
-
-        private void OnEnable()
-        {
-            SubscribeToCombatEvents();
-        }
-
-        private void OnDisable()
-        {
-            UnsubscribeFromCombatEvents();
-        }
-
-        private void SubscribeToCombatEvents()
-        {
-            if (_isSubscribedToCombatEvents)
-                return;
-
-            _combatManager = _combatManagerBehavior.CombatManager;
-            if (_combatManager == null)
-                return;
-            
-            _behaviorStateMachine = _combatManagerBehavior.StateMachine;
-            if (_behaviorStateMachine == null)
-                return;
-            
-            _behaviorStateMachine.OnStateChanged += OnBehaviorStateChanged;
-            OnBehaviorStateChanged(_behaviorStateMachine.CurrentState);
-            
+            _combatManagerBehavior.StateMachine.OnStateChanged += OnBehaviorStateChanged;
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged += OnExamineStateChanged;
-
             _combatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
-            
-            _isSubscribedToCombatEvents = true;
+
+            OnBehaviorStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
         }
 
-        private void UnsubscribeFromCombatEvents()
+        private protected override void UnsubscribeToEvents()
         {
-            if (!_isSubscribedToCombatEvents)
-                return;
-            
-            if (_combatManager == null)
-                return;
-            
-            if (_behaviorStateMachine == null)
-                return;
-            
-            _behaviorStateMachine.OnStateChanged -= OnBehaviorStateChanged;
-            
+            _combatManagerBehavior.StateMachine.OnStateChanged -= OnBehaviorStateChanged;
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged -= OnExamineStateChanged;
-            
             _combatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
-            
-            _isSubscribedToCombatEvents = false;
         }
 
         private void OnBehaviorStateChanged(State<CombatManagerBehavior> newState)

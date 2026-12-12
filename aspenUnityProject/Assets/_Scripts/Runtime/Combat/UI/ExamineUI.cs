@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class ExamineUI : CombatUI
+    public class ExamineUI : CombatPresenter
     {
         [SerializeField, Required] private Menu _tileInfoMenu;
         [SerializeField, Required] private TileInfoUI _tileInfoUI;
@@ -18,12 +18,13 @@ namespace _Scripts.Runtime.Combat.UI
         private protected override void SubscribeToEvents()
         {
             _combatManagerBehavior.StateMachine.OnStateChanged += CombatManagerBehavior_OnStateChanged;
-            CombatManagerBehavior_OnStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
 
             _combatManagerBehavior.ExamineSelectionState.OnTileSelected += OnTileSelected;
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged += OnExamineStateChanged;
 
             InputManager.Instance.Actions.UI.Back.performed += Input_OnBack;
+
+            CombatManagerBehavior_OnStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
         }
 
         private protected override void UnsubscribeToEvents()

@@ -8,60 +8,20 @@ using UnityEngine.VFX;
 namespace _Scripts.Runtime.VFX
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(CombatManagerBehavior))]
-    public class CombatVfxManager : MonoBehaviour
+    public class CombatVfxManager : CombatPresenter
     {
         [SerializeField, Required] private VisualEffect _onHitVfxPrefab;
 
-        private CombatManagerBehavior _combatManagerBehavior;
-        private CombatManager _combatManager;
-        private bool _isSubscribedToCombatEvents;
-
-        private void Awake()
+        private protected override void SubscribeToEvents()
         {
-            _combatManagerBehavior = GetComponent<CombatManagerBehavior>();
-        }
-
-        private void Start()
-        {
-            SubscribeToCombatEvents();
-        }
-
-        private void OnEnable()
-        {
-            SubscribeToCombatEvents();
-        }
-
-        private void OnDisable()
-        {
-            UnsubscribeFromCombatEvents();
-        }
-
-        private void SubscribeToCombatEvents()
-        {
-            if (_isSubscribedToCombatEvents)
-                return;
-
-            _combatManager = _combatManagerBehavior.CombatManager;
-            if (_combatManager == null)
-                return;
-
             _combatManager.OnUnitDamaged += OnUnitDamaged;
             _combatManager.OnUnitHealed += OnUnitHealed;
-            _isSubscribedToCombatEvents = true;
         }
 
-        private void UnsubscribeFromCombatEvents()
+        private protected override void UnsubscribeToEvents()
         {
-            if (!_isSubscribedToCombatEvents)
-                return;
-
-            if (_combatManager == null)
-                return;
-
             _combatManager.OnUnitDamaged -= OnUnitDamaged;
             _combatManager.OnUnitHealed -= OnUnitHealed;
-            _isSubscribedToCombatEvents = false;
         }
 
         private void OnUnitDamaged(IStatusEffectSource source, Unit unit, int damage)

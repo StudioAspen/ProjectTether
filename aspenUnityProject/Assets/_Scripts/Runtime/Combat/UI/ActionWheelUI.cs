@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class ActionWheelUI : CombatUI
+    public class ActionWheelUI : CombatPresenter
     {
         private bool _canAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
         private bool _canMove => _canAct && _combatManager.CurrentTurnUnit.CanMove;

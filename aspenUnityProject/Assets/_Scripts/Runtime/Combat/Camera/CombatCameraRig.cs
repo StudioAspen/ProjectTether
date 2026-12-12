@@ -2,7 +2,7 @@ using Sirenix.OdinInspector;
 using Unity.Cinemachine;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat
+namespace _Scripts.Runtime.Combat.Camera
 {
     /// <summary>
     /// Owns three Cinemachine cameras without knowing about combat state or actions.
@@ -17,7 +17,7 @@ namespace _Scripts.Runtime.Combat
             FollowUnit
         }
 
-        private CinemachineBrain _brain => Camera.main.GetComponent<CinemachineBrain>();
+        private CinemachineBrain _brain => UnityEngine.Camera.main.GetComponent<CinemachineBrain>();
         
         [SerializeField, Required] private CinemachineCamera _birdsEyeCamera;
         [SerializeField, Required] private CinemachineCamera _tileCamera;

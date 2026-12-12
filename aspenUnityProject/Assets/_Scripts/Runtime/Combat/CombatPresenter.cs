@@ -1,66 +1,43 @@
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat.UI
+namespace _Scripts.Runtime.Combat
 {
-    public abstract class CombatUI : MonoBehaviour
+    public abstract class CombatPresenter : MonoBehaviour
     {
         private protected CombatManagerBehavior _combatManagerBehavior;
         private protected CombatManager _combatManager;
         
         private bool _isSubscribedToCombatEvents;
 
-        private void Awake()
+        public void Init(CombatManagerBehavior combatManagerBehavior)
         {
-            _combatManagerBehavior = FindAnyObjectByType<CombatManagerBehavior>();
+            TryUnsubscribe();
+
+            _combatManagerBehavior = combatManagerBehavior;
+            _combatManager = _combatManagerBehavior.CombatManager;
             
-            OnAwake();
+            OnInit();
+            TrySubscribe();
         }
 
-        private protected virtual void OnAwake()
+        private protected virtual void OnInit()
         {
             
         }
         
-        private void Start()
-        {
-            _combatManager = _combatManagerBehavior.CombatManager;
-            TrySubscribe();
-            
-            OnStart();
-        }
-
-        private protected virtual void OnStart()
-        {
-            
-        }
-
         private void OnEnable()
         {
             TrySubscribe();
-
-            OnOnEnable();
-        }
-        
-        private protected virtual void OnOnEnable()
-        {
-            
         }
         
         private void OnDisable()
         {
             TryUnsubscribe();
-
-            OnOnDisable();
-        }
-        
-        private protected virtual void OnOnDisable()
-        {
-            
         }
 
         private void TrySubscribe()
         {
-            if (_isSubscribedToCombatEvents)
+            if (_isSubscribedToCombatEvents || !isActiveAndEnabled)
                 return;
 
             if (_combatManagerBehavior == null)
@@ -69,8 +46,9 @@ namespace _Scripts.Runtime.Combat.UI
             if (_combatManager == null)
                 return;
             
-            SubscribeToEvents();
+            // A subscription hook can hide its own panel and trigger OnDisable.
             _isSubscribedToCombatEvents = true;
+            SubscribeToEvents();
         }
 
         private void TryUnsubscribe()
@@ -78,14 +56,8 @@ namespace _Scripts.Runtime.Combat.UI
             if (!_isSubscribedToCombatEvents)
                 return;
 
-            if (_combatManagerBehavior == null)
-                return;
-            
-            if (_combatManager == null)
-                return;
-            
-            UnsubscribeToEvents();
             _isSubscribedToCombatEvents = false;
+            UnsubscribeToEvents();
         }
 
         private protected virtual void SubscribeToEvents()

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class AbilitySelectUI : CombatUI
+    public class AbilitySelectUI : CombatPresenter
     {
         [SerializeField, Required] private Menu _menu;
         [SerializeField, Required] private Transform _abilityButtonsParent;

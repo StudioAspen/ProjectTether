@@ -97,6 +97,7 @@ namespace _Scripts.Runtime.Combat
 
         private void Start()
         {
+            InitPresenters();
             StartBattle();
         }
 
@@ -163,6 +164,13 @@ namespace _Scripts.Runtime.Combat
                     tileBehavior.FillUnitSpawnPoint(spawnPoint, spawnedUnit);
                 }
             }
+        }
+
+        private void InitPresenters()
+        {
+            var presenters = FindObjectsByType<CombatPresenter>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var presenter in presenters)
+                presenter.Init(this);
         }
 
         private void SubscribeToCombatEvents()

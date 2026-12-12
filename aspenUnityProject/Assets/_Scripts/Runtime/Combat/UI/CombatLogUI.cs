@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.UI
 {
-    public class CombatLogUI : CombatUI
+    public class CombatLogUI : CombatPresenter
     {
         [SerializeField, Required] private TMP_Text _debugText;
         [SerializeField, Min(0f)] private float _textVisibilityDuration = 1.5f;

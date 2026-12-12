@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.Encounter;
@@ -54,6 +55,8 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
 
         [Header("Debug")]
+        [ShowInInspector, ReadOnly]
+        private List<string> _combatStateStack => CombatManager == null ? new List<string>() : CombatManager.StateStack.Select(state => state.GetType().Name).ToList();
         [ShowInInspector] private string _currentStateName => StateMachine?.CurrentState?.GetType().Name ?? "None";
 
         private void Awake()

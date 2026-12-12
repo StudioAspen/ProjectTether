@@ -29,7 +29,7 @@ namespace _Scripts.Runtime.Combat
         public Unit CurrentTurnUnit { get; private set; }
         
         public readonly StateMachine<CombatManager> StateMachine;
-        private readonly Stack<CombatState> _stateStack = new();
+        public readonly Stack<CombatState> StateStack = new();
         private readonly GetNextUnitState _rootState;
 
         private enum CombatStatus
@@ -171,7 +171,7 @@ namespace _Scripts.Runtime.Combat
             if (_combatStatus != CombatStatus.InProgress || StateMachine.HasPendingTransition)
                 return;
 
-            CombatState next = _stateStack.Count > 0 ? _stateStack.Pop() : _rootState;
+            CombatState next = StateStack.Count > 0 ? StateStack.Pop() : _rootState;
             StateMachine.ChangeState(next, true);
         }
 
@@ -190,17 +190,17 @@ namespace _Scripts.Runtime.Combat
         public void PushState(CombatState state)
         {
             if (_combatStatus is not (CombatStatus.Cancelled or CombatStatus.BattleOver))
-                _stateStack.Push(state);
+                StateStack.Push(state);
         }
 
         public CombatState PeekState()
         {
-            return _stateStack.Count > 0 ? _stateStack.Peek() : null;
+            return StateStack.Count > 0 ? StateStack.Peek() : null;
         }
 
         public CombatState PopState()
         {
-            return _stateStack.Pop();
+            return StateStack.Pop();
         }
 
         public void CancelCombat()
@@ -214,7 +214,7 @@ namespace _Scripts.Runtime.Combat
 
         private void ClearStates()
         {
-            _stateStack.Clear();
+            StateStack.Clear();
             StateMachine.Dispose();
             SetCurrentTurnUnit(null);
         }

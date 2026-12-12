@@ -39,18 +39,5 @@ namespace _Scripts.Runtime.Combat.CombatStates.Damage
             Unit.ApplyDamage(damage, Source);
             OnDamageResolved?.Invoke(damage);
         }
-
-        public static void Queue(ResolveUnitDamageState damageState)
-        {
-            CombatManager combatManager = damageState.Unit.CombatManager;
-            if (combatManager.StateMachine.CurrentState == null)
-            {
-                if (!combatManager.IsStopped)
-                    damageState.ApplyEffects();
-                return;
-            }
-
-            PlayUnitAnimationStates.Queue(combatManager, damageState);
-        }
     }
 }

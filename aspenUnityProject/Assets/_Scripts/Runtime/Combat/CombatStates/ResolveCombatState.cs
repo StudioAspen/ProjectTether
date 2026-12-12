@@ -14,5 +14,23 @@ namespace _Scripts.Runtime.Combat.CombatStates
         }
 
         private protected abstract void ApplyEffects();
+
+        /// <summary>
+        /// Queues matching resolution types together, or applies immediately without an active state.
+        /// </summary>
+        public static void Queue<TState>(TState state) where TState : ResolveCombatState
+        {
+            CombatManager combatManager = state._context;
+            if (combatManager.IsStopped)
+                return;
+
+            if (combatManager.StateMachine.CurrentState == null)
+            {
+                state.ApplyEffects();
+                return;
+            }
+
+            CompositeState.Queue(combatManager, state);
+        }
     }
 }

@@ -8,7 +8,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
     /// <summary>
     /// Starts all child states together and completes after the last child finishes.
     /// </summary>
-    public class PlayUnitAnimationStates : CombatState
+    public class CompositeState : CombatState
     {
         private readonly List<CombatState> _children;
         private readonly HashSet<CombatState> _completedChildren = new();
@@ -16,7 +16,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
         private int _enteredCount;
         public IReadOnlyList<CombatState> Children => _children;
 
-        public PlayUnitAnimationStates(StateMachine<CombatManager> stateMachine, CombatManager context, List<CombatState> children)
+        public CompositeState(StateMachine<CombatManager> stateMachine, CombatManager context, List<CombatState> children)
             : base(stateMachine, context)
         {
             if (children == null)
@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
                     CompleteIfReady();
                     return true;
                 }
-                if (child is PlayUnitAnimationStates composite && composite.CompleteChild(state))
+                if (child is CompositeState composite && composite.CompleteChild(state))
                     return true;
             }
             return false;
@@ -94,7 +94,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
                 combatManager.PushState((CombatState)combatManager.StateMachine.CurrentState);
 
             var children = new List<CombatState>();
-            if (combatManager.PeekState() is PlayUnitAnimationStates pending &&
+            if (combatManager.PeekState() is CompositeState pending &&
                 pending.Children.Count > 0 && pending.Children[0] is TState)
             {
                 combatManager.PopState();
@@ -104,7 +104,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
 
             if (followingState != null)
                 combatManager.PushState(followingState);
-            combatManager.PushState(new PlayUnitAnimationStates(combatManager.StateMachine, combatManager, children));
+            combatManager.PushState(new CompositeState(combatManager.StateMachine, combatManager, children));
             if (resumeChoice)
                 combatManager.ChangeToNextState();
         }

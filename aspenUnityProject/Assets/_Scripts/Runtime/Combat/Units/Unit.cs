@@ -210,12 +210,12 @@ namespace _Scripts.Runtime.Combat.Units
             var state = new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager, target, damage,
                 attackStat, Suit.EquippedClassData.BasicAttackElement, this);
             state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke(resolvedDamage, target);
-            ResolveUnitDamageState.Queue(state);
+            ResolveCombatState.Queue(state);
         }
 
         public void ReceiveDamage(float damage, IStatusEffectSource source, AttackStatType attackStat, Element element)
         {
-            ResolveUnitDamageState.Queue(new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager,
+            ResolveCombatState.Queue(new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager,
                 this, damage, attackStat, element, source));
         }
 
@@ -242,22 +242,16 @@ namespace _Scripts.Runtime.Combat.Units
             PlayUnitAnimationState animation = Health.IsDead
                 ? new PlayUnitDeathAnimationState(CombatManager.StateMachine, CombatManager, this)
                 : new PlayUnitHitAnimationState(CombatManager.StateMachine, CombatManager, this);
-            PlayUnitAnimationStates.Queue(CombatManager, animation);
+            CompositeState.Queue(CombatManager, animation);
         }
 
         public void ReceiveHeal(int amount, IStatusEffectSource source)
         {
             if (Health.IsDead || amount < 0 || CombatManager.IsStopped)
                 return;
-            if (CombatManager.StateMachine.CurrentState == null)
-            {
-                ApplyHeal(amount, source);
-                return;
-            }
 
-            PlayUnitAnimationStates.Queue(CombatManager,
-                new PlayUnitHealAnimationState(CombatManager.StateMachine, CombatManager, this),
-                new ResolveUnitHealState(CombatManager.StateMachine, CombatManager, this, amount, source));
+            ResolveCombatState.Queue(new ResolveUnitHealState(CombatManager.StateMachine, CombatManager,
+                this, amount, source));
         }
 
         public void ApplyHeal(int amount, IStatusEffectSource source)
@@ -271,6 +265,9 @@ namespace _Scripts.Runtime.Combat.Units
             
             OnHeal?.Invoke(actualHeal, source);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
+
+            CompositeState.Queue<PlayUnitAnimationState>(CombatManager,
+                new PlayUnitHealAnimationState(CombatManager.StateMachine, CombatManager, this));
         }
 
         public string GetDisplayName()

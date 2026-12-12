@@ -183,7 +183,7 @@ namespace _Scripts.Runtime.Combat
             
             if (ReferenceEquals(StateMachine.CurrentState, state))
                 ChangeToNextState();
-            else if (StateMachine.CurrentState is PlayUnitAnimationStates composite)
+            else if (StateMachine.CurrentState is CompositeState composite)
                 composite.CompleteChild(state);
         }
 

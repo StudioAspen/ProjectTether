@@ -52,9 +52,6 @@ namespace _Scripts.Runtime.Combat
         [field: Header("Config")]
         [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
-        [field: SerializeField] public Color SelectableTileColor { get; private set; } = Color.green;
-        [field: SerializeField] public Color NotSelectableTileColor { get; private set; } = Color.red;
-        [field: SerializeField] public Color SelectedTileColor { get; private set; } = Color.blue;
 
         [Header("Debug")]
         [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;

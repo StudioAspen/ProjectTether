@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.VFX;
 
 namespace _Scripts.Runtime.Combat.Tiles
 {
@@ -13,10 +14,20 @@ namespace _Scripts.Runtime.Combat.Tiles
         
         [SerializeField] private List<Transform> _unitSpawnPoints = new();
         private Dictionary<Transform, UnitBehavior> _occupiedSpawnPoints = new();
-        
-        [SerializeField, Required] private Renderer _renderer;
-        [SerializeField, Required] private Material _highlightMaterial;
-        private Material _originalMaterial;
+
+        public enum VisualState
+        {
+            None,
+            Cursor,
+            Valid,
+            Invalid
+        }
+        [field: SerializeField, ReadOnly] public VisualState CurrentVisualState { get; private set; } = VisualState.None;
+        [SerializeField, Required] private VisualEffect _overlayVfx;
+        [SerializeField, ColorUsage(true, true)] private Color _cursorOverlayColor = new Color(0.175f, 0.175f, 1.0f, 1.0f);
+        [SerializeField, ColorUsage(true, true)] private Color _validOverlayColor = new Color(0.137f, 1.0f, 0.149f, 1.0f);
+        [SerializeField, ColorUsage(true, true)] private Color _invalidOverlayColor = Color.softRed;
+        private float _defaultOverlayPulseSpeed;
 
         public void Init(Tile tile, CombatManagerBehavior combatManagerBehavior)
         {
@@ -29,7 +40,7 @@ namespace _Scripts.Runtime.Combat.Tiles
 
         private void Awake()
         {
-            _originalMaterial = _renderer.material;
+            _defaultOverlayPulseSpeed = _overlayVfx.GetFloat("PulseSpeed");
         }
 
         public Transform GetAvailableUnitSpawnPoint()
@@ -60,12 +71,33 @@ namespace _Scripts.Runtime.Combat.Tiles
             }
         }
 
-        public void Highlight(bool isHighlighted, Color? color = null)
+        public void ChangeVisualState(VisualState newState)
         {
-            _renderer.material = isHighlighted ? _highlightMaterial : _originalMaterial;
+            if (CurrentVisualState == newState)
+                return;
             
-            if(isHighlighted && color.HasValue)
-                _renderer.material.color = color.Value;
+            CurrentVisualState = newState;
+
+            if (newState == VisualState.None)
+            {
+                _overlayVfx.gameObject.SetActive(false);
+                return;
+            }
+            
+            _overlayVfx.gameObject.SetActive(true);
+
+            Color color = _cursorOverlayColor;
+            if (newState == VisualState.Valid)
+                color = _validOverlayColor;
+            else if (newState == VisualState.Invalid)
+                color = _invalidOverlayColor;
+            
+            float pulseSpeed = 0f;
+            if (newState == VisualState.Cursor)
+                pulseSpeed = _defaultOverlayPulseSpeed;
+
+            _overlayVfx.SetFloat("PulseSpeed", pulseSpeed);
+            _overlayVfx.SetVector4("OuterColor", color);
         }
     }
 }

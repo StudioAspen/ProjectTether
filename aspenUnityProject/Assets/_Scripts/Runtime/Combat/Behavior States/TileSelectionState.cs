@@ -30,13 +30,11 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             HashSet<Tile> selectableTiles = GetSelectableTiles(candidates);
             foreach (Tile candidate in candidates)
             {
-                Color color = selectableTiles.Contains(candidate) ? _context.SelectableTileColor : _context.NotSelectableTileColor;
-                
                 TileBehavior tileBehavior = _context.TileBehaviors[candidate];
-                tileBehavior.Highlight(true, color);
+                tileBehavior.ChangeVisualState(selectableTiles.Contains(candidate) ? TileBehavior.VisualState.Valid : TileBehavior.VisualState.Invalid);
             }
             
-            _selectedTileBehavior.Highlight(true, _context.SelectedTileColor);
+            _selectedTileBehavior.ChangeVisualState(TileBehavior.VisualState.Cursor);
             
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
@@ -46,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         public override void Exit()
         {
             foreach (TileBehavior tileBehavior in _context.TileBehaviors.Values)
-                tileBehavior.Highlight(false);
+                tileBehavior.ChangeVisualState(TileBehavior.VisualState.None);
             
             if (InputManager.Instance != null)
             {
@@ -72,10 +70,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];
             
-            _selectedTileBehavior.Highlight(candidates.Contains(_selectedTileBehavior.Tile),
-                selectableTiles.Contains(_selectedTileBehavior.Tile) ? _context.SelectableTileColor : _context.NotSelectableTileColor);
+            _selectedTileBehavior.ChangeVisualState(selectableTiles.Contains(_selectedTileBehavior.Tile) ? TileBehavior.VisualState.Valid : TileBehavior.VisualState.Invalid);
             _selectedTileBehavior = _context.TileBehaviors[targetTile];
-            _selectedTileBehavior.Highlight(true, _context.SelectedTileColor);
+            _selectedTileBehavior.ChangeVisualState(TileBehavior.VisualState.Cursor);
             
             OnTileSelected?.Invoke(targetTile);
         }

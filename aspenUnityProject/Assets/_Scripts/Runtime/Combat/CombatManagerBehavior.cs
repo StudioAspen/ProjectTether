@@ -5,14 +5,12 @@ using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
-using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Confirmation;
 using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
 using _Scripts.Runtime.State_Machine;
-using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -55,8 +53,9 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
 
         [Header("Debug")]
-        [ShowInInspector, ReadOnly]
-        private List<string> _combatStateStack => CombatManager == null ? new List<string>() : CombatManager.StateStack.Select(state => state.GetType().Name).ToList();
+        [SerializeField, Min(0)] private int _historySize = 25;
+        [ShowInInspector, ReadOnly] private List<string> _combatStateStack => CombatManager == null ? new List<string>() : CombatManager.StateStack.Select(state => state.GetType().Name).ToList();
+        [ShowInInspector, ReadOnly] private readonly List<string> _combatStateHistory = new();
         [ShowInInspector] private string _currentStateName => StateMachine?.CurrentState?.GetType().Name ?? "None";
 
         private void Awake()
@@ -204,6 +203,8 @@ namespace _Scripts.Runtime.Combat
         
         private void OnCombatStateChanged(State<CombatManager> state)
         {
+            TrackDebugCombatStateHistory(state);
+
             if (CombatManager.IsBattleOver)
                 return;
 
@@ -249,6 +250,15 @@ namespace _Scripts.Runtime.Combat
         private void ExitCombat()
         {
             GameManager.Instance.LoadScene(GameManager.Instance.OverworldScene.Name, GameManager.State.Overworld);
+        }
+        
+        private void TrackDebugCombatStateHistory(State<CombatManager> newState)
+        {
+            _combatStateHistory.Insert(0, newState.GetType().Name);
+            
+            _historySize = Mathf.Max(0, _historySize);
+            if (_combatStateHistory.Count > _historySize)
+                _combatStateHistory.RemoveRange(_historySize, _combatStateHistory.Count - _historySize);
         }
     }
 }

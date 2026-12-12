@@ -4,16 +4,54 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Tiles
 {
+    public enum CubeCoordinateDirections
+    {
+        SE,
+        SW,
+        W,
+        NW,
+        NE,
+        E
+    }
+
     /// <summary>
-    /// The canonical center-out tile ordering used by combat runtime and encounter data.
+    /// Coordinates, directions, and distances for the combat hex grid.
+    /// Uses the canonical center-out tile ordering shared by combat runtime and encounter data.
     /// Tile indices in encounter assets map to these cube coordinates.
     /// </summary>
-    public static class CubeTileCoordinates
+    public static class CombatHexGrid
     {
         public const int Radius = 2;
         public const int TileCount = 3 * Radius * (Radius + 1) + 1;
 
         private static readonly IReadOnlyList<Vector3Int> CoordinatesByTileIndex = BuildCoordinates();
+
+        public static Vector3Int Vector(this CubeCoordinateDirections direction) => direction switch
+        {
+            CubeCoordinateDirections.SE => new Vector3Int(0, -1, 1),
+            CubeCoordinateDirections.SW => new Vector3Int(-1, 0, 1),
+            CubeCoordinateDirections.W => new Vector3Int(-1, 1, 0),
+            CubeCoordinateDirections.NW => new Vector3Int(0, 1, -1),
+            CubeCoordinateDirections.NE => new Vector3Int(1, 0, -1),
+            CubeCoordinateDirections.E => new Vector3Int(1, -1, 0),
+            _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, null)
+        };
+
+        public static CubeCoordinateDirections ToClosestCubeDirection(Vector2 vector)
+        {
+            float angle = Mathf.Atan2(vector.y, vector.x) * Mathf.Rad2Deg;
+            int sector = Mathf.FloorToInt(Mathf.Repeat(angle + 30f, 360f) / 60f);
+
+            return sector switch
+            {
+                0 => CubeCoordinateDirections.E,
+                1 => CubeCoordinateDirections.NE,
+                2 => CubeCoordinateDirections.NW,
+                3 => CubeCoordinateDirections.W,
+                4 => CubeCoordinateDirections.SW,
+                _ => CubeCoordinateDirections.SE
+            };
+        }
 
         public static IReadOnlyList<Vector3Int> GetAll() => CoordinatesByTileIndex;
 
@@ -116,7 +154,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             closest = origin;
 
             bool isVerticalInput = direction.x == 0f;
-            CubeCoordinateDirections inputDirection = CubeCoordinateDirectionsUtils.ToClosestCubeDirection(direction);
+            CubeCoordinateDirections inputDirection = ToClosestCubeDirection(direction);
             CubeCoordinateDirections alternateDirection = inputDirection;
             if (isVerticalInput)
             {
@@ -170,7 +208,7 @@ namespace _Scripts.Runtime.Combat.Tiles
                 ).normalized;
 
                 // The selectable tiles also form an edge: don't jump into another hex direction.
-                CubeCoordinateDirections candidateHexDirection = CubeCoordinateDirectionsUtils.ToClosestCubeDirection(candidateDirection);
+                CubeCoordinateDirections candidateHexDirection = ToClosestCubeDirection(candidateDirection);
                 if (candidateHexDirection != inputDirection && candidateHexDirection != alternateDirection)
                     continue;
 

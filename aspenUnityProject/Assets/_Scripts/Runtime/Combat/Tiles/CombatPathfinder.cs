@@ -93,7 +93,7 @@ namespace _Scripts.Runtime.Combat.Tiles
                     return true;
                 }
 
-                foreach (Vector3Int coordinate in CubeTileCoordinates.GetNeighboringCoordinates(current.CubeCoordinates))
+                foreach (Vector3Int coordinate in CombatHexGrid.GetNeighboringCoordinates(current.CubeCoordinates))
                 {
                     if (!combatManager.Tiles.TryGetValue(coordinate, out Tile neighbor) ||
                         visited.Contains(neighbor) || !neighbor.CanAcceptUnit(unit))

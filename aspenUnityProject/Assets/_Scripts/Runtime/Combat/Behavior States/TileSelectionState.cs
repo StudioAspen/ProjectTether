@@ -64,7 +64,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
             HashSet<Tile> candidates = GetCandidateTiles().ToHashSet();
             HashSet<Tile> selectableTiles = GetSelectableTiles(candidates);
-            if (!CubeTileCoordinates.TryGetClosestCubeCoordinate(moveInput, _selectedTileBehavior.Tile.CubeCoordinates,
+            if (!CombatHexGrid.TryGetClosestCubeCoordinate(moveInput, _selectedTileBehavior.Tile.CubeCoordinates,
                     selectableTiles.Select(tile => tile.CubeCoordinates).ToList(), out Vector3Int closestCoordinate))
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];

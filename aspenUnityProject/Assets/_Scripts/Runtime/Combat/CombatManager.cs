@@ -128,7 +128,7 @@ namespace _Scripts.Runtime.Combat
             for (int tileIndex = 0; tileIndex < _encounterData.TileUnitLists.Count; tileIndex++)
             {
                 EncounterDataSO.UnitListWrapper unitListWrapper = _encounterData.TileUnitLists[tileIndex];
-                Vector3Int cubeCoordinates = CubeTileCoordinates.GetCoordinate(tileIndex);
+                Vector3Int cubeCoordinates = CombatHexGrid.GetCoordinate(tileIndex);
                 
                 Tile tile = new Tile(this, cubeCoordinates, unitListWrapper.Terrain);
                 
@@ -228,7 +228,7 @@ namespace _Scripts.Runtime.Combat
         {
             List<Unit> units = new();
             // Keep encounter tile/unit order deterministic for enemy tie priorities.
-            foreach (Vector3Int coordinate in CubeTileCoordinates.GetAll())
+            foreach (Vector3Int coordinate in CombatHexGrid.GetAll())
             {
                 if (!_tiles.TryGetValue(coordinate, out Tile tile))
                     continue;

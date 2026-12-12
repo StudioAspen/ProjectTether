@@ -38,7 +38,7 @@ namespace _Scripts.Runtime.Combat.Units
             
             string displayName = _unit.Data.DisplayName;
             
-            CubeTileCoordinates.TryGetTileIndex(_unitBehavior.TileBehavior.Tile.CubeCoordinates, out int tileIndex);
+            CombatHexGrid.TryGetTileIndex(_unitBehavior.TileBehavior.Tile.CubeCoordinates, out int tileIndex);
             
             int currentHealth = _unit.Health.CurrentValue;
             int maxHealth = _unit.Health.MaxValue.GetIntValue();

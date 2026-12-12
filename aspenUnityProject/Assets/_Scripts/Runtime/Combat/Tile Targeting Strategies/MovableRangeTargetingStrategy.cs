@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
             // Distance is a lower bound on path length; blocked routes are rejected during validation.
             return origin.CombatManager.Tiles.Values
-                .Where(tile => CubeTileCoordinates.GetDistanceBetween(origin.CubeCoordinates, tile.CubeCoordinates) <= _range)
+                .Where(tile => CombatHexGrid.GetDistanceBetween(origin.CubeCoordinates, tile.CubeCoordinates) <= _range)
                 .ToList();
         }
 

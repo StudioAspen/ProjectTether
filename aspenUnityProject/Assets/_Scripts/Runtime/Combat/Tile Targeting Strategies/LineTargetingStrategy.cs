@@ -52,7 +52,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
             // Include the center once, then extend rays. Occupants and intervening tiles do not block targeting.
             foreach (Tile tile in origin.CombatManager.Tiles.Values)
             {
-                int distance = CubeTileCoordinates.GetDistanceBetween(origin.CubeCoordinates, tile.CubeCoordinates);
+                int distance = CombatHexGrid.GetDistanceBetween(origin.CubeCoordinates, tile.CubeCoordinates);
                 if (distance == 0)
                     continue;
 

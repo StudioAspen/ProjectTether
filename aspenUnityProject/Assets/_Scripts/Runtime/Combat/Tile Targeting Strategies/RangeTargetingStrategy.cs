@@ -45,7 +45,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
             return center.CombatManager.Tiles.Values
                 .Where(tile => range >= 3 ||
-                               CubeTileCoordinates.GetDistanceBetween(center.CubeCoordinates, tile.CubeCoordinates) <= range)
+                               CombatHexGrid.GetDistanceBetween(center.CubeCoordinates, tile.CubeCoordinates) <= range)
                 .ToList();
         }
     }

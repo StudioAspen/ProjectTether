@@ -16,7 +16,7 @@ namespace _Scripts.Runtime.Combat.Encounter
     [CreateAssetMenu(fileName = "New Encounter", menuName = "Scriptable Objects/Combat/Encounter")]
     public class EncounterDataSO : ScriptableObject
     {
-        private const int TileCount = CubeTileCoordinates.TileCount;
+        private const int TileCount = CombatHexGrid.TileCount;
         public const int TileMaxUnits = 4;
 
 #if UNITY_EDITOR
@@ -25,7 +25,7 @@ namespace _Scripts.Runtime.Combat.Encounter
         private const float EditorTileSpacing = 4f;
         private const float EditorTileRowSpacing = 3f;
         private const float EditorGridHorizontalPadding = 110f;
-        private const int EditorGridColumnCount = CubeTileCoordinates.Radius * 2 + 1;
+        private const int EditorGridColumnCount = CombatHexGrid.Radius * 2 + 1;
 #endif
 
         [System.Serializable]
@@ -113,21 +113,21 @@ namespace _Scripts.Runtime.Combat.Encounter
             SirenixEditorGUI.BeginBox("Encounter Layout");
             EditorGUILayout.LabelField("Select a tile to edit its units and terrain. * indicates terrain.", EditorStyles.miniLabel);
 
-            IReadOnlyList<Vector3Int> coordinatesByTileIndex = CubeTileCoordinates.GetAll();
+            IReadOnlyList<Vector3Int> coordinatesByTileIndex = CombatHexGrid.GetAll();
             float tileSize = Mathf.Clamp(
                 (EditorGUIUtility.currentViewWidth - EditorGridHorizontalPadding) / EditorGridColumnCount - EditorTileSpacing,
                 EditorTileMinSize, EditorTileMaxSize);
             // Draw negative z at the top so the inspector matches the combat board orientation.
-            for (int z = -CubeTileCoordinates.Radius; z <= CubeTileCoordinates.Radius; z++)
+            for (int z = -CombatHexGrid.Radius; z <= CombatHexGrid.Radius; z++)
             {
                 List<int> rowTileIndices = new List<int>();
-                for (int x = -CubeTileCoordinates.Radius; x <= CubeTileCoordinates.Radius; x++)
+                for (int x = -CombatHexGrid.Radius; x <= CombatHexGrid.Radius; x++)
                 {
                     int y = -x - z;
-                    if (Mathf.Abs(y) > CubeTileCoordinates.Radius)
+                    if (Mathf.Abs(y) > CombatHexGrid.Radius)
                         continue;
 
-                    if (CubeTileCoordinates.TryGetTileIndex(new Vector3Int(x, y, z), out int tileIndex))
+                    if (CombatHexGrid.TryGetTileIndex(new Vector3Int(x, y, z), out int tileIndex))
                         rowTileIndices.Add(tileIndex);
                 }
 

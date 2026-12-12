@@ -138,7 +138,7 @@ namespace _Scripts.Runtime.Combat
         {
             foreach (Tile tile in CombatManager.Tiles.Values)
             {
-                if (!CubeTileCoordinates.TryGetTileIndex(tile.CubeCoordinates, out int tileIndex))
+                if (!CombatHexGrid.TryGetTileIndex(tile.CubeCoordinates, out int tileIndex))
                     continue;
                 
                 TileBehavior tileBehavior = _tileBehaviors[tileIndex];

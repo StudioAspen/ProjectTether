@@ -97,7 +97,10 @@ namespace _Scripts.Runtime.Combat
 
             if (newState is ActionSelectionState)
             {
-                _combatCameraRig.ChangeState(CombatCameraRig.State.BirdsEye);
+                if(_combatManagerBehavior.UnitBehaviors.TryGetValue(_combatManager.CurrentTurnUnit, out UnitBehavior unitBehavior))
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
+                else
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.BirdsEye);
                 return;
             }
             

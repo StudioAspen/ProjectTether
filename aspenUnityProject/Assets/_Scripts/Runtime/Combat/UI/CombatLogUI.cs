@@ -1,4 +1,4 @@
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -17,7 +17,7 @@ namespace _Scripts.Runtime.Combat.UI
         
         private protected override void SubscribeToEvents()
         {
-            _combatManager.ActionRunner.OnActionStarted += OnActionStarted;
+            _combatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
             _combatManager.OnUnitDamaged += OnUnitDamaged;
             _combatManager.OnUnitHealed += OnUnitHealed;
             _combatManager.OnUnitDeath += OnUnitDeath;
@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.UI
 
         private protected override void UnsubscribeToEvents()
         {
-            _combatManager.ActionRunner.OnActionStarted -= OnActionStarted;
+            _combatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
             _combatManager.OnUnitDamaged -= OnUnitDamaged;
             _combatManager.OnUnitHealed -= OnUnitHealed;
             _combatManager.OnUnitDeath -= OnUnitDeath;
@@ -45,10 +45,10 @@ namespace _Scripts.Runtime.Combat.UI
             }).SetId(_debugText);
         }
         
-        private void OnActionStarted(CombatAction action)
+        private void OnCombatStateChanged(State<CombatManager> state)
         {
-            if (action.IsUnitAction)
-                Log(action.GetLogMessage());
+            if (state is ICombatLoggable loggable)
+                Log(loggable.GetLogMessage());
         }
         
         private void OnUnitDamaged(IStatusEffectSource source, Unit unit, int damage)

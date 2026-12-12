@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
+using _Scripts.Runtime.State_Machine;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
@@ -24,15 +25,28 @@ namespace _Scripts.Runtime.Combat
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
         private List<Unit> _allUnits = new();
 
-        public TurnQueue TurnQueue { get; }
+        public readonly TurnQueue TurnQueue;
         public Unit CurrentTurnUnit { get; private set; }
-        public event Action<Unit> OnTurnStarted = delegate { };
-        public event Action<Unit> OnTurnEnded = delegate { };
+        
+        public readonly StateMachine<CombatManager> StateMachine;
+        private readonly Stack<CombatState> _stateStack = new();
+        private readonly GetNextUnitState _rootState;
 
-        public readonly CombatActionRunner ActionRunner;
+        private enum CombatStatus
+        {
+            NotStarted,
+            InProgress,
+            BattleOver,
+            Cancelled
+        }
+
+        private CombatStatus _combatStatus;
+        public bool IsChoosingAction => _combatStatus == CombatStatus.InProgress && !StateMachine.HasPendingTransition &&
+            StateMachine.CurrentState is PickActionState;
 
         public BattleResult BattleResult { get; private set; } = BattleResult.InProgress;
-        public bool IsBattleOver => BattleResult != BattleResult.InProgress;
+        public bool IsBattleOver => _combatStatus == CombatStatus.BattleOver;
+        public bool IsStopped => _combatStatus is CombatStatus.Cancelled or CombatStatus.BattleOver;
         public event Action<BattleResult> OnBattleEnded = delegate { };
         
         /// <summary>
@@ -89,18 +103,20 @@ namespace _Scripts.Runtime.Combat
             
             TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
 
-            ActionRunner = new CombatActionRunner(this);
+            StateMachine = new StateMachine<CombatManager>(this);
+            _rootState = new GetNextUnitState(StateMachine, this);
         }
 
         public void Dispose()
         {
+            CancelCombat();
             foreach (Tile tile in _tiles.Values)
                 tile.Dispose();
             
             foreach (Unit unit in _allUnits)
                 unit.Dispose();
             
-            ActionRunner.Dispose();
+            OnBattleEnded = null;
         }
 
         /// <summary>
@@ -136,63 +152,71 @@ namespace _Scripts.Runtime.Combat
             }
         }
 
-        public void StartNextTurn()
+        public void SetCurrentTurnUnit(Unit unit)
         {
-            if (IsBattleOver)
-                return;
-            
-            if (!ActionRunner.IsReadyForNewSequence)
-                return;
-            
-            EndCurrentTurn();
-            
-            // End turn effects may have ended the battle
-            if (IsBattleOver)
-                return;
-
-            while (!IsBattleOver)
-            {
-                CurrentTurnUnit = TurnQueue.ConsumeNextUnitTurn();
-                if (CurrentTurnUnit == null)
-                {
-                    Debug.LogError($"Current turn has no units in queue to select from");
-                    return;
-                }
-                
-                CurrentTurnUnit.StartTurn();
-                
-                // Start turn effects may have ended the battle
-                UpdateBattleResult();
-                if (IsBattleOver)
-                    return;
-
-                if (CurrentTurnUnit.Health.IsDead)
-                {
-                    CurrentTurnUnit = null;
-                    continue;
-                }
-                
-                OnTurnStarted?.Invoke(CurrentTurnUnit);
-                return;
-            }
+            CurrentTurnUnit = unit;
         }
 
-        public void EndCurrentTurn()
+        public void StartCombat()
         {
-            if (IsBattleOver)
+            if (_combatStatus != CombatStatus.NotStarted)
                 return;
             
-            if (CurrentTurnUnit == null)
+            _combatStatus = CombatStatus.InProgress;
+            ChangeToNextState();
+        }
+
+        public void ChangeToNextState()
+        {
+            if (_combatStatus != CombatStatus.InProgress || StateMachine.HasPendingTransition)
                 return;
 
-            if (!ActionRunner.IsReadyForNewSequence)
-                return;
+            CombatState next = _stateStack.Count > 0 ? _stateStack.Pop() : _rootState;
+            StateMachine.ChangeState(next, true);
+        }
 
-            CurrentTurnUnit.EndTurn();
-            OnTurnEnded?.Invoke(CurrentTurnUnit);
-            CurrentTurnUnit = null;
+        // Supplying the completed state is essential when several composite children are playing.
+        public void ChangeToNextState(CombatState state)
+        {
+            if (_combatStatus != CombatStatus.InProgress)
+                return;
             
-            UpdateBattleResult();
+            if (ReferenceEquals(StateMachine.CurrentState, state))
+                ChangeToNextState();
+            else if (StateMachine.CurrentState is PlayUnitAnimationStates composite)
+                composite.CompleteChild(state);
+        }
+
+        public void PushState(CombatState state)
+        {
+            if (_combatStatus is not (CombatStatus.Cancelled or CombatStatus.BattleOver))
+                _stateStack.Push(state);
+        }
+
+        public CombatState PeekState()
+        {
+            return _stateStack.Count > 0 ? _stateStack.Peek() : null;
+        }
+
+        public CombatState PopState()
+        {
+            return _stateStack.Pop();
+        }
+
+        public void CancelCombat()
+        {
+            if (_combatStatus is CombatStatus.Cancelled or CombatStatus.BattleOver)
+                return;
+            
+            _combatStatus = CombatStatus.Cancelled;
+            ClearStates();
+        }
+
+        private void ClearStates()
+        {
+            _stateStack.Clear();
+            StateMachine.Dispose();
+            SetCurrentTurnUnit(null);
         }
 
         /// <summary>
@@ -247,10 +271,16 @@ namespace _Scripts.Runtime.Combat
 
         public void UpdateBattleResult()
         {
-            BattleResult = DetermineBattleResult();
+            if (_combatStatus is CombatStatus.BattleOver or CombatStatus.Cancelled)
+                return;
             
-            if(IsBattleOver)
+            BattleResult = DetermineBattleResult();
+            if (BattleResult != BattleResult.InProgress)
+            {
+                _combatStatus = CombatStatus.BattleOver;
+                ClearStates();
                 OnBattleEnded?.Invoke(BattleResult);
+            }
         }
         
         private BattleResult DetermineBattleResult()

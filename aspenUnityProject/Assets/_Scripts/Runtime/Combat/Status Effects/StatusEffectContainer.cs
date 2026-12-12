@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
@@ -22,13 +21,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// <typeparam name="T">The type of status effect to apply.</typeparam>
         /// <param name="statusEffect">The effect to copy for this application.</param>
         /// <param name="source">The source responsible for applying the effect.</param>
-        /// <param name="reactions">Optional action context for work started during application.</param>
         /// <returns>The initialized runtime copy of the supplied effect.</returns>
-        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source, ActionReactionGroup reactions = null) where T : StatusEffectSO<TOwner>
+        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffectSO<TOwner>
         {
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
             _effects.Add(runtimeInstance);
-            runtimeInstance.Init(_owner, source, reactions);
+            runtimeInstance.Init(_owner, source);
             
             return runtimeInstance;
         }
@@ -44,16 +42,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             if (!_effects.Remove(statusEffect))
                 return;
     
-            // Try-block to ensure that if the status effect throws exception when removed, it's still destroyed
-            try
-            {
-                if (triggerOnRemoveCallback)
-                    statusEffect.OnRemove();
-            }
-            finally
-            {
-                UnityEngine.Object.Destroy(statusEffect);
-            }
+            if (triggerOnRemoveCallback)
+                statusEffect.OnRemove();
+            DestroyEffect(statusEffect);
         }
 
         /// <summary>
@@ -62,9 +53,17 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         public void Dispose()
         {
             foreach (StatusEffectSO<TOwner> effect in _effects)
-                UnityEngine.Object.Destroy(effect);
+                DestroyEffect(effect);
 
             _effects.Clear();
+        }
+
+        private static void DestroyEffect(StatusEffectSO<TOwner> effect)
+        {
+            if (UnityEngine.Application.isPlaying)
+                UnityEngine.Object.Destroy(effect);
+            else
+                UnityEngine.Object.DestroyImmediate(effect);
         }
     }
 }

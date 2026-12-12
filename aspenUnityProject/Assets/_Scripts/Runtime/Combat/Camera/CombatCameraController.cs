@@ -1,6 +1,9 @@
 using System;
 using _Scripts.Runtime.Combat.Behavior_States;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.CombatStates.Ability;
+using _Scripts.Runtime.Combat.CombatStates.Animations;
+using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -60,8 +63,7 @@ namespace _Scripts.Runtime.Combat
             
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged += OnExamineStateChanged;
 
-            _combatManager.ActionRunner.OnActionStarted += OnActionStarted;
-            _combatManager.ActionRunner.OnActionCompleted += OnActionCompleted;
+            _combatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
             
             _isSubscribedToCombatEvents = true;
         }
@@ -81,8 +83,7 @@ namespace _Scripts.Runtime.Combat
             
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged -= OnExamineStateChanged;
             
-            _combatManager.ActionRunner.OnActionStarted -= OnActionStarted;
-            _combatManager.ActionRunner.OnActionCompleted -= OnActionCompleted;
+            _combatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
             
             _isSubscribedToCombatEvents = false;
         }
@@ -124,26 +125,28 @@ namespace _Scripts.Runtime.Combat
             }
         }
         
-        private void OnActionStarted(CombatAction action)
+        private void OnCombatStateChanged(State<CombatManager> state)
         {
-            if (!action.IsUnitAction)
+            if (_combatManager.IsBattleOver)
                 return;
-            if(_combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
-                _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
-        }
-        
-        private void OnActionCompleted(CombatAction action)
-        {
-            if (action is BasicAttackAction attackAction)
+
+            if (state is UnitActionState action &&
+                _combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
             {
-                if(_combatManagerBehavior.TileBehaviors.TryGetValue(attackAction.Tile, out TileBehavior tileBehavior))
-                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+                if (action is PlayUnitAnimationState)
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, unitBehavior.TileBehavior.transform);
+                else
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
             }
-            else if (action is AbilityAction abilityAction)
+
+            Tile target = state switch
             {
-                if(_combatManagerBehavior.TileBehaviors.TryGetValue(abilityAction.Tile, out TileBehavior tileBehavior))
-                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
-            }
+                ResolveUnitBasicAttackState attack => attack.Tile,
+                ResolveUnitCastAbilityState ability => ability.Tile,
+                _ => null
+            };
+            if (target != null && _combatManagerBehavior.TileBehaviors.TryGetValue(target, out TileBehavior tileBehavior))
+                _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
         }
     }
 }

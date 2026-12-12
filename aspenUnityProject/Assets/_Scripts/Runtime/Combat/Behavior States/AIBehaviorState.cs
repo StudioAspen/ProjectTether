@@ -1,5 +1,7 @@
+using _Scripts.Runtime.Combat.CombatStates;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
+using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -10,11 +12,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 {
     public class AIBehaviorState : State<CombatManagerBehavior>
     {
-        private CombatManager _combatManager;
-        private Unit _currentUnit => _combatManager.CurrentTurnUnit;
-        
+        private readonly CombatManager _combatManager;
         private bool _isDeciding;
-        
+
         public AIBehaviorState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
             _combatManager = context.CombatManager;
@@ -32,34 +32,21 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public override void Update()
         {
-            if (_combatManager.IsBattleOver || !_combatManager.ActionRunner.IsReadyForNewSequence)
+            if (!_isDeciding || !_combatManager.IsChoosingAction)
                 return;
-
-            if (!_isDeciding)
-                return;
-            
-            if (_currentUnit == null)
-                return;
-
             _isDeciding = false;
-            if (_currentUnit.IsStunned)
+            Unit unit = _combatManager.CurrentTurnUnit;
+            if (unit.IsStunned)
             {
-                _combatManager.StartNextTurn();
+                ((PickActionState)_combatManager.StateMachine.CurrentState).Pass();
                 return;
             }
-
-            CombatAction action = GetNextAction(_combatManager, _currentUnit);
-            if (action == null)
-            {
-                _combatManager.StartNextTurn();
-                return;
-            }
-            
-            _combatManager.ActionRunner.TryStartTurnAction(action);
+            PickAction(_combatManager, unit);
         }
 
-        private static CombatAction GetNextAction(CombatManager combatManager, Unit aiUnit)
+        private static void PickAction(CombatManager combatManager, Unit aiUnit)
         {
+            PickActionState actions = (PickActionState)combatManager.StateMachine.CurrentState;
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             Tile bestAttackTile = null;
             float bestAttackThreat = float.NegativeInfinity;
@@ -68,7 +55,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 if (tile.Units.Count == 0 || tile.CurrentFaction == aiUnit.Data.Faction)
                     continue;
 
-                if (!BasicAttackAction.CanStart(combatManager, aiUnit, tile))
+                if (!UnitBasicAttackState.CanBasicAttack(aiUnit, tile))
                     continue;
 
                 float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);
@@ -83,14 +70,14 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             {
                 if (CustomUtils.RollChance(0.25f))
                 {
-                    DefendAction defend = new DefendAction(combatManager, aiUnit);
-                    if (defend.CanStart())
-                        return defend;
+                    if (actions.TryDefend())
+                        return;
                 }
 
-                return new BasicAttackAction(combatManager, aiUnit, bestAttackTile);
+                actions.TryBasicAttack(bestAttackTile);
+                return;
             }
-            
+
             // Approach the ally with the shortest reachable path to attack range.
             // Prefer higher combined tile threat when paths are equally short.
             // Recalculate each turn because units and tile acceptance can change.
@@ -109,7 +96,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                     Tile destination = null;
                     for (int i = path.Count - 1; i > 0; i--)
                     {
-                        if (!MoveAction.CanStart(combatManager, aiUnit, path[i]))
+                        if (!UnitMoveState.CanMove(aiUnit, path[i]))
                             continue;
 
                         destination = path[i];
@@ -129,11 +116,11 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                     }
                 }
 
-                if (bestDestination != null)
-                    return new MoveAction(combatManager, aiUnit, bestDestination);
+                if (bestDestination != null && actions.TryMove(bestDestination))
+                    return;
             }
-            
-            return null;
+
+            actions.Pass();
         }
     }
 }

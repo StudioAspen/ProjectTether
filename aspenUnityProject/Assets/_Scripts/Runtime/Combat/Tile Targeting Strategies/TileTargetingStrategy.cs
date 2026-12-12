@@ -39,6 +39,14 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         /// </summary>
         public abstract bool IsTileTargetable(Unit targeter, Tile origin, Tile tile);
 
+        /// <summary>
+        /// Evaluates targeting along a non-empty path that includes its origin and destination.
+        /// </summary>
+        public virtual bool IsPathTargetable(Unit targeter, IReadOnlyList<Tile> path)
+        {
+            return IsTileTargetable(targeter, path[0], path[path.Count - 1]);
+        }
+
         private protected bool IsFactionTargetable(Faction targeterFaction, Faction targetFaction)
         {
             bool sameFaction = targeterFaction == targetFaction;

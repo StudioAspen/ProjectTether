@@ -1,5 +1,6 @@
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -12,9 +13,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         {
         }
 
-        private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
+        private protected override void Confirm()
         {
-            return new MoveAction(_context.CombatManager, unit, target);
+            if (_context.CombatManager.StateMachine.CurrentState is PickActionState actions)
+                actions.TryMove(SelectedTile);
         }
 
         private protected override IEnumerable<Tile> GetCandidateTiles()
@@ -25,8 +27,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile tile)
         {
-            return MoveAction.CanStart(
-                _context.CombatManager, _context.CombatManager.CurrentTurnUnit, tile);
+            return UnitMoveState.CanMove(_context.CombatManager.CurrentTurnUnit, tile);
         }
     }
 }

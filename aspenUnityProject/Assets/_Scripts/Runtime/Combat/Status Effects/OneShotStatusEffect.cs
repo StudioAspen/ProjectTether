@@ -1,17 +1,16 @@
-using _Scripts.Runtime.Combat.Combat_Actions;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
     public abstract class OneShotStatusEffect<TOwner> : 
         StatusEffectSO<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
-        private protected override void OnApply(ActionReactionGroup reactions)
+        private protected override void OnApply()
         {
-            Execute(reactions);
+            Execute();
             RemoveSelfFromOwner();
         }
         
-        private protected abstract void Execute(ActionReactionGroup reactions);
+        private protected abstract void Execute();
 
         public override void OnRemove()
         {

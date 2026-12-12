@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Behavior_States;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Threat_Tracker;
@@ -37,7 +37,7 @@ namespace _Scripts.Runtime.Combat
         public ActionSelectionState ActionSelectionState { get; private set; }
         public ObserveState ObserveState { get; private set; }
         public MoveSelectionState MoveSelectionState { get; private set; }
-        public AttackSelectionState AttackSelectionState { get; private set; }
+        public BasicAttackSelectionState BasicAttackSelectionState { get; private set; }
         public ExamineSelectionState ExamineSelectionState { get; private set; }
         public AbilitySelectionState AbilitySelectionState { get; private set; }
         public BattleOverState BattleOverState { get; private set; }
@@ -54,7 +54,7 @@ namespace _Scripts.Runtime.Combat
         [field: SerializeField] public float UnitRotateDuration { get; private set; } = 0.2f;
 
         [Header("Debug")]
-        [ShowInInspector] private string _currentStateName => StateMachine == null ? "None" : StateMachine.CurrentState.GetType().Name;
+        [ShowInInspector] private string _currentStateName => StateMachine?.CurrentState?.GetType().Name ?? "None";
 
         private void Awake()
         {
@@ -105,7 +105,7 @@ namespace _Scripts.Runtime.Combat
 
         private void OnDisable()
         {
-            CombatManager?.ActionRunner.Cancel();
+            CombatManager?.CancelCombat();
             UnsubscribeFromCombatEvents();
         }
 
@@ -128,7 +128,7 @@ namespace _Scripts.Runtime.Combat
             ActionSelectionState = new ActionSelectionState(StateMachine, this);
             ObserveState = new ObserveState(StateMachine, this);
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
-            AttackSelectionState = new AttackSelectionState(StateMachine, this);
+            BasicAttackSelectionState = new BasicAttackSelectionState(StateMachine, this);
             ExamineSelectionState = new ExamineSelectionState(StateMachine, this);
             AbilitySelectionState = new AbilitySelectionState(StateMachine, this);
             BattleOverState = new BattleOverState(StateMachine, this);
@@ -168,11 +168,8 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
 
-            CombatManager.OnTurnStarted += OnTurnStarted;
+            CombatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
             CombatManager.OnBattleEnded += OnBattleEnded;
-            CombatManager.ActionRunner.OnActionStarted += OnActionStarted;
-            CombatManager.ActionRunner.OnSequenceStarting += OnSequenceStarting;
-            CombatManager.ActionRunner.OnSequenceCompleted += OnSequenceCompleted;
         }
 
         private void UnsubscribeFromCombatEvents()
@@ -180,11 +177,8 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
-            CombatManager.OnTurnStarted -= OnTurnStarted;
+            CombatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
             CombatManager.OnBattleEnded -= OnBattleEnded;
-            CombatManager.ActionRunner.OnActionStarted -= OnActionStarted;
-            CombatManager.ActionRunner.OnSequenceStarting -= OnSequenceStarting;
-            CombatManager.ActionRunner.OnSequenceCompleted -= OnSequenceCompleted;
         }
 
         private void StartBattle()
@@ -192,11 +186,7 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager == null)
                 return;
             
-            CombatManager.UpdateBattleResult();
-            if (CombatManager.IsBattleOver)
-                return;
-            
-            CombatManager.StartNextTurn();
+            CombatManager.StartCombat();
         }
 
         private void OnBattleEnded(BattleResult result)
@@ -209,56 +199,24 @@ namespace _Scripts.Runtime.Combat
                 OnLose();
         }
         
-        private void OnTurnStarted(Unit unit)
+        private void OnCombatStateChanged(State<CombatManager> state)
         {
-            RouteCurrentTurn();
-        }
+            if (CombatManager.IsBattleOver)
+                return;
 
-        private void RouteCurrentTurn()
-        {
-            if (CombatManager == null || CombatManager.IsBattleOver || !CombatManager.ActionRunner.IsReadyForNewSequence)
-                return;
-            
-            Unit unit = CombatManager.CurrentTurnUnit;
-            if (unit == null)
-                return;
-            
-            if(unit.Data.IsPlayerControlled)
-                StateMachine.ChangeState(ActionSelectionState, true);
+            if (state is UnitActionState action &&
+                (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior) || !unitBehavior.isActiveAndEnabled))
+                CombatManager.ChangeToNextState(action);
+
+            if (state is PickActionState pickAction)
+            {
+                if (pickAction.Unit.Data.IsPlayerControlled)
+                    StateMachine.ChangeState(ActionSelectionState, true);
+                else
+                    StateMachine.ChangeState(AIBehaviorState, true);
+            }
             else
-                StateMachine.ChangeState(AIBehaviorState, true);
-        }
-        
-        private void OnActionStarted(CombatAction action)
-        {
-            if (!action.IsUnitAction ||
-                !_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior) ||
-                unitBehavior == null || !unitBehavior.isActiveAndEnabled)
-                return;
-            
-            if (action is MoveAction moveAction)
-                unitBehavior.OnMoveActionStarted(moveAction);
-            else if (action is BasicAttackAction basicAttackAction)
-                unitBehavior.OnBasicAttackActionStarted(basicAttackAction);
-            else if (action is DefendAction defendAction)
-                unitBehavior.OnDefendActionStarted(defendAction);
-            else if (action is AbilityAction abilityAction)
-                unitBehavior.OnAbilityActionStarted(abilityAction);
-        }
-
-        private void OnSequenceStarting(CombatAction action)
-        {
-            StateMachine.ChangeState(ObserveState);
-        }
-
-        private void OnSequenceCompleted(CombatAction action)
-        {
-            if (StateMachine.CurrentState == BattleOverState)
-                return;
-            
-            // Turn-ending sequences are routed by OnTurnStarted after the entire queue drains.
-            if (!action.EndsTurn && ReferenceEquals(CombatManager.CurrentTurnUnit, action.Unit))
-                RouteCurrentTurn();
+                StateMachine.ChangeState(ObserveState);
         }
 
         private void OnWin()

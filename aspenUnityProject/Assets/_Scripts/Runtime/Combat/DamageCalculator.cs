@@ -7,15 +7,11 @@ namespace _Scripts.Runtime.Combat
 {
     public static class DamageCalculator
     {
-        public static int CalculateAttackDamage(Unit attacker, Unit target, AttackStatType attackStatType, Element element)
+        public static int CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
         {
-            GlobalDamageCalculationConstantsSO constants = attacker.CombatManager.DamageCalculationConstants;
-            GlobalAffinityMultipliersSO affinityMultipliers = attacker.CombatManager.AffinityMultipliers;
-            
-            Stat attackStat = attackStatType.ToAttackStat();
+            GlobalDamageCalculationConstantsSO constants = combatManager.DamageCalculationConstants;
+            GlobalAffinityMultipliersSO affinityMultipliers = combatManager.AffinityMultipliers;
             Stat defenseStat = attackStatType.ToDefenseStat();
-
-            float userAttack = attacker.Stats[attackStat].GetFloatValue();
 
             float targetDefense = target.Stats[defenseStat].GetFloatValue();
             float defenseMultiplier =
@@ -34,7 +30,7 @@ namespace _Scripts.Runtime.Combat
             float randomnessMultiplier = constants.DamageRandomnessMultiplier.GetRandomBetweenComponents();
             
             float finalDamage = 
-                userAttack * 
+                damage *
                 defenseMultiplier * 
                 criticalMultiplier *
                 defendMultiplier *

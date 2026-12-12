@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Managers;
@@ -18,7 +17,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         public Tile SelectedTile => _selectedTileBehavior.Tile;
         public event Action<Tile> OnTileSelected = delegate { };
         
-        protected TileSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
+        private protected TileSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
         }
         
@@ -77,30 +76,28 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             OnTileSelected?.Invoke(targetTile);
         }
         
-        private protected virtual void OnConfirm(InputAction.CallbackContext context)
+        private void OnConfirm(InputAction.CallbackContext context)
         {
             if (!GetCandidateTiles().Contains(_selectedTileBehavior.Tile) || !IsTileSelectable(_selectedTileBehavior.Tile))
                 return;
 
-            CombatAction onConfirmAction =
-                CreateOnConfirmAction(_context.CombatManager.CurrentTurnUnit, _selectedTileBehavior.Tile);
-            if (onConfirmAction == null || !onConfirmAction.CanStart())
-                return;
-
-            _context.CombatManager.ActionRunner.TryStartTurnAction(onConfirmAction);
+            Confirm();
         }
+
+        private protected abstract void Confirm();
 
         private void OnCancel(InputAction.CallbackContext context)
         {
             _stateMachine.ChangeState(_context.ActionSelectionState);
         }
         
-        private protected abstract CombatAction CreateOnConfirmAction(Unit unit, Tile target);
-
         private protected abstract IEnumerable<Tile> GetCandidateTiles();
         
         private protected abstract bool IsTileSelectable(Tile tile);
 
-        private HashSet<Tile> GetSelectableTiles(IEnumerable<Tile> tiles) => tiles.Where(IsTileSelectable).ToHashSet();
+        private HashSet<Tile> GetSelectableTiles(IEnumerable<Tile> tiles)
+        {
+            return tiles.Where(IsTileSelectable).ToHashSet();
+        }
     }
 }

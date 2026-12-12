@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.CombatStates.Animations;
+using _Scripts.Runtime.Combat.CombatStates.Damage;
+using _Scripts.Runtime.Combat.CombatStates.Heal;
 using _Scripts.Runtime.Combat.Classes;
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
@@ -62,10 +65,9 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int damage</c>: The amount of damage taken.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the damage.</description></item>
-        /// <item><description><c>ActionReactionGroup reactions</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource, ActionReactionGroup> OnDamageTaken = delegate { };
+        public event Action<int, IStatusEffectSource> OnDamageTaken = delegate { };
         /// <summary>
         /// Action invoked when the unit heals.
         /// </summary>
@@ -73,10 +75,9 @@ namespace _Scripts.Runtime.Combat.Units
         /// <list type="bullet">
         /// <item><description><c>int amount</c>: The amount healed.</description></item>
         /// <item><description><c>IStatusEffectSource source</c>: The source of the heal.</description></item>
-        /// <item><description><c>ActionReactionGroup reactions</c>: Optional context for reactions to this action.</description></item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource, ActionReactionGroup> OnHeal = delegate { };
+        public event Action<int, IStatusEffectSource> OnHeal = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -132,10 +133,20 @@ namespace _Scripts.Runtime.Combat.Units
             Tile = tile;
         }
 
-        public void StartTurn()
+        /// <summary>
+        /// Resets action availability when selected, without running turn-start effects.
+        /// </summary>
+        public void PrepareForTurn()
         {
             SetStunned(false);
             SetMovePermission(true);
+        }
+
+        /// <summary>
+        /// Starts the turn when the first action or pass is committed.
+        /// </summary>
+        public void StartTurn()
+        {
             SetDefending(false);
             
             OnTurnStart?.Invoke();
@@ -192,46 +203,73 @@ namespace _Scripts.Runtime.Combat.Units
             CombatManager.RegisterUnitDeath(this);
         }
         
-        public void BasicAttack(Unit target, ActionReactionGroup reactions = null)
+        public void BasicAttack(Unit target)
         {
-            int damage = DamageCalculator.CalculateAttackDamage(
-                this, 
-                target, 
-                Suit.EquippedClassData.BasicAttackStatType,
-                Suit.EquippedClassData.BasicAttackElement);
-            
-            target.ReceiveDamage(damage, this, Suit.EquippedClassData.BasicAttackElement, reactions);
-            OnBasicAttack?.Invoke(damage, target);
+            AttackStatType attackStat = Suit.EquippedClassData.BasicAttackStatType;
+            float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
+            var state = new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager, target, damage,
+                attackStat, Suit.EquippedClassData.BasicAttackElement, this);
+            state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke(resolvedDamage, target);
+            ResolveUnitDamageState.Queue(state);
         }
 
-        public void ReceiveDamage(int damage, IStatusEffectSource source, Element element, ActionReactionGroup reactions = null)
+        public void ReceiveDamage(float damage, IStatusEffectSource source, AttackStatType attackStat, Element element)
+        {
+            ResolveUnitDamageState.Queue(new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager,
+                this, damage, attackStat, element, source));
+        }
+
+        public void ApplyDamage(int damage, IStatusEffectSource source)
         {
             if (damage < 0)
             {
-                ReceiveHeal(-damage, source, reactions);
+                ReceiveHeal(-damage, source);
                 return;
             }
+
+            if (Health.IsDead)
+                return;
 
             Health.TakeDamage(damage, actualDamage =>
             {
                 if (IsDefending)
                     Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
 
-                OnDamageTaken?.Invoke(actualDamage, source, reactions);
+                OnDamageTaken?.Invoke(actualDamage, source);
                 CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
             });
+
+            PlayUnitAnimationState animation = Health.IsDead
+                ? new PlayUnitDeathAnimationState(CombatManager.StateMachine, CombatManager, this)
+                : new PlayUnitHitAnimationState(CombatManager.StateMachine, CombatManager, this);
+            PlayUnitAnimationStates.Queue(CombatManager, animation);
         }
 
-        public void ReceiveHeal(int amount, IStatusEffectSource source, ActionReactionGroup reactions = null)
+        public void ReceiveHeal(int amount, IStatusEffectSource source)
         {
-            if (amount < 0)
+            if (Health.IsDead || amount < 0 || CombatManager.IsStopped)
+                return;
+            if (CombatManager.StateMachine.CurrentState == null)
+            {
+                ApplyHeal(amount, source);
+                return;
+            }
+
+            PlayUnitAnimationStates.Queue(CombatManager,
+                new PlayUnitHealAnimationState(CombatManager.StateMachine, CombatManager, this),
+                new ResolveUnitHealState(CombatManager.StateMachine, CombatManager, this, amount, source));
+        }
+
+        public void ApplyHeal(int amount, IStatusEffectSource source)
+        {
+            if (Health.IsDead || amount < 0)
                 return;
             
             int previousHealth = Health.CurrentValue;
             Health.Heal(amount);
             int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
             
-            OnHeal?.Invoke(actualHeal, source, reactions);
+            OnHeal?.Invoke(actualHeal, source);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
         }
 

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Managers;
@@ -82,18 +81,13 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             // Unpause enables some of the inputs we don't want
             UpdateActiveInputs(); 
         }
-        
-        private protected override void OnConfirm(InputAction.CallbackContext context)
+
+        private protected override void Confirm()
         {
             if (IsExamining)
                 return;
             
             SetExamineState(true);
-        }
-
-        private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
-        {
-            return null;
         }
 
         private protected override IEnumerable<Tile> GetCandidateTiles()

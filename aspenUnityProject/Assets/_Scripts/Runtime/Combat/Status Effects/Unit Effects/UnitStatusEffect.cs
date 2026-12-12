@@ -1,4 +1,3 @@
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 
@@ -8,7 +7,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     {
         private bool _isSubscribedToEvents = false;
 
-        private protected sealed override void OnInit()
+        private protected override void OnInit()
         {
             if (_isSubscribedToEvents)
                 return;
@@ -23,7 +22,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             _isSubscribedToEvents = true;
         }
 
-        public sealed override void OnRemove()
+        public override void OnRemove()
         {
             UnsubscribeFromEvents();
             OnRemoved();
@@ -57,8 +56,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         private protected virtual void OnMove(Tile previousTile, Tile newTile) { }
         private protected virtual void OnBasicAttack(int damage, Unit target) { }
         private protected virtual void OnDamageTaken(
-            int damage, IStatusEffectSource source, ActionReactionGroup reactions) { }
+            int damage, IStatusEffectSource source) { }
         private protected virtual void OnHeal(
-            int amount, IStatusEffectSource source, ActionReactionGroup reactions) { }
+            int amount, IStatusEffectSource source) { }
     }
 }

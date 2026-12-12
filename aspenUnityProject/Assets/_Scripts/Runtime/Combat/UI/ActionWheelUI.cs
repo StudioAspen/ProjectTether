@@ -1,7 +1,7 @@
+using _Scripts.Runtime.Combat.CombatStates;
 using System;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Behavior_States;
-using _Scripts.Runtime.Combat.Combat_Actions;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.UI;
 using Sirenix.OdinInspector;
@@ -76,7 +76,7 @@ namespace _Scripts.Runtime.Combat.UI
             if (!_canAct)
                 return;
 
-            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AttackSelectionState);
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.BasicAttackSelectionState);
         }
 
         public void OnDefendPressed()
@@ -84,7 +84,8 @@ namespace _Scripts.Runtime.Combat.UI
             if (!_canAct)
                 return;
 
-            _combatManager.ActionRunner.TryStartTurnAction(new DefendAction(_combatManager, _combatManager.CurrentTurnUnit));
+            if (_combatManager.StateMachine.CurrentState is PickActionState actions)
+                actions.TryDefend();
         }
 
         public void OnExaminePressed()
@@ -94,7 +95,8 @@ namespace _Scripts.Runtime.Combat.UI
         
         public void OnPassPressed()
         {
-            _combatManager.StartNextTurn();
+            if (_combatManager.StateMachine.CurrentState is PickActionState actions)
+                actions.Pass();
         }
     }
 }

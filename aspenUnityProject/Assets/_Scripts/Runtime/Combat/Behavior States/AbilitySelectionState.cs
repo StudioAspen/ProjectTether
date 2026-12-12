@@ -1,6 +1,7 @@
+using _Scripts.Runtime.Combat.CombatStates;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
-using _Scripts.Runtime.Combat.Combat_Actions;
+using _Scripts.Runtime.Combat.CombatStates.Ability;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -23,9 +24,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             _abilityOwner = _context.CombatManager.CurrentTurnUnit;
         }
 
-        private protected override CombatAction CreateOnConfirmAction(Unit unit, Tile target)
+        private protected override void Confirm()
         {
-            return new AbilityAction(_context.CombatManager, unit, target, SelectedAbility);
+            if (_context.CombatManager.StateMachine.CurrentState is PickActionState actions)
+                actions.TryCastAbility(SelectedTile, _selectedAbility);
         }
 
         private protected override IEnumerable<Tile> GetCandidateTiles()
@@ -36,8 +38,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile tile)
         {
-            return AbilityAction.CanStart(
-                _context.CombatManager, _context.CombatManager.CurrentTurnUnit, tile, SelectedAbility);
+            return UnitCastAbilityState.CanCastAbility(_context.CombatManager.CurrentTurnUnit, tile, _selectedAbility);
         }
     }
 }

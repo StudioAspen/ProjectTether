@@ -291,15 +291,9 @@ namespace _Scripts.Runtime.Combat.Encounter
         {
             _terrainPropertyTree ??= PropertyTree.Create(this);
             _terrainPropertyTree.BeginDraw(true);
-            try
-            {
-                _terrainPropertyTree.RootProperty.Children[nameof(_tileUnitLists)]
-                    .Children[_selectedTileIndex].Children[nameof(UnitListWrapper.Terrain)].Draw();
-            }
-            finally
-            {
-                _terrainPropertyTree.EndDraw();
-            }
+            _terrainPropertyTree.RootProperty.Children[nameof(_tileUnitLists)]
+                .Children[_selectedTileIndex].Children[nameof(UnitListWrapper.Terrain)].Draw();
+            _terrainPropertyTree.EndDraw();
         }
 
         private void OnDisable()

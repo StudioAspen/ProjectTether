@@ -19,9 +19,9 @@ MonoBehaviour:
     rid: 7774125794383888586
   _tileEffects:
   - _isAsset: 0
-    _inlineEffect:
-      rid: 7774125868174016597
-    _assetEffect: {fileID: 0}
+    _inlineVersion:
+      rid: 7774125868174016599
+    _assetVersion: {fileID: 0}
   _selfUnitEffects: []
   references:
     version: 2
@@ -31,8 +31,8 @@ MonoBehaviour:
       data:
         _targetType: 2
         _range: 3
-    - rid: 7774125868174016597
+    - rid: 7774125868174016599
       type: {class: HealTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
-        <DisplayName>k__BackingField: Heal
+        <DisplayName>k__BackingField: Effect
         _healAmount: 5

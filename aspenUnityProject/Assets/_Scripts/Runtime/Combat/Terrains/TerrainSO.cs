@@ -14,6 +14,6 @@ namespace _Scripts.Runtime.Combat.Terrains
         
         [Header("Effects")]
         [SerializeField] private List<StatusEffectReference<Tile>> _tileEffects = new();
-        public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Effect);
+        public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Object);
     }
 }

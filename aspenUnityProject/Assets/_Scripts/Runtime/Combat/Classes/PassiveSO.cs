@@ -18,6 +18,6 @@ namespace _Scripts.Runtime.Combat.Classes
         
         [Header("Effects")]
         [SerializeField] private List<StatusEffectReference<Unit>> _selfUnitEffects = new();
-        public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Effect);
+        public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Object);
     }
 }

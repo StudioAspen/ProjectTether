@@ -23,8 +23,8 @@ namespace _Scripts.Runtime.Combat.Classes
         
         [Header("Effects")]
         [SerializeField] private List<StatusEffectReference<Tile>> _tileEffects = new();
-        public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Effect);
+        public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Object);
         [SerializeField] private List<StatusEffectReference<Unit>> _selfUnitEffects = new();
-        public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Effect);
+        public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Object);
     }
 }

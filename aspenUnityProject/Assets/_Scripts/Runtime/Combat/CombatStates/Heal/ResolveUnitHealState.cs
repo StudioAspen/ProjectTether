@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.CombatStates.Heal
 
         private protected override void ApplyEffects()
         {
-            Unit.ApplyHeal(Amount, Source);
+            Unit.ApplyHealingImmediately(Amount, Source);
         }
     }
 }

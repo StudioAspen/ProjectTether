@@ -14,7 +14,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
         {
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit unit in targets)
-                unit.ReceiveHeal(_healAmount, Source);
+                unit.QueueHealing(_healAmount, Source);
         }
     }
 }

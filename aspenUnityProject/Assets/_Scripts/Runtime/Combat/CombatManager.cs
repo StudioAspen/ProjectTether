@@ -56,10 +56,10 @@ namespace _Scripts.Runtime.Combat
         /// <list type="bullet">
         /// <item><description><c>IStatusEffectSource source</c>: The source of damage.</description></item>
         /// <item><description><c>Unit victim</c>: The unit targeted by the damage.</description></item>
-        /// <item><description><c>int amount</c>: The actual damage taken.</description></item>
+        /// <item><description><c>DamageResult result</c>: The actual damage taken and hit metadata.</description></item>
         /// </list>
         /// </remarks>
-        public Action<IStatusEffectSource, Unit, int> OnUnitDamaged = delegate { };
+        public Action<IStatusEffectSource, Unit, DamageResult> OnUnitDamaged = delegate { };
         /// <summary>
         /// Action invoked when a unit is healed.
         /// </summary>

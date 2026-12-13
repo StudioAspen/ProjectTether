@@ -48,33 +48,60 @@ namespace _Scripts.Runtime.Combat.Units
         public event Action<Tile, Tile> OnMove = delegate { };
 
         public bool IsDefending { get; private set; }
+
         /// <summary>
-        /// Action invoked when the unit basic attacks another unit.
+        /// Invoked when the unit's basic attack resolves against another unit.
         /// </summary>
         /// <remarks>
         /// <list type="bullet">
-        /// <item><description><c>int damage</c>: The basic attack damage.</description></item>
-        /// <item><description><c>Unit target</c>: The unit targeted by the basic attack.</description></item>
+        /// <item>
+        /// <description>
+        /// <c>DamageResult result</c>: The calculated attack damage and hit metadata, before clamping to the target's remaining health.
+        /// </description>
+        /// </item>
+        /// <item>
+        /// <description>
+        /// <c>Unit target</c>: The unit targeted by the basic attack.
+        /// </description>
+        /// </item>
         /// </list>
         /// </remarks>
-        public event Action<int, Unit> OnBasicAttack = delegate { };
+        public event Action<DamageResult, Unit> OnBasicAttack = delegate { };
+
         /// <summary>
-        /// Action invoked when the unit takes damage from another unit.
+        /// Invoked when damage is applied to the unit, before death notifications.
         /// </summary>
         /// <remarks>
         /// <list type="bullet">
-        /// <item><description><c>int damage</c>: The amount of damage taken.</description></item>
-        /// <item><description><c>IStatusEffectSource source</c>: The source of the damage.</description></item>
+        /// <item>
+        /// <description>
+        /// <c>DamageResult result</c>: The actual health lost and hit metadata.
+        /// </description>
+        /// </item>
+        /// <item>
+        /// <description>
+        /// <c>IStatusEffectSource source</c>: The source of the damage.
+        /// </description>
+        /// </item>
         /// </list>
         /// </remarks>
-        public event Action<int, IStatusEffectSource> OnDamageTaken = delegate { };
+        public event Action<DamageResult, IStatusEffectSource> OnDamageTaken = delegate { };
+
         /// <summary>
-        /// Action invoked when the unit heals.
+        /// Invoked when healing is applied to the unit.
         /// </summary>
         /// <remarks>
         /// <list type="bullet">
-        /// <item><description><c>int amount</c>: The amount healed.</description></item>
-        /// <item><description><c>IStatusEffectSource source</c>: The source of the heal.</description></item>
+        /// <item>
+        /// <description>
+        /// <c>int amount</c>: The actual health restored.
+        /// </description>
+        /// </item>
+        /// <item>
+        /// <description>
+        /// <c>IStatusEffectSource source</c>: The source of the healing.
+        /// </description>
+        /// </item>
         /// </list>
         /// </remarks>
         public event Action<int, IStatusEffectSource> OnHeal = delegate { };
@@ -195,9 +222,6 @@ namespace _Scripts.Runtime.Combat.Units
             IsDefending = isDefending;
         }
         
-        /// <summary>
-        /// Called when current health reaches 0
-        /// </summary>
         private void OnDeath()
         {
             CombatManager.RegisterUnitDeath(this);
@@ -213,30 +237,37 @@ namespace _Scripts.Runtime.Combat.Units
             ResolveCombatState.Queue(state);
         }
 
-        public void ReceiveDamage(float damage, IStatusEffectSource source, AttackStatType attackStat, Element element)
+        /// <summary>
+        /// Queues raw damage for calculation and application, or resolves it immediately when no combat state is active.
+        /// </summary>
+        public void QueueDamage(float damage, IStatusEffectSource source, AttackStatType attackStat, Element element)
         {
             ResolveCombatState.Queue(new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager,
                 this, damage, attackStat, element, source));
         }
 
-        public void ApplyDamage(int damage, IStatusEffectSource source)
+        /// <summary>
+        /// Applies calculated damage immediately, raises damage events, and queues hit or death presentation.
+        /// </summary>
+        public void ApplyDamageImmediately(DamageResult result, IStatusEffectSource source)
         {
-            if (damage < 0)
+            if (result.Damage < 0)
             {
-                ReceiveHeal(-damage, source);
+                QueueHealing(-result.Damage, source);
                 return;
             }
 
             if (Health.IsDead)
                 return;
 
-            Health.TakeDamage(damage, actualDamage =>
+            Health.TakeDamage(result.Damage, actualDamage =>
             {
                 if (IsDefending)
                     Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
 
-                OnDamageTaken?.Invoke(actualDamage, source);
-                CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
+                result.Damage = actualDamage;
+                OnDamageTaken?.Invoke(result, source);
+                CombatManager.OnUnitDamaged?.Invoke(source, this, result);
             });
 
             PlayUnitPresentationState presentation = Health.IsDead
@@ -245,7 +276,10 @@ namespace _Scripts.Runtime.Combat.Units
             CompositeState.Queue(CombatManager, presentation);
         }
 
-        public void ReceiveHeal(int amount, IStatusEffectSource source)
+        /// <summary>
+        /// Queues healing for application, or applies it immediately when no combat state is active.
+        /// </summary>
+        public void QueueHealing(int amount, IStatusEffectSource source)
         {
             if (Health.IsDead || amount < 0 || CombatManager.IsStopped)
                 return;
@@ -254,14 +288,15 @@ namespace _Scripts.Runtime.Combat.Units
                 this, amount, source));
         }
 
-        public void ApplyHeal(int amount, IStatusEffectSource source)
+        /// <summary>
+        /// Applies healing immediately, raises heal events, and queues heal presentation.
+        /// </summary>
+        public void ApplyHealingImmediately(int amount, IStatusEffectSource source)
         {
             if (Health.IsDead || amount < 0)
                 return;
             
-            int previousHealth = Health.CurrentValue;
-            Health.Heal(amount);
-            int actualHeal = Mathf.Max(0, Health.CurrentValue - previousHealth);
+            int actualHeal = Health.Heal(amount);
             
             OnHeal?.Invoke(actualHeal, source);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);

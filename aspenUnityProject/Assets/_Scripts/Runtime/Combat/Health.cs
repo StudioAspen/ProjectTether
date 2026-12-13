@@ -24,8 +24,12 @@ namespace _Scripts.Runtime.Combat
         /// Applies damage, notifies damage listeners, then raises death on a lethal hit.
         /// IsDead is updated before notifications so listeners can detect lethal damage.
         /// </summary>
-        /// <param name="damage">The damage to take</param>
-        /// <param name="onDamageApplied">Receives actual damage taken before death is raised.</param>
+        /// <param name="damage">
+        /// The raw damage to take.
+        /// </param>
+        /// <param name="onDamageApplied">
+        /// Receives actual damage taken before death is raised.
+        /// </param>
         public void TakeDamage(int damage, Action<int> onDamageApplied = null)
         {
             if (IsDead)
@@ -40,7 +44,7 @@ namespace _Scripts.Runtime.Combat
             bool died = CurrentValue <= 0;
             IsDead = died;
 
-            OnDamaged?.Invoke(damage);
+            OnDamaged?.Invoke(actualDamage);
             onDamageApplied?.Invoke(actualDamage);
             if (died)
                 OnDeath?.Invoke();
@@ -49,17 +53,25 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Heals for an amount
         /// </summary>
-        /// <param name="amount">The amount to heal</param>
-        public void Heal(int amount)
+        /// <param name="amount">
+        /// The amount to heal
+        /// </param>
+        /// <returns>
+        /// The actual health restored.
+        /// </returns>
+        public int Heal(int amount)
         {
             if (IsDead)
-                return;
+                return 0;
 
             if (amount < 0)
-                return;
+                return 0;
             
-            CurrentValue = Mathf.Clamp(CurrentValue + amount, 0, MaxValue.GetIntValue());;
+            int previousHealth = CurrentValue;
+            CurrentValue = Mathf.Clamp(CurrentValue + amount, 0, MaxValue.GetIntValue());
+            int actualHeal = Mathf.Max(0, CurrentValue - previousHealth);
             OnHeal?.Invoke(amount);
+            return actualHeal;
         }
 
         /// <summary>

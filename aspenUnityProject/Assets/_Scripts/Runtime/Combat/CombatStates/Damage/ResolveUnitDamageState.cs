@@ -15,7 +15,7 @@ namespace _Scripts.Runtime.Combat.CombatStates.Damage
         public readonly AttackStatType AttackStat;
         public readonly Element Element;
         public readonly IStatusEffectSource Source;
-        public event Action<int> OnDamageResolved = delegate { };
+        public event Action<DamageResult> OnDamageResolved = delegate { };
 
         public ResolveUnitDamageState(StateMachine<CombatManager> stateMachine, CombatManager context,
             Unit unit, float damage, AttackStatType attackStat, Element element, IStatusEffectSource source)
@@ -33,11 +33,17 @@ namespace _Scripts.Runtime.Combat.CombatStates.Damage
             if (Unit.Health.IsDead)
                 return;
 
-            int damage = Damage < 0
-                ? UnityEngine.Mathf.RoundToInt(Damage)
+            DamageResult result = Damage < 0
+                ? new DamageResult
+                {
+                    Damage = UnityEngine.Mathf.RoundToInt(Damage),
+                    Type = AttackStat,
+                    Element = Element,
+                    IsCritical = false
+                }
                 : DamageCalculator.CalculateDamage(_context, Unit, Damage, AttackStat, Element);
-            Unit.ApplyDamage(damage, Source);
-            OnDamageResolved?.Invoke(damage);
+            Unit.ApplyDamageImmediately(result, Source);
+            OnDamageResolved?.Invoke(result);
         }
     }
 }

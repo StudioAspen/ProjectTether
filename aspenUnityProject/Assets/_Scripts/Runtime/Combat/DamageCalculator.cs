@@ -5,9 +5,17 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
 {
+    public struct DamageResult
+    {
+        public int Damage;
+        public AttackStatType Type;
+        public Element Element;
+        public bool IsCritical;
+    }
+
     public static class DamageCalculator
     {
-        public static int CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
+        public static DamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
         {
             GlobalDamageCalculationConstantsSO constants = combatManager.DamageCalculationConstants;
             GlobalAffinityMultipliersSO affinityMultipliers = combatManager.AffinityMultipliers;
@@ -19,7 +27,8 @@ namespace _Scripts.Runtime.Combat
 
             float criticalChance = constants.DefaultCriticalChance;
             float criticalMultiplier = 1f;
-            if (CustomUtils.RollChance(criticalChance))
+            bool isCritical = CustomUtils.RollChance(criticalChance);
+            if (isCritical)
                 criticalMultiplier = constants.CriticalMultiplier;
 
             float defendMultiplier = target.IsDefending ? constants.DefendMultiplier : 1f;
@@ -36,7 +45,15 @@ namespace _Scripts.Runtime.Combat
                 defendMultiplier *
                 affinityMultiplier *
                 randomnessMultiplier;
-            return Mathf.RoundToInt(finalDamage);
+
+            DamageResult result = new DamageResult()
+            {
+                Damage = Mathf.RoundToInt(finalDamage),
+                Type = attackStatType,
+                Element = element,
+                IsCritical = isCritical
+            };
+            return result;
         }
     }
 }

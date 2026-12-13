@@ -18,7 +18,10 @@ MonoBehaviour:
   <TargetingStrategy>k__BackingField:
     rid: 7774125794383888586
   _tileEffects:
-  - {fileID: 11400000, guid: f397abf841242e747a312f9738f3b8dd, type: 2}
+  - _isAsset: 0
+    _inlineEffect:
+      rid: 7774125868174016597
+    _assetEffect: {fileID: 0}
   _selfUnitEffects: []
   references:
     version: 2
@@ -28,3 +31,8 @@ MonoBehaviour:
       data:
         _targetType: 2
         _range: 3
+    - rid: 7774125868174016597
+      type: {class: HealTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Heal
+        _healAmount: 5

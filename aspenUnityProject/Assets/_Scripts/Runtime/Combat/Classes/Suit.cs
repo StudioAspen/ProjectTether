@@ -15,7 +15,7 @@ namespace _Scripts.Runtime.Combat.Classes
         
         public ClassData EquippedClassData { get; private set; }
         
-        private List<StatusEffectSO<Unit>> _innatePassiveEffectInstances = new();
+        private List<StatusEffect<Unit>> _innatePassiveEffectInstances = new();
 
         public readonly BuffableFloat MaxAbilityCapacity = null;
         public int CurrentAbilityCapacity { get; private set; } = 0;
@@ -26,7 +26,7 @@ namespace _Scripts.Runtime.Combat.Classes
         public int CurrentPassiveCapacity { get; private set; } = 0;
         private List<PassiveSO> _equippedPassives = new();
         public IReadOnlyList<PassiveSO> EquippedPassives => _equippedPassives;
-        private Dictionary<PassiveSO, List<StatusEffectSO<Unit>>> _equippedPassiveEffectInstances = new();
+        private Dictionary<PassiveSO, List<StatusEffect<Unit>>> _equippedPassiveEffectInstances = new();
         
         public readonly BuffableFloat MaxEnergy = null;
         public int CurrentEnergy { get; private set; } = 0;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace _Scripts.Runtime.Combat.Terrains
         [field: SerializeField] public string DisplayName { get; private set; } = "New Terrain";
         
         [Header("Effects")]
-        [SerializeField] private List<StatusEffectSO<Tile>> _tileEffects = new();
-        public IReadOnlyList<StatusEffectSO<Tile>> TileEffects => _tileEffects;
+        [SerializeField] private List<StatusEffectReference<Tile>> _tileEffects = new();
+        public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Effect);
     }
 }

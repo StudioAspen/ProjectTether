@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -16,7 +17,7 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField, Min(0)] public int CapacityCost { get; private set; } = 1;
         
         [Header("Effects")]
-        [SerializeField] private List<StatusEffectSO<Unit>> _selfUnitEffects = new();
-        public IReadOnlyList<StatusEffectSO<Unit>> SelfUnitEffects => _selfUnitEffects;
+        [SerializeField] private List<StatusEffectReference<Unit>> _selfUnitEffects = new();
+        public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Effect);
     }
 }

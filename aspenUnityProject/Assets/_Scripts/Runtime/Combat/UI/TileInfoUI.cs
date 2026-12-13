@@ -35,10 +35,7 @@ namespace _Scripts.Runtime.Combat.UI
             {
                 for (int i = 0; i < _tile.StatusEffects.Effects.Count; i++)
                 {
-                    StatusEffectSO<Tile> statusEffect = _tile.StatusEffects.Effects[i];
-                    if(statusEffect == _tile.Terrain)
-                        continue;
-                
+                    StatusEffect<Tile> statusEffect = _tile.StatusEffects.Effects[i];
                     DebugText.text += statusEffect.DisplayName;
                     if(i !=  _tile.StatusEffects.Effects.Count - 1)
                         DebugText.text += ", ";

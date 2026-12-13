@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
 {
-    [CreateAssetMenu(fileName = "New Heal Effect", menuName = "Scriptable Objects/Combat/Status Effects/Tile/Heal Effect")]
-    public class HealTileEffectSO : OneShotStatusEffect<Tile>
+    [System.Serializable]
+    public class HealTileEffect : OneShotStatusEffect<Tile>
     {
         [SerializeField, Min(0f)] private int _healAmount = 5;
 

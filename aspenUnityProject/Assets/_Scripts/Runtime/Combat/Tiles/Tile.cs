@@ -25,7 +25,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         public StatusEffectContainer<Tile> StatusEffects { get; private set; }
 
         public TerrainSO Terrain { get; private set; }
-        private readonly List<StatusEffectSO<Tile>> _terrainEffectInstances = new();
+        private readonly List<StatusEffect<Tile>> _terrainEffectInstances = new();
         
         public Tile(CombatManager combatManager, Vector3Int cubeCoordinates, TerrainSO terrain)
         {

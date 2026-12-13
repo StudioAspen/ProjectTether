@@ -53,11 +53,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
         private protected virtual void OnTurnStart() { }
         private protected virtual void OnTurnEnd() { }
-        private protected virtual void OnMove(Tile previousTile, Tile newTile) { }
-        private protected virtual void OnBasicAttack(DamageResult result, Unit target) { }
+        private protected virtual void OnMove((Tile previousTile, Tile newTile) move) { }
+        private protected virtual void OnBasicAttack((DamageResult result, Unit target) attack) { }
         private protected virtual void OnDamageTaken(
-            DamageResult result, IStatusEffectSource source) { }
+            (DamageResult result, IStatusEffectSource source) damage) { }
         private protected virtual void OnHeal(
-            int amount, IStatusEffectSource source) { }
+            (int healAmount, IStatusEffectSource source) heal) { }
     }
 }

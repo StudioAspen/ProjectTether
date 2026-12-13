@@ -11,7 +11,10 @@ namespace _Scripts.Runtime.Combat.Behavior_States
     public class ExamineSelectionState : TileSelectionState
     {
         public bool IsExamining { get; private set; }
-        public event Action<bool, Tile> OnExamineStateChanged = delegate { };
+        /// <summary>
+        /// Invoked when examination starts or stops, with the examination state and selected tile.
+        /// </summary>
+        public event Action<(bool isExamining, Tile selectedTile)> OnExamineStateChanged = delegate { };
         
         public ExamineSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
@@ -43,7 +46,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private void SetExamineState(bool isExamining)
         {
             IsExamining = isExamining;
-            OnExamineStateChanged?.Invoke(isExamining, SelectedTile);
+            OnExamineStateChanged?.Invoke((isExamining, SelectedTile));
             
             UpdateActiveInputs();
         }

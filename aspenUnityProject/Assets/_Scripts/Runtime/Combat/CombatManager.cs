@@ -47,38 +47,22 @@ namespace _Scripts.Runtime.Combat
         public BattleResult BattleResult { get; private set; } = BattleResult.InProgress;
         public bool IsBattleOver => _combatStatus == CombatStatus.BattleOver;
         public bool IsStopped => _combatStatus is CombatStatus.Cancelled or CombatStatus.BattleOver;
+        /// <summary>
+        /// Invoked when combat ends, with the final battle result.
+        /// </summary>
         public event Action<BattleResult> OnBattleEnded = delegate { };
         
         /// <summary>
-        /// Action invoked when a unit is damaged.
+        /// Invoked when a unit is damaged, with the source, damaged unit, and actual damage and hit metadata.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item><description><c>IStatusEffectSource source</c>: The source of damage.</description></item>
-        /// <item><description><c>Unit victim</c>: The unit targeted by the damage.</description></item>
-        /// <item><description><c>DamageResult result</c>: The actual damage taken and hit metadata.</description></item>
-        /// </list>
-        /// </remarks>
-        public Action<IStatusEffectSource, Unit, DamageResult> OnUnitDamaged = delegate { };
+        public Action<(IStatusEffectSource source, Unit damagedUnit, DamageResult result)> OnUnitDamaged = delegate { };
         /// <summary>
-        /// Action invoked when a unit is healed.
+        /// Invoked when a unit is healed, with the source, healed unit, and actual health restored.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item><description><c>IStatusEffectSource source</c>: The source of heal.</description></item>
-        /// <item><description><c>Unit healedUnit</c>: The unit targeted by heal.</description></item>
-        /// <item><description><c>int amount</c>: The actual damage healed.</description></item>
-        /// </list>
-        /// </remarks>
-        public Action<IStatusEffectSource, Unit, int> OnUnitHealed = delegate { };
+        public Action<(IStatusEffectSource source, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
         /// <summary>
-        /// Action invoked when a unit dies.
+        /// Invoked when a unit dies.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item><description><c>Unit unit</c>: The unit who died.</description></item>
-        /// </list>
-        /// </remarks>
         public Action<Unit> OnUnitDeath = delegate { };
 
         public CombatManager(

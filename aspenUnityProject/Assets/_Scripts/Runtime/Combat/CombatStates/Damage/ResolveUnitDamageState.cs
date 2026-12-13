@@ -15,6 +15,9 @@ namespace _Scripts.Runtime.Combat.CombatStates.Damage
         public readonly AttackStatType AttackStat;
         public readonly Element Element;
         public readonly IStatusEffectSource Source;
+        /// <summary>
+        /// Invoked after damage is applied, with the calculated damage and hit metadata.
+        /// </summary>
         public event Action<DamageResult> OnDamageResolved = delegate { };
 
         public ResolveUnitDamageState(StateMachine<CombatManager> stateMachine, CombatManager context,

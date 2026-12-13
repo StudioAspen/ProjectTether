@@ -58,11 +58,11 @@ namespace _Scripts.Runtime.Combat.Camera
             }
         }
         
-        private void OnExamineStateChanged(bool isExamining, Tile tile)
+        private void OnExamineStateChanged((bool isExamining, Tile selectedTile) examination)
         {
-            if (isExamining)
+            if (examination.isExamining)
             {
-                if(_combatManagerBehavior.TileBehaviors.TryGetValue(tile, out TileBehavior tileBehavior))
+                if(_combatManagerBehavior.TileBehaviors.TryGetValue(examination.selectedTile, out TileBehavior tileBehavior))
                     _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
             }
             else

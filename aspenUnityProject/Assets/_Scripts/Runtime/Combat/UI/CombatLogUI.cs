@@ -51,14 +51,14 @@ namespace _Scripts.Runtime.Combat.UI
                 Log(loggable.GetLogMessage());
         }
         
-        private void OnUnitDamaged(IStatusEffectSource source, Unit unit, DamageResult result)
+        private void OnUnitDamaged((IStatusEffectSource source, Unit damagedUnit, DamageResult result) damage)
         {
-            Log($"{unit.Data.DisplayName} took {result.Damage} damage from {source.GetDisplayName()}");
+            Log($"{damage.damagedUnit.Data.DisplayName} took {damage.result.Damage} damage from {damage.source.GetDisplayName()}");
         }
 
-        private void OnUnitHealed(IStatusEffectSource source, Unit unit, int amount)
+        private void OnUnitHealed((IStatusEffectSource source, Unit healedUnit, int healAmount) heal)
         {
-            Log($"{unit.Data.DisplayName} healed {amount} from {source.GetDisplayName()}");
+            Log($"{heal.healedUnit.Data.DisplayName} healed {heal.healAmount} from {heal.source.GetDisplayName()}");
         }
 
         private void OnUnitDeath(Unit unit)

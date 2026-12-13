@@ -24,15 +24,15 @@ namespace _Scripts.Runtime.VFX
             _combatManager.OnUnitHealed -= OnUnitHealed;
         }
 
-        private void OnUnitDamaged(IStatusEffectSource source, Unit unit, DamageResult result)
+        private void OnUnitDamaged((IStatusEffectSource source, Unit damagedUnit, DamageResult result) damage)
         {
-            if (_combatManagerBehavior.UnitBehaviors.TryGetValue(unit, out UnitBehavior unitBehavior) && unitBehavior != null)
+            if (_combatManagerBehavior.UnitBehaviors.TryGetValue(damage.damagedUnit, out UnitBehavior unitBehavior) && unitBehavior != null)
                 VfxSpawner.PlayOneShotVfx(_onHitVfxPrefab, unitBehavior.transform.position);
         }
         
-        private void OnUnitHealed(IStatusEffectSource source, Unit unit, int damage)
+        private void OnUnitHealed((IStatusEffectSource source, Unit healedUnit, int healAmount) heal)
         {
-            if (_combatManagerBehavior.UnitBehaviors.TryGetValue(unit, out UnitBehavior unitBehavior) && unitBehavior != null)
+            if (_combatManagerBehavior.UnitBehaviors.TryGetValue(heal.healedUnit, out UnitBehavior unitBehavior) && unitBehavior != null)
                 VfxSpawner.PlayOneShotVfx(_onHitVfxPrefab, unitBehavior.transform.position);
         }
     }

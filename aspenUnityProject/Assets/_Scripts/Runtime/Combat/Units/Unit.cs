@@ -31,80 +31,40 @@ namespace _Scripts.Runtime.Combat.Units
         
         public readonly ThreatTracker ThreatTracker;
         
+        /// <summary>
+        /// Invoked when the unit starts its turn.
+        /// </summary>
         public event Action OnTurnStart = delegate { };
+        /// <summary>
+        /// Invoked when the unit ends its turn.
+        /// </summary>
         public event Action OnTurnEnd = delegate { };
         
         public bool CanMove { get; private set; }
         public bool IsStunned { get; private set; }
         /// <summary>
-        /// Action invoked when the unit is moved from one tile to another.
+        /// Invoked when the unit moves from its previous tile to a new tile.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item><description><c>Tile previousTile</c>: The tile that the unit occupied previously.</description></item>
-        /// <item><description><c>Tile newTile</c>: The new tile that the unit occupies.</description></item>
-        /// </list>
-        /// </remarks>
-        public event Action<Tile, Tile> OnMove = delegate { };
+        public event Action<(Tile previousTile, Tile newTile)> OnMove = delegate { };
 
         public bool IsDefending { get; private set; }
 
         /// <summary>
         /// Invoked when the unit's basic attack resolves against another unit.
+        /// Includes calculated damage and hit metadata before clamping to the target's remaining health.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item>
-        /// <description>
-        /// <c>DamageResult result</c>: The calculated attack damage and hit metadata, before clamping to the target's remaining health.
-        /// </description>
-        /// </item>
-        /// <item>
-        /// <description>
-        /// <c>Unit target</c>: The unit targeted by the basic attack.
-        /// </description>
-        /// </item>
-        /// </list>
-        /// </remarks>
-        public event Action<DamageResult, Unit> OnBasicAttack = delegate { };
+        public event Action<(DamageResult result, Unit target)> OnBasicAttack = delegate { };
 
         /// <summary>
         /// Invoked when damage is applied to the unit, before death notifications.
+        /// Includes actual health lost, hit metadata, and the damage source.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item>
-        /// <description>
-        /// <c>DamageResult result</c>: The actual health lost and hit metadata.
-        /// </description>
-        /// </item>
-        /// <item>
-        /// <description>
-        /// <c>IStatusEffectSource source</c>: The source of the damage.
-        /// </description>
-        /// </item>
-        /// </list>
-        /// </remarks>
-        public event Action<DamageResult, IStatusEffectSource> OnDamageTaken = delegate { };
+        public event Action<(DamageResult result, IStatusEffectSource source)> OnDamageTaken = delegate { };
 
         /// <summary>
-        /// Invoked when healing is applied to the unit.
+        /// Invoked when healing is applied, with the actual health restored and its source.
         /// </summary>
-        /// <remarks>
-        /// <list type="bullet">
-        /// <item>
-        /// <description>
-        /// <c>int amount</c>: The actual health restored.
-        /// </description>
-        /// </item>
-        /// <item>
-        /// <description>
-        /// <c>IStatusEffectSource source</c>: The source of the healing.
-        /// </description>
-        /// </item>
-        /// </list>
-        /// </remarks>
-        public event Action<int, IStatusEffectSource> OnHeal = delegate { };
+        public event Action<(int healAmount, IStatusEffectSource source)> OnHeal = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -204,7 +164,7 @@ namespace _Scripts.Runtime.Combat.Units
             Tile.TransferUnit(this, destination);
 
             SetMovePermission(false);
-            OnMove?.Invoke(previousTile, destination);
+            OnMove?.Invoke((previousTile, destination));
         }
 
         public void SetMovePermission(bool isEnabled)
@@ -233,7 +193,7 @@ namespace _Scripts.Runtime.Combat.Units
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             var state = new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager, target, damage,
                 attackStat, Suit.EquippedClassData.BasicAttackElement, this);
-            state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke(resolvedDamage, target);
+            state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke((resolvedDamage, target));
             ResolveCombatState.Queue(state);
         }
 
@@ -266,8 +226,8 @@ namespace _Scripts.Runtime.Combat.Units
                     Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
 
                 result.Damage = actualDamage;
-                OnDamageTaken?.Invoke(result, source);
-                CombatManager.OnUnitDamaged?.Invoke(source, this, result);
+                OnDamageTaken?.Invoke((result, source));
+                CombatManager.OnUnitDamaged?.Invoke((source, this, result));
             });
 
             PlayUnitPresentationState presentation = Health.IsDead
@@ -298,8 +258,8 @@ namespace _Scripts.Runtime.Combat.Units
             
             int actualHeal = Health.Heal(amount);
             
-            OnHeal?.Invoke(actualHeal, source);
-            CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
+            OnHeal?.Invoke((actualHeal, source));
+            CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
 
             CompositeState.Queue<PlayUnitPresentationState>(CombatManager,
                 new PlayUnitHealPresentationState(CombatManager.StateMachine, CombatManager, this));

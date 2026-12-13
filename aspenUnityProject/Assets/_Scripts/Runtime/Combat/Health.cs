@@ -10,8 +10,17 @@ namespace _Scripts.Runtime.Combat
         
         public bool IsDead { get; private set; }
         
+        /// <summary>
+        /// Invoked when health reaches zero.
+        /// </summary>
         public event Action OnDeath = delegate { };
+        /// <summary>
+        /// Invoked when damage is applied, with the actual health lost.
+        /// </summary>
         public event Action<int> OnDamaged = delegate { };
+        /// <summary>
+        /// Invoked when healing is applied, with the requested healing amount.
+        /// </summary>
         public event Action<int> OnHeal = delegate { };
 
         public Health(BuffableFloat maxValue)

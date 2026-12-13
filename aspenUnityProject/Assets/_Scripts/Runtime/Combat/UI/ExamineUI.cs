@@ -57,9 +57,9 @@ namespace _Scripts.Runtime.Combat.UI
             _tileInfoUI.SetData(tile);
         }
         
-        private void OnExamineStateChanged(bool isExamining, Tile tile)
+        private void OnExamineStateChanged((bool isExamining, Tile selectedTile) examination)
         {
-            if (isExamining)
+            if (examination.isExamining)
             {
                 _tileInfoMenu.SetInteractable(true);
                 Menu.Focus(_tileInfoMenu);

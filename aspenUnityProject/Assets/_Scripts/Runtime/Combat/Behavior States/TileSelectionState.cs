@@ -15,6 +15,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private protected TileBehavior _selectedTileBehavior;
 
         public Tile SelectedTile => _selectedTileBehavior.Tile;
+        /// <summary>
+        /// Invoked when the selection moves to a new tile.
+        /// </summary>
         public event Action<Tile> OnTileSelected = delegate { };
         
         private protected TileSelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)

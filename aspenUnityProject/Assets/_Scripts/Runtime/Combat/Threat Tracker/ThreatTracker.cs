@@ -92,30 +92,30 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             return threat;
         }
 
-        private void OnDamageTaken(DamageResult result, IStatusEffectSource source)
+        private void OnDamageTaken((DamageResult result, IStatusEffectSource source) damage)
         {
-            if (source is not Unit attacker)
+            if (damage.source is not Unit attacker)
                 return;
 
             if (attacker.Data.Faction == _unit.Data.Faction)
                 return;
 
-            float threat = result.Damage * _globalThreatValues.DamageDealtThreatValue;
+            float threat = damage.result.Damage * _globalThreatValues.DamageDealtThreatValue;
             AddDynamicThreat(attacker, threat, attacker);
         }
 
-        private void OnUnitHealed(IStatusEffectSource source, Unit healedUnit, int actualHeal)
+        private void OnUnitHealed((IStatusEffectSource source, Unit healedUnit, int healAmount) heal)
         {
-            if (source is not Unit healer)
+            if (heal.source is not Unit healer)
                 return;
             
             if (healer.Data.Faction == _unit.Data.Faction)
                 return;
             
-            if (healer.Data.Faction != healedUnit.Data.Faction)
+            if (healer.Data.Faction != heal.healedUnit.Data.Faction)
                 return;
 
-            float threat = actualHeal * _globalThreatValues.OutgoingHealDoneThreatValue;
+            float threat = heal.healAmount * _globalThreatValues.OutgoingHealDoneThreatValue;
             AddDynamicThreat(healer, threat, healer);
         }
         

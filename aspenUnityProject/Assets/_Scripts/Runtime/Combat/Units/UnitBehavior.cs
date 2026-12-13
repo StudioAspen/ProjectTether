@@ -230,13 +230,13 @@ namespace _Scripts.Runtime.Combat.Units
                     RotateTowards(ability.Tile);
                     PlayUnitAnimation(ability, AnimationState.CastAbility);
                     break;
-                case PlayUnitHitAnimationState hit:
+                case PlayUnitHitPresentationState hit:
                     PlayUnitAnimation(hit, AnimationState.OnHit);
                     break;
-                case PlayUnitHealAnimationState heal:
+                case PlayUnitHealPresentationState heal:
                     PlayUnitAnimation(heal, AnimationState.OnHeal);
                     break;
-                case PlayUnitDeathAnimationState death:
+                case PlayUnitDeathPresentationState death:
                     OnDeath(() => Unit.CombatManager.ChangeToNextState(death));
                     break;
             }

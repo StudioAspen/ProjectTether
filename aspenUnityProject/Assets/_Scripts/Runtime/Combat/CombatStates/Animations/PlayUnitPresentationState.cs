@@ -3,9 +3,9 @@ using _Scripts.Runtime.State_Machine;
 
 namespace _Scripts.Runtime.Combat.CombatStates.Animations
 {
-    public abstract class PlayUnitAnimationState : UnitActionState
+    public abstract class PlayUnitPresentationState : UnitActionState
     {
-        private protected PlayUnitAnimationState(StateMachine<CombatManager> stateMachine, CombatManager context,
+        private protected PlayUnitPresentationState(StateMachine<CombatManager> stateMachine, CombatManager context,
             Unit unit) : base(stateMachine, context, unit)
         {
         }

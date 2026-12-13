@@ -239,10 +239,10 @@ namespace _Scripts.Runtime.Combat.Units
                 CombatManager.OnUnitDamaged?.Invoke(source, this, actualDamage);
             });
 
-            PlayUnitAnimationState animation = Health.IsDead
-                ? new PlayUnitDeathAnimationState(CombatManager.StateMachine, CombatManager, this)
-                : new PlayUnitHitAnimationState(CombatManager.StateMachine, CombatManager, this);
-            CompositeState.Queue(CombatManager, animation);
+            PlayUnitPresentationState presentation = Health.IsDead
+                ? new PlayUnitDeathPresentationState(CombatManager.StateMachine, CombatManager, this)
+                : new PlayUnitHitPresentationState(CombatManager.StateMachine, CombatManager, this);
+            CompositeState.Queue(CombatManager, presentation);
         }
 
         public void ReceiveHeal(int amount, IStatusEffectSource source)
@@ -266,8 +266,8 @@ namespace _Scripts.Runtime.Combat.Units
             OnHeal?.Invoke(actualHeal, source);
             CombatManager.OnUnitHealed?.Invoke(source, this, actualHeal);
 
-            CompositeState.Queue<PlayUnitAnimationState>(CombatManager,
-                new PlayUnitHealAnimationState(CombatManager.StateMachine, CombatManager, this));
+            CompositeState.Queue<PlayUnitPresentationState>(CombatManager,
+                new PlayUnitHealPresentationState(CombatManager.StateMachine, CombatManager, this));
         }
 
         public string GetDisplayName()

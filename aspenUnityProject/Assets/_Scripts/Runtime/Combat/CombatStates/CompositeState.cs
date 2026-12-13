@@ -77,7 +77,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
         public static void Queue<TState>(CombatManager combatManager, TState state, CombatState followingState = null)
             where TState : CombatState
         {
-            if (state is PlayUnitAnimationState animation)
+            if (state is PlayUnitPresentationState animation)
                 QueueState(combatManager, animation, followingState);
             else
                 QueueState(combatManager, state, followingState);

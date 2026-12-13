@@ -79,7 +79,7 @@ namespace _Scripts.Runtime.Combat.Camera
             if (state is UnitActionState action &&
                 _combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
             {
-                if (action is PlayUnitAnimationState)
+                if (action is PlayUnitPresentationState)
                     _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, unitBehavior.TileBehavior.transform);
                 else
                     _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);

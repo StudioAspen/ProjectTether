@@ -490,6 +490,34 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: -0.55
       objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[2].m_Name
+      value: RotateImage
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[3].m_Name
+      value: DangerSize
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[2].m_Value
+      value: -60
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[3].m_Value
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[2].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523404192376478466, guid: da3f22a56fb219649822439b276c5d87, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[3].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2530318670557769583, guid: da3f22a56fb219649822439b276c5d87, type: 3}
       propertyPath: m_LocalScale.x
       value: 5.9042273

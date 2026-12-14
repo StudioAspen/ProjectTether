@@ -9,9 +9,9 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
     public class UnitCastAbilityState : UnitActionState, ICombatLoggable
     {
         public readonly Tile Tile;
-        public readonly AbilitySO Ability;
+        public readonly Classes.Ability Ability;
         
-        public UnitCastAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, AbilitySO ability) : base(stateMachine, context, unit)
+        public UnitCastAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, Classes.Ability ability) : base(stateMachine, context, unit)
         {
             Tile = tile;
             Ability = ability;
@@ -27,12 +27,12 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
             return CanCastAbility(Unit, Tile, Ability);
         }
 
-        public static bool CanCastAbility(Unit unit, Tile tile, AbilitySO ability)
+        public static bool CanCastAbility(Unit unit, Tile tile, Classes.Ability ability)
         {
             return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability);
         }
 
-        public static bool CanTargetAbility(Unit unit, Tile tile, AbilitySO ability)
+        public static bool CanTargetAbility(Unit unit, Tile tile, Classes.Ability ability)
         {
             if (unit == null || tile == null || ability == null)
                 return false;

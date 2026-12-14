@@ -10,15 +10,15 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 {
     public class AbilitySelectionState : TileSelectionState
     {
-        private AbilitySO _selectedAbility;
+        private Ability _selectedAbility;
         private Unit _abilityOwner;
-        public AbilitySO SelectedAbility => _abilityOwner == _context.CombatManager.CurrentTurnUnit ? _selectedAbility : null;
+        public Ability SelectedAbility => _abilityOwner == _context.CombatManager.CurrentTurnUnit ? _selectedAbility : null;
 
         public AbilitySelectionState(StateMachine<CombatManagerBehavior> stateMachine, CombatManagerBehavior context) : base(stateMachine, context)
         {
         }
 
-        public void SelectAbility(AbilitySO ability)
+        public void SelectAbility(Ability ability)
         {
             _selectedAbility = ability;
             _abilityOwner = _context.CombatManager.CurrentTurnUnit;

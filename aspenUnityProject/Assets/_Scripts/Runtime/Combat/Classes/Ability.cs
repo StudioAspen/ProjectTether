@@ -8,8 +8,8 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Classes
 {
-    [CreateAssetMenu(fileName = "New Ability", menuName = "Scriptable Objects/Combat/Ability")]
-    public class AbilitySO : ScriptableObject
+    [System.Serializable]
+    public class Ability
     {
         [field: Header("Display")]
         [field: SerializeField] public string DisplayName { get; private set; } = "New Ability";

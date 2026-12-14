@@ -24,7 +24,7 @@ namespace _Scripts.Runtime.Combat.UI
             if (currentUnit == null)
                 return;
 
-            foreach (AbilitySO ability in currentUnit.Suit.EquippedAbilities)
+            foreach (Ability ability in currentUnit.Suit.EquippedAbilities)
             {
                 Button button = Instantiate(_buttonPrefab, _abilityButtonsParent);
                 button.interactable = currentUnit.Suit.CanUseAbility(ability);

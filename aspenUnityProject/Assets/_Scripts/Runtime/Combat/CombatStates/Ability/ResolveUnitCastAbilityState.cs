@@ -8,9 +8,9 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
     {
         public readonly Unit Unit;
         public readonly Tile Tile;
-        public readonly AbilitySO Ability;
+        public readonly Classes.Ability Ability;
 
-        public ResolveUnitCastAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, AbilitySO ability) : base(stateMachine, context)
+        public ResolveUnitCastAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, Classes.Ability ability) : base(stateMachine, context)
         {
             Unit = unit;
             Tile = tile;

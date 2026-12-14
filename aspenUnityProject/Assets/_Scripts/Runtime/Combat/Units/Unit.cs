@@ -84,18 +84,18 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 // All will be injected from GameSession for player controlled units
                 Suit = new Suit(combatManager.SuitConstants);
-                Suit.UnlockClass(Data.DefaultClassData);
-                Suit.EquipClass(Data.DefaultClassData);
-                foreach (AbilitySO ability in Data.DefaultClassData.Abilities)
-                    Suit.EquipAbility(Data.DefaultClassData, ability);
+                Suit.UnlockClass(Data.DefaultClassData.Object);
+                Suit.EquipClass(Data.DefaultClassData.Object);
+                foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
+                    Suit.EquipAbility(Data.DefaultClassData.Object, ability);
             }
             else
             {
                 Suit = new Suit(combatManager.SuitConstants);
-                Suit.UnlockClass(Data.DefaultClassData);
-                Suit.EquipClass(Data.DefaultClassData);
-                foreach (AbilitySO ability in Data.DefaultClassData.Abilities)
-                    Suit.EquipAbility(Data.DefaultClassData, ability);
+                Suit.UnlockClass(Data.DefaultClassData.Object);
+                Suit.EquipClass(Data.DefaultClassData.Object);
+                foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
+                    Suit.EquipAbility(Data.DefaultClassData.Object, ability);
             }
             Suit.RefillEnergyToMax();
             Suit.ApplyToUnit(this);

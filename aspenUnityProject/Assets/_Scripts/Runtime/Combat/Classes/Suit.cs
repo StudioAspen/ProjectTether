@@ -19,8 +19,8 @@ namespace _Scripts.Runtime.Combat.Classes
 
         public readonly BuffableFloat MaxAbilityCapacity = null;
         public int CurrentAbilityCapacity { get; private set; } = 0;
-        private List<AbilitySO> _equippedAbilities = new();
-        public IReadOnlyList<AbilitySO> EquippedAbilities => _equippedAbilities;
+        private List<Ability> _equippedAbilities = new();
+        public IReadOnlyList<Ability> EquippedAbilities => _equippedAbilities;
         
         public readonly BuffableFloat MaxPassiveCapacity = null;
         public int CurrentPassiveCapacity { get; private set; } = 0;
@@ -88,7 +88,7 @@ namespace _Scripts.Runtime.Combat.Classes
             EquippedClassData = null;
         }
 
-        public bool CanEquipAbility(ClassData classData, AbilitySO ability)
+        public bool CanEquipAbility(ClassData classData, Ability ability)
         {
             if (classData == null || ability == null)
                 return false;
@@ -106,7 +106,7 @@ namespace _Scripts.Runtime.Combat.Classes
             return true;
         }
         
-        public void EquipAbility(ClassData classData, AbilitySO ability)
+        public void EquipAbility(ClassData classData, Ability ability)
         {
             if (!CanEquipAbility(classData, ability))
                 return;
@@ -115,7 +115,7 @@ namespace _Scripts.Runtime.Combat.Classes
             CurrentPassiveCapacity += ability.CapacityCost;
         }
 
-        public void UnequipAbility(AbilitySO ability)
+        public void UnequipAbility(Ability ability)
         {
             if (ability == null)
                 return;
@@ -236,7 +236,7 @@ namespace _Scripts.Runtime.Combat.Classes
             CurrentEnergy = Mathf.Clamp(CurrentEnergy + amount, 0, MaxEnergy.GetIntValue());
         }
         
-        public bool CanUseAbility(AbilitySO ability)
+        public bool CanUseAbility(Ability ability)
         {
             if (ability == null)
                 return false;
@@ -250,7 +250,7 @@ namespace _Scripts.Runtime.Combat.Classes
             return true;
         }
 
-        public bool TryConsumeAbilityCost(AbilitySO ability)
+        public bool TryConsumeAbilityCost(Ability ability)
         {
             if (!CanUseAbility(ability))
                 return false;

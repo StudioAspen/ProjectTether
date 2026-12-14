@@ -42,95 +42,105 @@ MonoBehaviour:
     _enumKeyValues: 000000000100000002000000030000000400000005000000
     _autoPopulateEnum: 1
   <DefaultClassData>k__BackingField:
-    <DisplayName>k__BackingField: Enemy Default Class
-    <BasicAttackStatType>k__BackingField: 0
-    <BasicAttackElement>k__BackingField: 0
-    <BasicAttackTargetingStrategy>k__BackingField:
-      rid: 7774125794383888522
-    <MoveTargetingStrategy>k__BackingField:
-      rid: 7774125794383888523
-    <DefendSpeedMultiplier>k__BackingField: 1.2
-    _statProficiencies:
-      _serializedList:
-      - Key: 0
-        Value: 0
-      - Key: 1
-        Value: 0
-      - Key: 2
-        Value: 0
-      - Key: 3
-        Value: 0
-      - Key: 4
-        Value: 0
-      - Key: 5
-        Value: 0
-      _enumKeyNames:
-      - HP
-      - STR
-      - TEC
-      - DEF
-      - RES
-      - SPE
-      _enumKeyValues: 000000000100000002000000030000000400000005000000
-      _autoPopulateEnum: 1
-    _bonusStats:
-      _serializedList:
-      - Key: 0
-        Value: 0
-      - Key: 1
-        Value: 0
-      - Key: 2
-        Value: 0
-      - Key: 3
-        Value: 0
-      - Key: 4
-        Value: 0
-      - Key: 5
-        Value: 0
-      _enumKeyNames:
-      - HP
-      - STR
-      - TEC
-      - DEF
-      - RES
-      - SPE
-      _enumKeyValues: 000000000100000002000000030000000400000005000000
-      _autoPopulateEnum: 1
-    _elementalAffinities:
-      _serializedList:
-      - Key: 0
-        Value: 0
-      - Key: 1
-        Value: 0
-      - Key: 2
-        Value: 0
-      - Key: 3
-        Value: 0
-      - Key: 4
-        Value: 0
-      - Key: 5
-        Value: 0
-      - Key: 6
-        Value: 0
-      - Key: 7
-        Value: 0
-      _enumKeyNames:
-      - Blunt
-      - Slash
-      - Pierce
-      - Blast
-      - Water
-      - Earth
-      - Wind
-      - Fire
-      _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
-      _autoPopulateEnum: 1
-    <InnatePassive>k__BackingField: {fileID: 0}
-    _passives: []
-    _abilities: []
+    _isAsset: 0
+    _inlineVersion:
+      rid: 7774125868174016647
+    _assetVersion: {fileID: 0}
   references:
     version: 2
     RefIds:
+    - rid: 7774125868174016647
+      type: {class: ClassData, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Enemy Default Class
+        <BasicAttackStatType>k__BackingField: 0
+        <BasicAttackElement>k__BackingField: 0
+        <BasicAttackTargetingStrategy>k__BackingField:
+          rid: 7774125794383888522
+        <OnBasicAttackEnergyRegen>k__BackingField: 1
+        <MoveTargetingStrategy>k__BackingField:
+          rid: 7774125794383888523
+        <DefendSpeedMultiplier>k__BackingField: 1.2
+        <OnDefendHitEnergyRegen>k__BackingField: 1
+        _statProficiencies:
+          _serializedList:
+          - Key: 0
+            Value: 0
+          - Key: 1
+            Value: 0
+          - Key: 2
+            Value: 0
+          - Key: 3
+            Value: 0
+          - Key: 4
+            Value: 0
+          - Key: 5
+            Value: 0
+          _enumKeyNames:
+          - HP
+          - STR
+          - TEC
+          - DEF
+          - RES
+          - SPE
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1
+        _bonusStats:
+          _serializedList:
+          - Key: 0
+            Value: 0
+          - Key: 1
+            Value: 0
+          - Key: 2
+            Value: 0
+          - Key: 3
+            Value: 0
+          - Key: 4
+            Value: 0
+          - Key: 5
+            Value: 0
+          _enumKeyNames:
+          - HP
+          - STR
+          - TEC
+          - DEF
+          - RES
+          - SPE
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1
+        <BonusEnergy>k__BackingField: 0
+        _elementalAffinities:
+          _serializedList:
+          - Key: 0
+            Value: 0
+          - Key: 1
+            Value: 0
+          - Key: 2
+            Value: 0
+          - Key: 3
+            Value: 0
+          - Key: 4
+            Value: 0
+          - Key: 5
+            Value: 0
+          - Key: 6
+            Value: 0
+          - Key: 7
+            Value: 0
+          _enumKeyNames:
+          - Blunt
+          - Slash
+          - Pierce
+          - Blast
+          - Water
+          - Earth
+          - Wind
+          - Fire
+          _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+          _autoPopulateEnum: 1
+        <InnatePassive>k__BackingField: {fileID: 0}
+        _passives: []
+        _abilities: []
     - rid: 7774125794383888522
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:

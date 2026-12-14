@@ -31,6 +31,6 @@ namespace _Scripts.Runtime.Combat.Units
         private SerializedDictionary<Stat, int> _baseStats = new();
         public IReadOnlyDictionary<Stat, int> BaseStats => _baseStats;
         
-        [field: SerializeField] public ClassData DefaultClassData { get; private set; }
+        [field: SerializeField] public ClassDataReference DefaultClassData { get; private set; }
     }
 }

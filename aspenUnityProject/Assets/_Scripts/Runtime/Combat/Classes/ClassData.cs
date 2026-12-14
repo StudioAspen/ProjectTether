@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
+using _Scripts.Runtime.Utilities;
 using AYellowpaper.SerializedCollections;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -52,7 +53,7 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: FoldoutGroup("Effects"), SerializeField] public PassiveSO InnatePassive { get; private set; }
         [FoldoutGroup("Effects"), SerializeField] private List<PassiveSO> _passives = new();
         public IReadOnlyList<PassiveSO> Passives => _passives;
-        [FoldoutGroup("Effects"), SerializeField] private List<AbilitySO> _abilities = new();
-        public IReadOnlyList<AbilitySO> Abilities => _abilities;
+        [FoldoutGroup("Effects"), SerializeField] private List<Ability> _abilities = new();
+        public IReadOnlyList<Ability> Abilities => _abilities;
     }
 }

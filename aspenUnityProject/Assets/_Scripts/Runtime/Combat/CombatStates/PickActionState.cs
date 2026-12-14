@@ -52,7 +52,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
             return true;
         }
 
-        public bool TryCastAbility(Tile tile, AbilitySO ability)
+        public bool TryCastAbility(Tile tile, Classes.Ability ability)
         {
             if (!CanChooseAction() || !UnitCastAbilityState.CanCastAbility(Unit, tile, ability))
                 return false;

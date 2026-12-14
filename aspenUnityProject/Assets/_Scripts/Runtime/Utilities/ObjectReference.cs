@@ -1,6 +1,13 @@
 using Sirenix.OdinInspector;
 using UnityEngine;
 
+#if UNITY_EDITOR
+using System;
+using System.Linq;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+#endif
+
 namespace _Scripts.Runtime.Utilities
 {
     [System.Serializable]
@@ -11,5 +18,95 @@ namespace _Scripts.Runtime.Utilities
         [SerializeField, ShowIf("_isAsset")] private TAsset _assetVersion;
         
         public T Object => _isAsset ? _assetVersion.Object : _inlineVersion;
+
+#if UNITY_EDITOR
+        [Button("Convert to Asset", ButtonSizes.Medium, DisplayParameters = false), ShowIf("@!_isAsset")]
+        [EnableIf("@_inlineVersion != null")]
+        private void ConvertToAsset(InspectorProperty property)
+        {
+            if (_isAsset || _inlineVersion == null)
+                return;
+
+            Type assetType = typeof(TAsset);
+            if (!assetType.IsAbstract)
+            {
+                CreateAssetFromInline(assetType, property);
+                return;
+            }
+
+            Type[] assetTypes = TypeCache.GetTypesDerivedFrom<TAsset>()
+                .Where(type => !type.IsAbstract && !type.ContainsGenericParameters)
+                .OrderBy(type => type.FullName)
+                .ToArray();
+
+            if (assetTypes.Length == 0)
+            {
+                EditorUtility.DisplayDialog("Convert to Asset",
+                    $"No concrete asset type derives from {assetType.Name}.", "OK");
+                return;
+            }
+
+            if (assetTypes.Length == 1)
+            {
+                CreateAssetFromInline(assetTypes[0], property);
+                return;
+            }
+
+            GenericMenu menu = new();
+            foreach (Type type in assetTypes)
+                menu.AddItem(new GUIContent(type.FullName), false, () => CreateAssetFromInline(type, property));
+            menu.ShowAsContext();
+        }
+
+        private void CreateAssetFromInline(Type assetType, InspectorProperty property)
+        {
+            if (_isAsset || _inlineVersion == null)
+                return;
+
+            string path = EditorUtility.SaveFilePanelInProject("Convert to Asset",
+                ObjectNames.NicifyVariableName(_inlineVersion.GetType().Name), "asset",
+                "Choose a file name and location for the new asset.");
+            if (string.IsNullOrEmpty(path))
+                return;
+
+            if (System.IO.File.Exists(path))
+            {
+                EditorUtility.DisplayDialog("Convert to Asset",
+                    "A file already exists at that location. Choose a new file name.", "OK");
+                return;
+            }
+
+            TAsset asset = (TAsset)ScriptableObject.CreateInstance(assetType);
+            try
+            {
+                asset.SetObject((T)Sirenix.Serialization.SerializationUtility.CreateCopy(_inlineVersion));
+                AssetDatabase.CreateAsset(asset, path);
+                if (!AssetDatabase.Contains(asset))
+                    return;
+
+                AssetDatabase.SaveAssetIfDirty(asset);
+                property.RecordForUndo("Convert to Asset", true);
+                _assetVersion = asset;
+                _isAsset = true;
+
+                foreach (object target in property.Tree.WeakTargets)
+                {
+                    if (target is UnityEngine.Object owner)
+                    {
+                        EditorUtility.SetDirty(owner);
+                        if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                            PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                    }
+                }
+
+                EditorGUIUtility.PingObject(asset);
+            }
+            finally
+            {
+                if (!AssetDatabase.Contains(asset))
+                    UnityEngine.Object.DestroyImmediate(asset);
+            }
+        }
+#endif
     }
 }

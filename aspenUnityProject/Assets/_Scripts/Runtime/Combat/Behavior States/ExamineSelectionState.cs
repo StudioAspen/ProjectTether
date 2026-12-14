@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Tiles;
-using _Scripts.Runtime.Combat.Units;
-using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.State_Machine;
-using UnityEngine.InputSystem;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
     public class ExamineSelectionState : TileSelectionState
     {
         public bool IsExamining { get; private set; }
+
+        private protected override bool UIInputEnabled => IsExamining;
+        private protected override bool TileSelectInputEnabled => !IsExamining;
+
         /// <summary>
         /// Invoked when examination starts or stops, with the examination state and selected tile.
         /// </summary>
@@ -25,8 +26,6 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             base.Enter();
             
             SetExamineState(false);
-            
-            GameManager.Instance.OnGameStateChanged += GameManager_OnGameStateChanged;
         }
 
         public override void Exit()
@@ -34,13 +33,6 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             base.Exit();
             
             SetExamineState(false);
-
-            // Tile selection disables UI input, restore it when leaving Examine
-            if (InputManager.Instance != null)
-                InputManager.Instance.Actions.UI.Enable();
-            
-            if(GameManager.Instance != null)
-                GameManager.Instance.OnGameStateChanged -= GameManager_OnGameStateChanged;
         }
 
         private void SetExamineState(bool isExamining)
@@ -57,32 +49,6 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             
             SetExamineState(false);
-        }
-
-        private void UpdateActiveInputs()
-        {
-            if (InputManager.Instance == null)
-                return;
-            
-            if (IsExamining)
-            {
-                InputManager.Instance.Actions.UI.Enable();
-                InputManager.Instance.Actions.TileSelect.Disable();
-            }
-            else
-            {
-                InputManager.Instance.Actions.UI.Disable();
-                InputManager.Instance.Actions.TileSelect.Enable();
-            }
-        }
-        
-        private void GameManager_OnGameStateChanged(GameManager.State newState)
-        {
-            if (newState != GameManager.State.Combat)
-                return;
-
-            // Unpause enables some of the inputs we don't want
-            UpdateActiveInputs(); 
         }
 
         private protected override void Confirm()

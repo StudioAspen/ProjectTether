@@ -10,9 +10,12 @@ using UnityEngine.InputSystem;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
-    public abstract class TileSelectionState : State<CombatManagerBehavior>
+    public abstract class TileSelectionState : CombatManagerBehaviorState
     {
         private protected TileBehavior _selectedTileBehavior;
+
+        private protected override bool UIInputEnabled => false;
+        private protected override bool TileSelectInputEnabled => true;
 
         public Tile SelectedTile => _selectedTileBehavior.Tile;
         /// <summary>
@@ -41,6 +44,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
             InputManager.Instance.Actions.TileSelect.Cancel.performed += OnCancel;
+
+            base.Enter();
         }
         
         public override void Exit()
@@ -54,11 +59,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 InputManager.Instance.Actions.TileSelect.Confirm.performed -= OnConfirm;
                 InputManager.Instance.Actions.TileSelect.Cancel.performed -= OnCancel;
             }
-        }
 
-        public override void Update()
-        {
-            
+            base.Exit();
         }
         
         private void OnMove(InputAction.CallbackContext context)

@@ -10,7 +10,7 @@ using _Scripts.Runtime.Utilities;
 
 namespace _Scripts.Runtime.Combat.Behavior_States
 {
-    public class AIBehaviorState : State<CombatManagerBehavior>
+    public class AIBehaviorState : CombatManagerBehaviorState
     {
         private readonly CombatManager _combatManager;
         private bool _isDeciding;
@@ -23,11 +23,13 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         public override void Enter()
         {
             _isDeciding = true;
+            base.Enter();
         }
 
         public override void Exit()
         {
             _isDeciding = false;
+            base.Exit();
         }
 
         public override void Update()

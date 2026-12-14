@@ -212,30 +212,21 @@ namespace _Scripts.Runtime.Combat.Units
         }
 
         /// <summary>
-        /// Applies calculated damage immediately, raises damage events, and queues hit or death presentation.
+        /// Applies calculated damage immediately, raises damage events.
         /// </summary>
         public void ApplyDamageImmediately(DamageResult result, IStatusEffectSource source)
         {
-            if (result.Damage < 0)
-            {
-                QueueHealing(-result.Damage, source);
-                return;
-            }
-
-            if (Health.IsDead)
+            if (result.Damage < 0 || Health.IsDead)
                 return;
 
             Health.TakeDamage(result.Damage, actualDamage =>
             {
-                result.Damage = actualDamage;
-                OnDamageTaken?.Invoke((result, source));
-                CombatManager.OnUnitDamaged?.Invoke((source, this, result));
+                DamageResult appliedResult = result;
+                appliedResult.Damage = actualDamage;
+                
+                OnDamageTaken?.Invoke((appliedResult, source));
+                CombatManager.OnUnitDamaged?.Invoke((source, this, appliedResult));
             });
-
-            PlayUnitPresentationState presentation = Health.IsDead
-                ? new PlayUnitDeathPresentationState(CombatManager.StateMachine, CombatManager, this)
-                : new PlayUnitHitPresentationState(CombatManager.StateMachine, CombatManager, this);
-            CompositeState.Queue(CombatManager, presentation);
         }
 
         /// <summary>
@@ -262,9 +253,6 @@ namespace _Scripts.Runtime.Combat.Units
             
             OnHeal?.Invoke((actualHeal, source));
             CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
-
-            CompositeState.Queue<PlayUnitPresentationState>(CombatManager,
-                new PlayUnitHealPresentationState(CombatManager.StateMachine, CombatManager, this));
         }
 
         public string GetDisplayName()

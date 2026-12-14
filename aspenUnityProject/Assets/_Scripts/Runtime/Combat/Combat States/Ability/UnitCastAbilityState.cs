@@ -24,23 +24,7 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
 
         public override bool CanPerform()
         {
-            return CanCastAbility(Unit, Tile, Ability);
-        }
-
-        public static bool CanCastAbility(Unit unit, Tile tile, Classes.Ability ability)
-        {
-            return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability);
-        }
-
-        public static bool CanTargetAbility(Unit unit, Tile tile, Classes.Ability ability)
-        {
-            if (unit == null || tile == null || ability == null)
-                return false;
-
-            if (unit.Health.IsDead || unit.IsStunned)
-                return false;
-
-            return ability.TargetingStrategy.IsTileTargetable(unit, tile);
+            return Classes.Ability.CanCastAbility(Unit, Tile, Ability);
         }
 
         public string GetLogMessage()

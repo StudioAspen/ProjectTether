@@ -38,7 +38,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         
         private protected override bool IsTileSelectable(Tile tile)
         {
-            return UnitCastAbilityState.CanCastAbility(_context.CombatManager.CurrentTurnUnit, tile, _selectedAbility);
+            return Classes.Ability.CanCastAbility(_context.CombatManager.CurrentTurnUnit, tile, _selectedAbility);
         }
     }
 }

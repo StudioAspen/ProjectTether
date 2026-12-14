@@ -1,7 +1,9 @@
 using System;
+using _Scripts.Runtime.Combat.CombatStates.Animations;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
+using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.CombatStates.Damage
 {
@@ -36,17 +38,47 @@ namespace _Scripts.Runtime.Combat.CombatStates.Damage
             if (Unit.Health.IsDead)
                 return;
 
-            DamageResult result = Damage < 0
-                ? new DamageResult
+            DamageResult result;
+
+            if (Damage < 0)
+            {
+                result = new DamageResult
                 {
-                    Damage = UnityEngine.Mathf.RoundToInt(Damage),
+                    Damage = Mathf.RoundToInt(Damage),
                     Type = AttackStat,
                     Element = Element,
                     IsCritical = false
+                };
+
+                if (result.Damage < 0)
+                {
+                    Unit.QueueHealing(-result.Damage, Source);
+                    OnDamageResolved?.Invoke(result);
+                    return;
                 }
-                : DamageCalculator.CalculateDamage(_context, Unit, Damage, AttackStat, Element);
-            Unit.ApplyDamageImmediately(result, Source);
+                
+                // For 0 damage rounding
+                Unit.ApplyDamageImmediately(result, Source);
+            }
+            else
+            {
+                bool resolved = DamageResolver.TryResolve(_context, Unit, Damage, AttackStat, Element, Source, out result);
+                
+                if (!resolved)
+                    return;
+            }
+            
+            QueueLegacyDamagePresentation();
             OnDamageResolved?.Invoke(result);
+        }
+        
+        private void QueueLegacyDamagePresentation()
+        {
+            PlayUnitPresentationState presentation = Unit.Health.IsDead
+                ? new PlayUnitDeathPresentationState(_stateMachine, _context, Unit)
+                : new PlayUnitHitPresentationState(_stateMachine, _context, Unit);
+
+            CompositeState.Queue(_context, presentation);
         }
     }
 }

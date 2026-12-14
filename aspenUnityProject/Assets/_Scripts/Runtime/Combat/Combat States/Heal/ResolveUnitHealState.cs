@@ -1,3 +1,4 @@
+using _Scripts.Runtime.Combat.CombatStates.Animations;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Status_Effects;
@@ -22,7 +23,18 @@ namespace _Scripts.Runtime.Combat.CombatStates.Heal
 
         private protected override void ApplyEffects()
         {
+            if (Unit.Health.IsDead || Amount < 0)
+                return;
+            
             Unit.ApplyHealingImmediately(Amount, Source);
+            QueueLegacyHealPresentation();
+        }
+
+        private void QueueLegacyHealPresentation()
+        {
+            CompositeState.Queue<PlayUnitPresentationState>(
+                _context, 
+                new PlayUnitHealPresentationState(_stateMachine, _context, Unit));
         }
     }
 }

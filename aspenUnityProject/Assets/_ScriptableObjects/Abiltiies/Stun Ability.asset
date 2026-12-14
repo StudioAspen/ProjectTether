@@ -35,7 +35,7 @@ MonoBehaviour:
     - rid: 7774125886610866177
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
-        _targetType: 3
+        _targetType: 4
         _range: 1
     - rid: 7774125886610866178
       type: {class: StunTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}

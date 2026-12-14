@@ -57,5 +57,37 @@ namespace _Scripts.Runtime.Combat.Classes
 
             return ability;
         }
+
+        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability)
+        {
+            return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability);
+        }
+        
+        private static bool CanTargetAbility(Unit unit, Tile tile, Ability ability)
+        {
+            if (unit == null || tile == null || ability == null)
+                return false;
+
+            if (unit.Health.IsDead || unit.IsStunned)
+                return false;
+
+            return ability.TargetingStrategy.IsTileTargetable(unit, tile);
+        }
+        
+        public static bool TryResolve(Unit caster, Tile targetTile, Ability ability)
+        {
+            if (!CanCastAbility(caster, targetTile, ability))
+                return false;
+
+            if (!caster.Suit.TryConsumeAbilityCost(ability))
+                return false;
+
+            foreach (var effect in ability.TileEffects)
+                targetTile.StatusEffects.ApplyStatusEffect(effect, caster);
+            foreach (var effect in ability.SelfUnitEffects)
+                caster.StatusEffects.ApplyStatusEffect(effect, caster);
+
+            return true;
+        }
     }
 }

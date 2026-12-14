@@ -56,7 +56,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
 
         public bool TryCastAbility(Tile tile, Classes.Ability ability)
         {
-            if (!CanChooseAction() || !UnitCastAbilityState.CanCastAbility(Unit, tile, ability))
+            if (!CanChooseAction() || !Classes.Ability.CanCastAbility(Unit, tile, ability))
                 return false;
             QueueAction(new UnitCastAbilityState(_stateMachine, _context, Unit, tile, ability),
                 new ResolveUnitCastAbilityState(_stateMachine, _context, Unit, tile, ability));

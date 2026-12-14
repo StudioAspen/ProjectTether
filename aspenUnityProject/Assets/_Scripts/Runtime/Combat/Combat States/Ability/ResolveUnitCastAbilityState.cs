@@ -19,13 +19,7 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
 
         private protected override void ApplyEffects()
         {
-            if (!UnitCastAbilityState.CanTargetAbility(Unit, Tile, Ability) || !Unit.Suit.TryConsumeAbilityCost(Ability))
-                return;
-
-            foreach (var effect in Ability.TileEffects)
-                Tile.StatusEffects.ApplyStatusEffect(effect, Unit);
-            foreach (var effect in Ability.SelfUnitEffects)
-                Unit.StatusEffects.ApplyStatusEffect(effect, Unit);
+            Classes.Ability.TryResolve(Unit, Tile, Ability);
         }
     }
 }

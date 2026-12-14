@@ -1,6 +1,7 @@
 using System;
 using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Overworld
@@ -30,9 +31,14 @@ namespace _Scripts.Runtime.Overworld
             // Grabs the components and camera reference this script needs:
             _controller = GetComponent<CharacterController>();
             _mainCamera = Camera.main.transform;
-            
-            if(_useSavedPosition)
-                transform.position = GameSession.Instance.PlayerData.OverworldPosition;
+
+            if (_useSavedPosition)
+            {
+                if(GameSession.Instance.PlayerData.OverworldPosition == Vector3.zero)
+                    GameSession.Instance.PlayerData.OverworldPosition = transform.position;
+                else
+                    transform.position = GameSession.Instance.PlayerData.OverworldPosition;
+            }
         }
 
         void Update()

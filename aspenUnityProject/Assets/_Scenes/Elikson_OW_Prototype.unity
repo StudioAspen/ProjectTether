@@ -117943,7 +117943,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1252888980326545044, guid: bab1d60b6db933f4e87dc39a151ae89e, type: 3}
       propertyPath: _useSavedPosition
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1252888980326545044, guid: bab1d60b6db933f4e87dc39a151ae89e, type: 3}
       propertyPath: _characterMoveSpeed

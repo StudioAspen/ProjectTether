@@ -49,6 +49,8 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 7774125794383888586
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
@@ -154,18 +156,14 @@ MonoBehaviour:
         <InnatePassive>k__BackingField: {fileID: 0}
         _passives: []
         _abilities:
-        - <DisplayName>k__BackingField: Heal
-          _hideCosts: 0
-          <EnergyCost>k__BackingField: 1
-          <CapacityCost>k__BackingField: 1
-          <TargetingStrategy>k__BackingField:
-            rid: 7774125794383888586
-          _tileEffects:
-          - _isAsset: 0
-            _inlineVersion:
-              rid: 7774125868174016599
-            _assetVersion: {fileID: 0}
-          _selfUnitEffects: []
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125886610866176
+          _assetVersion: {fileID: 0}
+        - _isAsset: 1
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 11400000, guid: 0af9f5087fb14d148677c05232983569, type: 2}
     - rid: 7774125868174016628
       type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
@@ -232,3 +230,18 @@ MonoBehaviour:
         <DisplayName>k__BackingField: Effect
         _speedMultiplier: 1.2
         _onHitEnergyRegen: 1
+    - rid: 7774125886610866176
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Heal
+        _hideCosts: 0
+        <EnergyCost>k__BackingField: 1
+        <CapacityCost>k__BackingField: 1
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125794383888586
+        _tileEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016599
+          _assetVersion: {fileID: 0}
+        _selfUnitEffects: []

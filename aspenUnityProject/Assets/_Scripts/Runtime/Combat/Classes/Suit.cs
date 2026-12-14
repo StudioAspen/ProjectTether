@@ -24,9 +24,9 @@ namespace _Scripts.Runtime.Combat.Classes
         
         public readonly BuffableFloat MaxPassiveCapacity = null;
         public int CurrentPassiveCapacity { get; private set; } = 0;
-        private List<PassiveSO> _equippedPassives = new();
-        public IReadOnlyList<PassiveSO> EquippedPassives => _equippedPassives;
-        private Dictionary<PassiveSO, List<StatusEffect<Unit>>> _equippedPassiveEffectInstances = new();
+        private List<Passive> _equippedPassives = new();
+        public IReadOnlyList<Passive> EquippedPassives => _equippedPassives;
+        private Dictionary<Passive, List<StatusEffect<Unit>>> _equippedPassiveEffectInstances = new();
         
         public readonly BuffableFloat MaxEnergy = null;
         public int CurrentEnergy { get; private set; } = 0;
@@ -124,7 +124,7 @@ namespace _Scripts.Runtime.Combat.Classes
                 return;
         }
         
-        public bool CanEquipPassive(ClassData classData, PassiveSO passive)
+        public bool CanEquipPassive(ClassData classData, Passive passive)
         {
             if (classData == null || passive == null)
                 return false;
@@ -142,7 +142,7 @@ namespace _Scripts.Runtime.Combat.Classes
             return true;
         }
         
-        public void EquipPassive(ClassData classData, PassiveSO passive)
+        public void EquipPassive(ClassData classData, Passive passive)
         {
             if (!CanEquipPassive(classData, passive))
                 return;
@@ -151,7 +151,7 @@ namespace _Scripts.Runtime.Combat.Classes
             CurrentPassiveCapacity += passive.CapacityCost;
         }
 
-        public void UnequipPassive(PassiveSO passive)
+        public void UnequipPassive(Passive passive)
         {
             if (passive == null)
                 return;
@@ -184,14 +184,14 @@ namespace _Scripts.Runtime.Combat.Classes
         public void ApplyPassiveEffectsToUnit(Unit unit)
         {
             // Apply innate passive effects
-            if (EquippedClassData.InnatePassive != null)
+            if (EquippedClassData.InnatePassive?.Object != null)
             {
-                foreach (var effect in EquippedClassData.InnatePassive.SelfUnitEffects)
+                foreach (var effect in EquippedClassData.InnatePassive.Object.SelfUnitEffects)
                     _innatePassiveEffectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, unit));
             }
             
             // Apply regular passive effects
-            foreach (PassiveSO passive in _equippedPassives)
+            foreach (Passive passive in _equippedPassives)
             {
                 foreach (var effect in passive.SelfUnitEffects)
                 {
@@ -218,7 +218,7 @@ namespace _Scripts.Runtime.Combat.Classes
             _innatePassiveEffectInstances.Clear();
             
             // Remove regular passive effects
-            foreach (PassiveSO passive in _equippedPassiveEffectInstances.Keys)
+            foreach (Passive passive in _equippedPassiveEffectInstances.Keys)
             {
                 foreach (var effect in _equippedPassiveEffectInstances[passive])
                     unit.StatusEffects.RemoveStatusEffect(effect);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Utilities;
 using AYellowpaper.SerializedCollections;
@@ -55,10 +56,10 @@ namespace _Scripts.Runtime.Combat.Classes
         public IReadOnlyDictionary<Element, Affinity> ElementalAffinities => _elementalAffinities;
 
         [field: FoldoutGroup("Effects"), SerializeField] public PassiveSO InnatePassive { get; private set; }
-        [FoldoutGroup("Effects"), SerializeField] private List<PassiveSO> _passives = new();
-        public IReadOnlyList<PassiveSO> Passives => _passives;
-        [FoldoutGroup("Effects"), SerializeField] private List<Ability> _abilities = new();
-        public IReadOnlyList<Ability> Abilities => _abilities;
+        [FoldoutGroup("Effects"), SerializeField] private List<PassiveReference> _passives = new();
+        public IEnumerable<Passive> Passives => _passives.Select(reference => reference.Object);
+        [FoldoutGroup("Effects"), SerializeField] private List<AbilityReference> _abilities = new();
+        public IEnumerable<Ability> Abilities => _abilities.Select(reference => reference.Object);
 
 #if UNITY_EDITOR
         [OnInspectorInit]

@@ -17,18 +17,28 @@ namespace _Scripts.Runtime.Combat.UI
                 return;
             }
 
+            var shownStuns = new HashSet<Unit>();
             Unit currentUnit = _combatManager.CurrentTurnUnit;
-            _queueText.text = $"Current: {(currentUnit != null ? $"{currentUnit.Data.DisplayName}" : "None")}\n";
+            _queueText.text = $"Current: {GetUnitLabel(currentUnit, shownStuns)}\n";
             _queueText.text += "Queue:\n";
 
             List<Unit> unitQueue = new(_combatManager.TurnQueue.UnitQueue);
             for (int i = 0; i < Mathf.Min(_combatManagerBehavior.GlobalConfig.PredictedTurnsPerUnit, unitQueue.Count); i++)
             {
                 Unit unit = unitQueue[i];
-                _queueText.text += $"{unit.Data.DisplayName}";
+                _queueText.text += GetUnitLabel(unit, shownStuns);
                 if (i != unitQueue.Count - 1)
                     _queueText.text += "\n";
             }
+        }
+
+        private static string GetUnitLabel(Unit unit, HashSet<Unit> shownStuns)
+        {
+            if (unit == null)
+                return "None";
+
+            bool showStunned = unit.IsStunned && shownStuns.Add(unit);
+            return $"{unit.Data.DisplayName}{(showStunned ? " [STUNNED]" : string.Empty)}";
         }
     }
 }

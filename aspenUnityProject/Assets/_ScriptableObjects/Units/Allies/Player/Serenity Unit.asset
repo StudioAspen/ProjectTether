@@ -16,7 +16,7 @@ MonoBehaviour:
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
   <Prefab>k__BackingField: {fileID: 8181545276273327056, guid: 77afde482d5103347848410d51e14d16, type: 3}
-  <IsPlayerControlled>k__BackingField: 1
+  <IsPlayerControlled>k__BackingField: 0
   <Faction>k__BackingField: 1
   _baseStats:
     _serializedList:
@@ -152,8 +152,8 @@ MonoBehaviour:
     - rid: 7774125868174016726
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
-        _hideCosts: 1
         <DisplayName>k__BackingField: Basic Attack
+        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
         <TargetingStrategy>k__BackingField:
@@ -187,8 +187,8 @@ MonoBehaviour:
     - rid: 7774125868174016730
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
-        _hideCosts: 1
         <DisplayName>k__BackingField: Defend
+        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
         <TargetingStrategy>k__BackingField:

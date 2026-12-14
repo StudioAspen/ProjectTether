@@ -31,7 +31,7 @@ namespace _Scripts.Runtime.Overworld
         private void OnDisable()
         {
             if(InputManager.Instance != null)
-                InputManager.Instance.Actions.Player.SwapPartyMember.performed += Input_OnSwapPartyMemberPerformed;
+                InputManager.Instance.Actions.Player.SwapPartyMember.performed -= Input_OnSwapPartyMemberPerformed;
         }
 
         private void Input_OnSwapPartyMemberPerformed(InputAction.CallbackContext context)

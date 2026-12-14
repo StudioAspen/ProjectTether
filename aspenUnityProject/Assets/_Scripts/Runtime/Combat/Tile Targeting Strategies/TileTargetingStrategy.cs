@@ -18,7 +18,12 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         }
 
         [SerializeField] private protected UnitTargetType _targetType;
-
+        
+        public TileTargetingStrategy(UnitTargetType targetType)
+        {
+            _targetType = targetType;
+        }
+        
         public List<Tile> GetCandidateTiles(Unit targeter)
         {
             return targeter == null ? new List<Tile>() : GetCandidateTiles(targeter, targeter.Tile);

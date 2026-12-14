@@ -2,7 +2,6 @@ using System;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
 using _Scripts.Runtime.Combat.CombatStates.Animations;
-using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
 using _Scripts.Runtime.Combat.CombatStates.Defend;
 using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.State_Machine;
@@ -218,10 +217,6 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 case UnitMoveState move:
                     PlayMoveAnimation(move);
-                    break;
-                case UnitBasicAttackState attack:
-                    RotateTowards(attack.Tile);
-                    PlayUnitAnimation(attack, AnimationState.Attack);
                     break;
                 case UnitDefendState defend:
                     PlayUnitAnimation(defend, AnimationState.Defend);

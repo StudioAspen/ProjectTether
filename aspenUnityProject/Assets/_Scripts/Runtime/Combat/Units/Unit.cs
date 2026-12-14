@@ -187,12 +187,13 @@ namespace _Scripts.Runtime.Combat.Units
             CombatManager.RegisterUnitDeath(this);
         }
         
-        public void BasicAttack(Unit target)
+        public void PerformBasicAttack(Unit target, AttackStatType type, Element element)
         {
-            AttackStatType attackStat = Suit.EquippedClassData.BasicAttackStatType;
+            AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
+            
             var state = new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager, target, damage,
-                attackStat, Suit.EquippedClassData.BasicAttackElement, this);
+                attackStat, element, this);
             state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke((resolvedDamage, target));
             ResolveCombatState.Queue(state);
         }

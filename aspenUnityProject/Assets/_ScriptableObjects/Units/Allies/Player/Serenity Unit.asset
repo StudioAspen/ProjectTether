@@ -53,11 +53,11 @@ MonoBehaviour:
       type: {class: ClassData, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Serenity Default Class
-        <BasicAttackStatType>k__BackingField: 0
-        <BasicAttackElement>k__BackingField: 0
-        <BasicAttackTargetingStrategy>k__BackingField:
-          rid: 7774125868174016633
-        <OnBasicAttackEnergyRegen>k__BackingField: 1
+        <BasicAttackAbility>k__BackingField:
+          _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016726
+          _assetVersion: {fileID: 0}
         <MoveTargetingStrategy>k__BackingField:
           rid: 7774125868174016634
         <DefendSpeedMultiplier>k__BackingField: 1.2
@@ -141,13 +141,42 @@ MonoBehaviour:
         <InnatePassive>k__BackingField: {fileID: 0}
         _passives: []
         _abilities: []
-    - rid: 7774125868174016633
-      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
-      data:
-        _targetType: 3
-        _range: 1
     - rid: 7774125868174016634
       type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 1
         _range: 1
+    - rid: 7774125868174016726
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Basic Attack
+        <EnergyCost>k__BackingField: 0
+        <CapacityCost>k__BackingField: 0
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125868174016727
+        _tileEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016728
+          _assetVersion: {fileID: 0}
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016729
+          _assetVersion: {fileID: 0}
+    - rid: 7774125868174016727
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 3
+        _range: 1
+    - rid: 7774125868174016728
+      type: {class: BasicAttackWithUnitTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _type: 0
+        _element: 0
+    - rid: 7774125868174016729
+      type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _amount: 1

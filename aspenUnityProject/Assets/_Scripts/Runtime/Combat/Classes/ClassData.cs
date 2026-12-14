@@ -5,19 +5,22 @@ using AYellowpaper.SerializedCollections;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
+#if UNITY_EDITOR
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+#endif
+
 namespace _Scripts.Runtime.Combat.Classes
 {
     [System.Serializable]
     public class ClassData
     {
         [field: FoldoutGroup("Display"), SerializeField] public string DisplayName { get; private set; } = "Unnamed Class";
+
+        [field: FoldoutGroup("Basic Attack"), SerializeField]
+        public AbilityReference BasicAttackAbility { get; private set; } = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
         
-        [field: FoldoutGroup("Basic Attack"), SerializeField] public AttackStatType BasicAttackStatType { get; private set; }
-        [field: FoldoutGroup("Basic Attack"), SerializeField] public Element BasicAttackElement { get; private set; }
-        [field: FoldoutGroup("Basic Attack"), SerializeReference] public TileTargetingStrategy BasicAttackTargetingStrategy { get; private set; } = new RangeTargetingStrategy();
-        [field: FoldoutGroup("Basic Attack"), SerializeField, Min(0)] public int OnBasicAttackEnergyRegen { get; private set; } = 1;
-        
-        [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy();
+        [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.SameFactionAndNeutral, 1);
         [field: FoldoutGroup("Defend"), SerializeField, Min(1f)] public float DefendSpeedMultiplier { get; private set; } = 1.2f;
         [field: FoldoutGroup("Defend"), SerializeField, Min(0)] public int OnDefendHitEnergyRegen { get; private set; } = 1;
         
@@ -55,5 +58,28 @@ namespace _Scripts.Runtime.Combat.Classes
         public IReadOnlyList<PassiveSO> Passives => _passives;
         [FoldoutGroup("Effects"), SerializeField] private List<Ability> _abilities = new();
         public IReadOnlyList<Ability> Abilities => _abilities;
+
+#if UNITY_EDITOR
+        [FoldoutGroup("Basic Attack"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
+        private void ResetBasicAttackAbility(InspectorProperty property)
+        {
+            if (!EditorUtility.DisplayDialog("Reset Basic Attack",
+                    "Do you want to set the Basic Attack Ability back to the default?", "Yes", "No"))
+                return;
+
+            property.RecordForUndo("Reset Basic Attack Ability", true);
+            BasicAttackAbility = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
+            }
+        }
+#endif
     }
 }

@@ -76,7 +76,8 @@ namespace _Scripts.Runtime.Combat.UI
             if (!_canAct)
                 return;
 
-            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.BasicAttackSelectionState);
+            _combatManagerBehavior.AbilitySelectionState.SelectAbility(_combatManager.CurrentTurnUnit.Suit.EquippedClassData.BasicAttackAbility.Object);
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AbilitySelectionState);
         }
 
         public void OnDefendPressed()

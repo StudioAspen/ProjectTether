@@ -45,7 +45,7 @@ namespace _Scripts.Runtime.Combat.CombatStates.Ability
 
         public string GetLogMessage()
         {
-            return $"{Unit.Data.DisplayName} is casting {Ability.DisplayName} on {Tile.GetDisplayName()}";
+            return $"{Unit.Data.DisplayName} used {Ability.DisplayName} on {Tile.GetDisplayName()}";
         }
     }
 }

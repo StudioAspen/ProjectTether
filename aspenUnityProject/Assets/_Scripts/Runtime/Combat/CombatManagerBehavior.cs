@@ -36,7 +36,6 @@ namespace _Scripts.Runtime.Combat
         public ActionSelectionState ActionSelectionState { get; private set; }
         public ObserveState ObserveState { get; private set; }
         public MoveSelectionState MoveSelectionState { get; private set; }
-        public BasicAttackSelectionState BasicAttackSelectionState { get; private set; }
         public ExamineSelectionState ExamineSelectionState { get; private set; }
         public AbilitySelectionState AbilitySelectionState { get; private set; }
         public BattleOverState BattleOverState { get; private set; }
@@ -131,7 +130,6 @@ namespace _Scripts.Runtime.Combat
             ActionSelectionState = new ActionSelectionState(StateMachine, this);
             ObserveState = new ObserveState(StateMachine, this);
             MoveSelectionState = new MoveSelectionState(StateMachine, this);
-            BasicAttackSelectionState = new BasicAttackSelectionState(StateMachine, this);
             ExamineSelectionState = new ExamineSelectionState(StateMachine, this);
             AbilitySelectionState = new AbilitySelectionState(StateMachine, this);
             BattleOverState = new BattleOverState(StateMachine, this);

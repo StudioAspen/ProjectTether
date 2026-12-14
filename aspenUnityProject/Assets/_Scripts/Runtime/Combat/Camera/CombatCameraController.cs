@@ -2,7 +2,6 @@ using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
 using _Scripts.Runtime.Combat.CombatStates.Animations;
-using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -85,14 +84,11 @@ namespace _Scripts.Runtime.Combat.Camera
                     _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
             }
 
-            Tile target = state switch
+            if (state is ResolveUnitCastAbilityState ability)
             {
-                ResolveUnitBasicAttackState attack => attack.Tile,
-                ResolveUnitCastAbilityState ability => ability.Tile,
-                _ => null
-            };
-            if (target != null && _combatManagerBehavior.TileBehaviors.TryGetValue(target, out TileBehavior tileBehavior))
-                _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+                if (_combatManagerBehavior.TileBehaviors.TryGetValue(ability.Tile, out TileBehavior tileBehavior))
+                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+            }
         }
     }
 }

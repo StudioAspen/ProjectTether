@@ -1,7 +1,5 @@
 using _Scripts.Runtime.Combat.Units;
-using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
-using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
 using _Scripts.Runtime.Combat.CombatStates.Defend;
 using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Tiles;
@@ -45,11 +43,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
 
         public bool TryBasicAttack(Tile tile)
         {
-            if (!CanChooseAction() || !UnitBasicAttackState.CanBasicAttack(Unit, tile))
-                return false;
-            QueueAction(new UnitBasicAttackState(_stateMachine, _context, Unit, tile),
-                new ResolveUnitBasicAttackState(_stateMachine, _context, Unit, tile));
-            return true;
+            return TryCastAbility(tile, Unit.Suit.EquippedClassData.BasicAttackAbility.Object);
         }
 
         public bool TryCastAbility(Tile tile, Classes.Ability ability)

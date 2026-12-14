@@ -1,3 +1,4 @@
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -15,12 +16,13 @@ namespace _Scripts.Runtime.Combat.UI
         {
             _unit = unit;
 
+            Ability basicAttack = _unit.Suit.EquippedClassData.BasicAttackAbility.Object;
             _debugText.text = $"Name: {_unit.Data.DisplayName}\n" +
                               $"HP: {_unit.Health.CurrentValue}/{_unit.Health.MaxValue.GetIntValue()}\n" +
                               $"Energy: {_unit.Suit.CurrentEnergy}/{_unit.Suit.MaxEnergy.GetIntValue()}\n" +
                               $"Defending: {_unit.IsDefending}\n" +
                               $"Stunned: {_unit.IsStunned}\n" +
-                              $"Basic Attack: {_unit.Suit.EquippedClassData.BasicAttackStatType}, {_unit.Suit.EquippedClassData.BasicAttackElement}, {_unit.Suit.EquippedClassData.BasicAttackTargetingStrategy.GetType().Name}\n" +
+                              $"Basic Attack: {basicAttack.DisplayName}\n" +
                               $"Move: {_unit.Suit.EquippedClassData.MoveTargetingStrategy.GetType().Name}\n";
 
             _debugText.text += "Stats:\n";

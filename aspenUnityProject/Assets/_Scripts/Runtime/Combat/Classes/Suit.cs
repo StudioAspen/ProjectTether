@@ -241,6 +241,9 @@ namespace _Scripts.Runtime.Combat.Classes
             if (ability == null)
                 return false;
 
+            if (ReferenceEquals(ability, EquippedClassData.BasicAttackAbility.Object))
+                return true;
+            
             if (!_equippedAbilities.Contains(ability))
                 return false;
 

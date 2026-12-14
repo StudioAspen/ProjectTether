@@ -11,11 +11,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
     {
         [SerializeField, Min(0)] private int _range = 1;
 
-        public MovableRangeTargetingStrategy()
-        {
-        }
-
-        public MovableRangeTargetingStrategy(int range)
+        public MovableRangeTargetingStrategy(UnitTargetType type, int range) : base(type)
         {
             _range = Mathf.Max(0, range);
         }
@@ -49,7 +45,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
                 targeter.Health.IsDead || range <= 0)
                 return new();
 
-            var strategy = new MovableRangeTargetingStrategy(range);
+            var strategy = new MovableRangeTargetingStrategy(UnitTargetType.Any, range);
             return targeter.CombatManager.Tiles.Values
                 .Where(tile => targeter.CanMoveToTile(tile) && strategy.IsTileTargetable(targeter, tile))
                 .ToList();

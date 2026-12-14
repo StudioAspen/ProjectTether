@@ -1,6 +1,6 @@
 using _Scripts.Runtime.Combat.CombatStates;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.CombatStates.Basic_Attack;
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
@@ -48,6 +48,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private static void PickAction(CombatManager combatManager, Unit aiUnit)
         {
+            Ability basicAttack = aiUnit.Suit.EquippedClassData.BasicAttackAbility.Object;
+            
             PickActionState actions = (PickActionState)combatManager.StateMachine.CurrentState;
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             Tile bestAttackTile = null;
@@ -57,7 +59,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 if (tile.Units.Count == 0 || tile.CurrentFaction == aiUnit.Data.Faction)
                     continue;
 
-                if (!UnitBasicAttackState.CanBasicAttack(aiUnit, tile))
+                if (!basicAttack.TargetingStrategy.IsTileTargetable(aiUnit, tile))
                     continue;
 
                 float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);
@@ -92,7 +94,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                     combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
                 foreach (Unit target in potentialTargets)
                 {
-                    if (!CombatPathfinder.TryFindPathToAttackRange(aiUnit, target.Tile, out List<Tile> path) || path.Count < 2)
+                    if (!CombatPathfinder.TryFindPathToAbilityRange(aiUnit, target.Tile, basicAttack, out List<Tile> path) || path.Count < 2)
                         continue;
 
                     Tile destination = null;

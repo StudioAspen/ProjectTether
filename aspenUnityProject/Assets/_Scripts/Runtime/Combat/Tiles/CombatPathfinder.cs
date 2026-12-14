@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
@@ -24,10 +25,10 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// Finds a shortest path to an occupiable tile from which the basic attack strategy can target the tile.
         /// The target itself can be occupied by an opposing faction.
         /// </summary>
-        public static bool TryFindPathToAttackRange(Unit unit, Tile target, out List<Tile> path)
+        public static bool TryFindPathToAbilityRange(Unit unit, Tile target, Ability ability, out List<Tile> path)
         {
             path = new List<Tile>();
-            var strategy = unit?.Suit?.EquippedClassData?.BasicAttackTargetingStrategy;
+            var strategy = ability?.TargetingStrategy;
             return strategy != null && TryFindPath(unit, target, strategy, out path);
         }
 

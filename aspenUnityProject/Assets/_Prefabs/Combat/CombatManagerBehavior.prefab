@@ -1146,7 +1146,6 @@ GameObject:
   m_Component:
   - component: {fileID: 94517102047987902}
   - component: {fileID: 8418859549265824789}
-  - component: {fileID: 3475981061259406821}
   m_Layer: 0
   m_Name: CombatManagerBehavior
   m_TagString: Untagged
@@ -1214,19 +1213,6 @@ MonoBehaviour:
   <UnitMoveDuration>k__BackingField: 0.5
   <UnitRotateDuration>k__BackingField: 0.2
   _historySize: 25
---- !u!114 &3475981061259406821
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7243083989249121565}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8f842616abb4cbeb4510951a8b50b09, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.VFX.CombatVfxManager
-  _onHitVfxPrefab: {fileID: 1934733622779456636, guid: b8696975e0837894c9d6baaf2999461e, type: 3}
 --- !u!1 &9044388132941509926
 GameObject:
   m_ObjectHideFlags: 0

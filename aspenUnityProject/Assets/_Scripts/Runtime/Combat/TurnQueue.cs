@@ -134,11 +134,20 @@ namespace _Scripts.Runtime.Combat
             if (speedMultiplier <= 1f)
                 return;
 
+            ChangeNextTurnSpeedMultiplier(unit, 1f, speedMultiplier);
+        }
+
+        /// <summary>
+        /// Replaces an existing next-turn speed bonus without compounding it on refresh.
+        /// </summary>
+        public void ChangeNextTurnSpeedMultiplier(Unit unit, float previousMultiplier, float nextMultiplier)
+        {
             if (!_nextTurnTimes.TryGetValue(unit, out float nextTurnTime))
                 return;
 
             float remainingDelay = nextTurnTime - _currentTime;
-            _nextTurnTimes[unit] = _currentTime + remainingDelay / speedMultiplier;
+            _nextTurnTimes[unit] = _currentTime + remainingDelay *
+                UnityEngine.Mathf.Max(1f, previousMultiplier) / UnityEngine.Mathf.Max(1f, nextMultiplier);
 
             UpdateQueue();
         }

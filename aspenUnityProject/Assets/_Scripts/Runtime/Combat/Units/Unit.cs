@@ -6,6 +6,7 @@ using _Scripts.Runtime.Combat.CombatStates.Damage;
 using _Scripts.Runtime.Combat.CombatStates.Heal;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
+using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using UnityEngine;
@@ -32,22 +33,32 @@ namespace _Scripts.Runtime.Combat.Units
         public readonly ThreatTracker ThreatTracker;
         
         /// <summary>
+        /// Invoked when the unit is selected for its next turn, after resetting action availability.
+        /// </summary>
+        public event Action OnPrepareForTurn = delegate { };
+
+        /// <summary>
         /// Invoked when the unit starts its turn.
         /// </summary>
         public event Action OnTurnStart = delegate { };
+        /// <summary>
+        /// Invoked when the unit is forced to skip its action choice.
+        /// </summary>
+        public event Action OnTurnSkipped = delegate { };
+
         /// <summary>
         /// Invoked when the unit ends its turn.
         /// </summary>
         public event Action OnTurnEnd = delegate { };
         
         public bool CanMove { get; private set; }
-        public bool IsStunned { get; private set; }
+        public bool IsStunned => StatusEffects.HasEffect<StunEffect>();
         /// <summary>
         /// Invoked when the unit moves from its previous tile to a new tile.
         /// </summary>
         public event Action<(Tile previousTile, Tile newTile)> OnMove = delegate { };
 
-        public bool IsDefending { get; private set; }
+        public bool IsDefending => StatusEffects.HasEffect<DefendEffect>();
 
         /// <summary>
         /// Invoked when the unit's basic attack resolves against another unit.
@@ -98,7 +109,7 @@ namespace _Scripts.Runtime.Combat.Units
                     Suit.EquipAbility(Data.DefaultClassData.Object, ability);
             }
             Suit.RefillEnergyToMax();
-            Suit.ApplyToUnit(this);
+            Suit.ApplyStatsToUnit(this);
 
             // Initialize health after the suit has applied its max HP modifiers.
             Health = new Health(_stats[Stat.HP]);
@@ -125,8 +136,8 @@ namespace _Scripts.Runtime.Combat.Units
         /// </summary>
         public void PrepareForTurn()
         {
-            SetStunned(false);
             SetMovePermission(true);
+            OnPrepareForTurn?.Invoke();
         }
 
         /// <summary>
@@ -134,14 +145,17 @@ namespace _Scripts.Runtime.Combat.Units
         /// </summary>
         public void StartTurn()
         {
-            SetDefending(false);
-            
             OnTurnStart?.Invoke();
         }
 
         public void EndTurn()
         {
             OnTurnEnd?.Invoke();
+        }
+
+        public void SkipTurn()
+        {
+            OnTurnSkipped?.Invoke();
         }
 
         public bool CanMoveToTile(Tile destination)
@@ -172,16 +186,6 @@ namespace _Scripts.Runtime.Combat.Units
             CanMove = isEnabled;
         }
 
-        public void SetStunned(bool isStunned)
-        {
-            IsStunned = isStunned;
-        }
-
-        public void SetDefending(bool isDefending)
-        {
-            IsDefending = isDefending;
-        }
-        
         private void OnDeath()
         {
             CombatManager.RegisterUnitDeath(this);
@@ -223,9 +227,6 @@ namespace _Scripts.Runtime.Combat.Units
 
             Health.TakeDamage(result.Damage, actualDamage =>
             {
-                if (IsDefending)
-                    Suit.RegenerateEnergy(Suit.EquippedClassData.OnDefendHitEnergyRegen);
-
                 result.Damage = actualDamage;
                 OnDamageTaken?.Invoke((result, source));
                 CombatManager.OnUnitDamaged?.Invoke((source, this, result));

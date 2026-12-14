@@ -89,6 +89,10 @@ namespace _Scripts.Runtime.Combat
 
             StateMachine = new StateMachine<CombatManager>(this);
             _rootState = new GetNextUnitState(StateMachine, this);
+
+            // Apply passives
+            foreach (Unit unit in _allUnits)
+                unit.Suit.ApplyPassiveEffectsToUnit(unit);
         }
 
         public void Dispose()

@@ -70,8 +70,11 @@ MonoBehaviour:
           _assetVersion: {fileID: 0}
         <MoveTargetingStrategy>k__BackingField:
           rid: 7774125868174016628
-        <DefendSpeedMultiplier>k__BackingField: 1.2
-        <OnDefendHitEnergyRegen>k__BackingField: 1
+        <DefendAbility>k__BackingField:
+          _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016726
+          _assetVersion: {fileID: 0}
         _statProficiencies:
           _serializedList:
           - Key: 0
@@ -201,3 +204,28 @@ MonoBehaviour:
       data:
         <DisplayName>k__BackingField: Effect
         _amount: 1
+    - rid: 7774125868174016726
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Defend
+        <EnergyCost>k__BackingField: 0
+        <CapacityCost>k__BackingField: 0
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125868174016727
+        _tileEffects: []
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016728
+          _assetVersion: {fileID: 0}
+    - rid: 7774125868174016727
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0
+    - rid: 7774125868174016728
+      type: {class: DefendEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _speedMultiplier: 1.2
+        _onHitEnergyRegen: 1

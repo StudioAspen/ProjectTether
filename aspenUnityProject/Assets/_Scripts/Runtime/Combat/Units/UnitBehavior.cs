@@ -2,7 +2,6 @@ using System;
 using _Scripts.Runtime.Combat.CombatStates;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
 using _Scripts.Runtime.Combat.CombatStates.Animations;
-using _Scripts.Runtime.Combat.CombatStates.Defend;
 using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
@@ -218,12 +217,13 @@ namespace _Scripts.Runtime.Combat.Units
                 case UnitMoveState move:
                     PlayMoveAnimation(move);
                     break;
-                case UnitDefendState defend:
-                    PlayUnitAnimation(defend, AnimationState.Defend);
-                    break;
                 case UnitCastAbilityState ability:
-                    RotateTowards(ability.Tile);
-                    PlayUnitAnimation(ability, AnimationState.CastAbility);
+                    if (ability.Tile != Unit.Tile)
+                        RotateTowards(ability.Tile);
+                    AnimationState animation = ReferenceEquals(ability.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
+                        ? AnimationState.Defend
+                        : AnimationState.CastAbility;
+                    PlayUnitAnimation(ability, animation);
                     break;
                 case PlayUnitHitPresentationState hit:
                     PlayUnitAnimation(hit, AnimationState.OnHit);

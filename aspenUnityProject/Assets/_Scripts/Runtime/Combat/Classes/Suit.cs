@@ -160,7 +160,7 @@ namespace _Scripts.Runtime.Combat.Classes
                 return;
         }
         
-        public void ApplyToUnit(Unit unit)
+        public void ApplyStatsToUnit(Unit unit)
         {
             // Apply all bonus stats
             foreach (Stat stat in EquippedClassData.BonusStats.Keys)
@@ -176,7 +176,13 @@ namespace _Scripts.Runtime.Combat.Classes
                 float multiplier = unit.CombatManager.TierMultipliers.Multipliers[tier];
                 unit.Stats[stat].AddMultiplier(multiplier, EquippedClassData, 1);
             }
-            
+        }
+
+        /// <summary>
+        /// Applies passive effects after the unit and combat systems have been initialized.
+        /// </summary>
+        public void ApplyPassiveEffectsToUnit(Unit unit)
+        {
             // Apply innate passive effects
             if (EquippedClassData.InnatePassive != null)
             {
@@ -241,10 +247,9 @@ namespace _Scripts.Runtime.Combat.Classes
             if (ability == null)
                 return false;
 
-            if (ReferenceEquals(ability, EquippedClassData.BasicAttackAbility.Object))
-                return true;
-            
-            if (!_equippedAbilities.Contains(ability))
+            bool isClassAbility = ReferenceEquals(ability, EquippedClassData?.BasicAttackAbility?.Object) ||
+                                  ReferenceEquals(ability, EquippedClassData?.DefendAbility?.Object);
+            if (!isClassAbility && !_equippedAbilities.Contains(ability))
                 return false;
 
             if (CurrentEnergy - ability.EnergyCost < 0)

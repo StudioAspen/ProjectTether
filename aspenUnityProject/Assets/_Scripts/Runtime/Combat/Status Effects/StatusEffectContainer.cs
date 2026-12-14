@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
@@ -9,21 +10,45 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         
         public IReadOnlyList<StatusEffect<TOwner>> Effects => _effects;
 
+        public bool HasEffect<T>() where T : StatusEffect<TOwner>
+        {
+            return _effects.Exists(effect => effect is T);
+        }
+
         public StatusEffectContainer(TOwner owner)
         {
             _owner = owner;
         }
 
         /// <summary>
-        /// Creates a runtime copy of the supplied effect and adds it to this container.
-        /// Initializes the copy with this container's owner and the supplied source, invoking OnApply.
+        /// Creates a runtime copy, or invokes OnStack on an existing effect of the same
+        /// concrete type when multiple instances are disallowed. Rejects duplicates
+        /// when both AllowMultiple and IsStackable are false.
         /// </summary>
         /// <typeparam name="T">The type of status effect to apply.</typeparam>
         /// <param name="statusEffect">The effect to copy for this application.</param>
         /// <param name="source">The source responsible for applying the effect.</param>
-        /// <returns>The initialized runtime copy of the supplied effect.</returns>
+        /// <returns>The new or stacked runtime instance, or null for a rejected duplicate.</returns>
         public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect<TOwner>
         {
+            if (statusEffect == null)
+                throw new ArgumentNullException(nameof(statusEffect));
+
+            if (!statusEffect.AllowMultiple)
+            {
+                foreach (StatusEffect<TOwner> effect in _effects)
+                {
+                    if (effect.GetType() != statusEffect.GetType())
+                        continue;
+
+                    if (!effect.IsStackable)
+                        return null;
+
+                    effect.StackWith(statusEffect, source);
+                    return (T)effect;
+                }
+            }
+
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
             _effects.Add(runtimeInstance);
             runtimeInstance.Init(_owner, source);
@@ -47,11 +72,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         }
 
         /// <summary>
-        /// Destroys all remaining runtime clones without invoking OnRemove during owner teardown.
+        /// Removes remaining runtime effects and releases their subscriptions during owner teardown.
         /// </summary>
         public void Dispose()
         {
-            _effects.Clear();
+            foreach (StatusEffect<TOwner> effect in new List<StatusEffect<TOwner>>(_effects))
+                RemoveStatusEffect(effect);
         }
     }
 }

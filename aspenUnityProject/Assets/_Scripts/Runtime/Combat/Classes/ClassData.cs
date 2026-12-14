@@ -21,8 +21,8 @@ namespace _Scripts.Runtime.Combat.Classes
         public AbilityReference BasicAttackAbility { get; private set; } = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
         
         [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.SameFactionAndNeutral, 1);
-        [field: FoldoutGroup("Defend"), SerializeField, Min(1f)] public float DefendSpeedMultiplier { get; private set; } = 1.2f;
-        [field: FoldoutGroup("Defend"), SerializeField, Min(0)] public int OnDefendHitEnergyRegen { get; private set; } = 1;
+        [field: FoldoutGroup("Defend"), SerializeField]
+        public AbilityReference DefendAbility { get; private set; } = new AbilityReference(Ability.GetDefaultDefendAbility());
         
         [FoldoutGroup("Stats"), SerializeField, SerializedDictionary("Stat", "Tier",
              AllowAdd = false,
@@ -69,6 +69,27 @@ namespace _Scripts.Runtime.Combat.Classes
 
             property.RecordForUndo("Reset Basic Attack Ability", true);
             BasicAttackAbility = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
+            }
+        }
+
+        [FoldoutGroup("Defend"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
+        private void ResetDefendAbility(InspectorProperty property)
+        {
+            if (!EditorUtility.DisplayDialog("Reset Defend",
+                    "Do you want to set the Defend Ability back to the default?", "Yes", "No"))
+                return;
+
+            property.RecordForUndo("Reset Defend Ability", true);
+            DefendAbility = new AbilityReference(Ability.GetDefaultDefendAbility());
 
             foreach (object target in property.Tree.WeakTargets)
             {

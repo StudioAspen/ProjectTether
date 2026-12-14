@@ -14,6 +14,8 @@ namespace _Scripts.Runtime.Combat.UI
     {
         private bool _canAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
         private bool _canMove => _canAct && _combatManager.CurrentTurnUnit.CanMove;
+        private bool _canDefend => _canAct && _combatManager.CurrentTurnUnit.Suit.CanUseAbility(
+            _combatManager.CurrentTurnUnit.Suit.EquippedClassData.DefendAbility.Object);
 
         [SerializeField, Required] private Menu _menu;
         [SerializeField, Required] private Button _moveButton;
@@ -57,7 +59,7 @@ namespace _Scripts.Runtime.Combat.UI
         {
             _moveButton.interactable = _canMove;
             _attackButton.interactable = _canAct;
-            _defendButton.interactable = _canAct;
+            _defendButton.interactable = _canDefend;
             _examineButton.interactable = _canAct;
             _abilityButton.interactable = _canAct && _combatManager.CurrentTurnUnit.Suit.EquippedAbilities.Count > 0;
             _passButton.interactable = true;
@@ -82,11 +84,11 @@ namespace _Scripts.Runtime.Combat.UI
 
         public void OnDefendPressed()
         {
-            if (!_canAct)
+            if (!_canDefend)
                 return;
 
-            if (_combatManager.StateMachine.CurrentState is PickActionState actions)
-                actions.TryDefend();
+            _combatManagerBehavior.AbilitySelectionState.SelectAbility(_combatManager.CurrentTurnUnit.Suit.EquippedClassData.DefendAbility.Object);
+            _combatManagerBehavior.StateMachine.ChangeState(_combatManagerBehavior.AbilitySelectionState);
         }
 
         public void OnExaminePressed()

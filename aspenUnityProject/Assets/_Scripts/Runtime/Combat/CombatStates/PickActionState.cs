@@ -1,6 +1,5 @@
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Combat.CombatStates.Ability;
-using _Scripts.Runtime.Combat.CombatStates.Defend;
 using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.State_Machine;
@@ -23,7 +22,16 @@ namespace _Scripts.Runtime.Combat.CombatStates
                 return;
 
             if (Unit.Health.IsDead)
+            {
                 Complete();
+                return;
+            }
+
+            if (Unit.IsStunned)
+            {
+                Unit.SkipTurn();
+                Complete();
+            }
         }
 
         private bool CanChooseAction()
@@ -57,17 +65,17 @@ namespace _Scripts.Runtime.Combat.CombatStates
 
         public bool TryDefend()
         {
-            if (!CanChooseAction() || !UnitDefendState.CanDefend(Unit))
-                return false;
-            QueueAction(new UnitDefendState(_stateMachine, _context, Unit),
-                new ResolveUnitDefendState(_stateMachine, _context, Unit));
-            return true;
+            return TryCastAbility(Unit.Tile, Unit.Suit.EquippedClassData.DefendAbility.Object);
         }
 
         public void Pass()
         {
             if (CanChooseAction())
+            {
+                if (Unit.IsStunned)
+                    Unit.SkipTurn();
                 Complete();
+            }
         }
 
         private void QueueAction(CombatState action, CombatState resolution, bool chooseAgain = false)

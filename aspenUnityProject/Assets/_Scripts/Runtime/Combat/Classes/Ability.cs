@@ -40,5 +40,17 @@ namespace _Scripts.Runtime.Combat.Classes
 
             return ability;
         }
+
+        public static Ability GetDefaultDefendAbility()
+        {
+            Ability ability = new Ability();
+            ability.DisplayName = "Defend";
+            ability.EnergyCost = 0;
+            ability.CapacityCost = 0;
+            ability.TargetingStrategy = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 0);
+            ability._selfUnitEffects.Add(new StatusEffectReference<Unit>(new DefendEffect()));
+
+            return ability;
+        }
     }
 }

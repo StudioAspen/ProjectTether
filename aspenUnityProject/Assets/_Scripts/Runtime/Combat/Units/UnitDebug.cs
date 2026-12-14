@@ -15,6 +15,7 @@ namespace _Scripts.Runtime.Combat.Units
         private Unit _unit => _unitBehavior.Unit;
         
         [SerializeField, Required] private TMP_Text _debugText;
+        [SerializeField] private bool _showThreats = false;
 
         private void Awake()
         {
@@ -49,7 +50,7 @@ namespace _Scripts.Runtime.Combat.Units
             string stunnedText = _unit.IsStunned ? "[STUNNED]" : "";
             
             _debugText.text = $"{displayName}\nHP: {currentHealth}/{maxHealth} {defendText} {stunnedText}\nEnergy: {currentEnergy}/{maxEnergy}";
-            if (!_unit.Data.IsPlayerControlled)
+            if (!_unit.Data.IsPlayerControlled && _showThreats)
             {
                 List<Unit> enemyTargets = _unit.CombatManager.GetAllActiveUnits(unit => unit.Data.Faction != _unit.Data.Faction);
                 List<(Unit enemy, float threat)> enemyThreats = new();

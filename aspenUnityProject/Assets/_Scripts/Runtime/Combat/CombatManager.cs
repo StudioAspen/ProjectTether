@@ -176,6 +176,29 @@ namespace _Scripts.Runtime.Combat
         {
             return StateStack.Pop();
         }
+        
+        public void QueueGroupedState<TState>(TState state, CombatState followingState = null) where TState : CombatState
+        {
+            if (IsStopped || StateMachine.CurrentState == null)
+                return;
+            
+            if (IsChoosingAction)
+                PushState((CombatState)StateMachine.CurrentState);
+
+            var children = new List<CombatState>();
+            if (PeekState() is CompositeState pending && pending.Children.Count > 0 && pending.Children[0] is TState)
+            {
+                PopState();
+                children.AddRange(pending.Children);
+            }
+            children.Add(state);
+
+            if (followingState != null)
+                PushState(followingState);
+            PushState(new CompositeState(StateMachine, this, children));
+            if (IsChoosingAction)
+                CompleteState((CombatState)StateMachine.CurrentState);
+        }
 
         public void CancelCombat()
         {

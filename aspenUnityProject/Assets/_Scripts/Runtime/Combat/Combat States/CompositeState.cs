@@ -78,35 +78,9 @@ namespace _Scripts.Runtime.Combat.CombatStates
             where TState : CombatState
         {
             if (state is PlayUnitPresentationState animation)
-                QueueState(combatManager, animation, followingState);
+                combatManager.QueueGroupedState(animation, followingState);
             else
-                QueueState(combatManager, state, followingState);
-        }
-
-        private static void QueueState<TState>(CombatManager combatManager, TState state, CombatState followingState)
-            where TState : CombatState
-        {
-            if (combatManager.IsStopped || combatManager.StateMachine.CurrentState == null)
-                return;
-
-            bool resumeChoice = combatManager.IsChoosingAction;
-            if (resumeChoice)
-                combatManager.PushState((CombatState)combatManager.StateMachine.CurrentState);
-
-            var children = new List<CombatState>();
-            if (combatManager.PeekState() is CompositeState pending &&
-                pending.Children.Count > 0 && pending.Children[0] is TState)
-            {
-                combatManager.PopState();
-                children.AddRange(pending.Children);
-            }
-            children.Add(state);
-
-            if (followingState != null)
-                combatManager.PushState(followingState);
-            combatManager.PushState(new CompositeState(combatManager.StateMachine, combatManager, children));
-            if (resumeChoice)
-                combatManager.CompleteState((CombatState)combatManager.StateMachine.CurrentState);
+                combatManager.QueueGroupedState(state, followingState);
         }
     }
 }

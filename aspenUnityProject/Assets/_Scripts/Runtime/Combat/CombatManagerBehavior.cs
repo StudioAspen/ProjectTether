@@ -199,7 +199,7 @@ namespace _Scripts.Runtime.Combat
 
             if (state is UnitActionState action &&
                 (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior) || !unitBehavior.isActiveAndEnabled))
-                CombatManager.ChangeToNextState(action);
+                CombatManager.CompleteState(action);
 
             if (state is PickActionState pickAction)
             {

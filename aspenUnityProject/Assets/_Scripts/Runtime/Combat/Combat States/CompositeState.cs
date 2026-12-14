@@ -45,7 +45,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
             CompleteIfReady();
         }
 
-        public bool CompleteChild(CombatState state)
+        public override bool TryCompleteChild(CombatState state)
         {
             foreach (CombatState child in _children)
             {
@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
                     CompleteIfReady();
                     return true;
                 }
-                if (child is CompositeState composite && composite.CompleteChild(state))
+                if (child.TryCompleteChild(state))
                     return true;
             }
             return false;
@@ -106,7 +106,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
                 combatManager.PushState(followingState);
             combatManager.PushState(new CompositeState(combatManager.StateMachine, combatManager, children));
             if (resumeChoice)
-                combatManager.ChangeToNextState();
+                combatManager.CompleteState((CombatState)combatManager.StateMachine.CurrentState);
         }
     }
 }

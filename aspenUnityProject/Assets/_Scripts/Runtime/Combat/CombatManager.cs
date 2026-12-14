@@ -137,7 +137,7 @@ namespace _Scripts.Runtime.Combat
             ChangeToNextState();
         }
 
-        public void ChangeToNextState()
+        private void ChangeToNextState()
         {
             if (_combatStatus != CombatStatus.InProgress || StateMachine.HasPendingTransition)
                 return;
@@ -146,16 +146,19 @@ namespace _Scripts.Runtime.Combat
             StateMachine.ChangeState(next, true);
         }
 
-        // Supplying the completed state is essential when several composite children are playing.
-        public void ChangeToNextState(CombatState state)
+        public void CompleteState(CombatState state)
         {
-            if (_combatStatus != CombatStatus.InProgress)
+            if (_combatStatus != CombatStatus.InProgress || state == null)
                 return;
-            
+
             if (ReferenceEquals(StateMachine.CurrentState, state))
+            {
                 ChangeToNextState();
-            else if (StateMachine.CurrentState is CompositeState composite)
-                composite.CompleteChild(state);
+                return;
+            }
+
+            if (StateMachine.CurrentState is CombatState current)
+                current.TryCompleteChild(state);
         }
 
         public void PushState(CombatState state)

@@ -8,9 +8,14 @@ namespace _Scripts.Runtime.Combat.CombatStates
         {
         }
 
+        public virtual bool TryCompleteChild(CombatState state)
+        {
+            return false;
+        }
+        
         private protected void Complete()
         {
-            _context.ChangeToNextState(this);
+            _context.CompleteState(this);
         }
 
         public override void Enter() { }

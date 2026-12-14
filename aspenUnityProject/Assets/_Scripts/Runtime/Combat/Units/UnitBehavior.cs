@@ -162,7 +162,7 @@ namespace _Scripts.Runtime.Combat.Units
         
         private void PlayMoveAnimation(UnitMoveState moveAction)
         {
-            Action completeAction = () => Unit.CombatManager.ChangeToNextState(moveAction);
+            Action completeAction = () => Unit.CombatManager.CompleteState(moveAction);
             ChangeAnimationState(AnimationState.Move);
 
             TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveAction.Tile];
@@ -208,7 +208,7 @@ namespace _Scripts.Runtime.Combat.Units
 
             if (!action.CanPerform())
             {
-                Unit.CombatManager.ChangeToNextState(action);
+                Unit.CombatManager.CompleteState(action);
                 return;
             }
 
@@ -232,14 +232,14 @@ namespace _Scripts.Runtime.Combat.Units
                     PlayUnitAnimation(heal, AnimationState.OnHeal);
                     break;
                 case PlayUnitDeathPresentationState death:
-                    OnDeath(() => Unit.CombatManager.ChangeToNextState(death));
+                    OnDeath(() => Unit.CombatManager.CompleteState(death));
                     break;
             }
         }
 
         private void PlayUnitAnimation(UnitActionState state, AnimationState animation)
         {
-            Action complete = () => Unit.CombatManager.ChangeToNextState(state);
+            Action complete = () => Unit.CombatManager.CompleteState(state);
             ChangeAnimationState(animation, () =>
             {
                 ChangeAnimationState(AnimationState.Idle);

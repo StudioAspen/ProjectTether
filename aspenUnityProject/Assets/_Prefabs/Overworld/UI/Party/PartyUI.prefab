@@ -75,7 +75,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -50, y: 0}
-  m_SizeDelta: {x: 400, y: 0}
+  m_SizeDelta: {x: 500, y: 0}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &3907077006036007436
 MonoBehaviour:
@@ -131,7 +131,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 2 / DPad-Right (Serenity)
+      value: '2 / DPad-Right
+
+        (Serenity, Defibulator)'
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.b
@@ -245,7 +247,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: '1 / DPad-Up (Nikita)
+      value: '1 / DPad-Up
+
+        (Nikita, Grapple)
 
 '
       objectReference: {fileID: 0}
@@ -365,7 +369,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 4 / DPad-Left (Xavier)
+      value: "4 / DPad-Left \n(Xavier, Drone)"
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.b
@@ -475,7 +479,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 3 / DPad-Down (Husky)
+      value: "3 / DPad-Down \n(Husky, Yoyo)"
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.g

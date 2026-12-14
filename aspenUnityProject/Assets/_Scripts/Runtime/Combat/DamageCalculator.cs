@@ -17,8 +17,8 @@ namespace _Scripts.Runtime.Combat
     {
         public static DamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
         {
-            GlobalDamageCalculationConstantsSO constants = combatManager.DamageCalculationConstants;
-            GlobalAffinityMultipliersSO affinityMultipliers = combatManager.AffinityMultipliers;
+            GlobalDamageCalculationConstantsSO constants = combatManager.Config.DamageCalculationConstants;
+            GlobalAffinityMultipliersSO affinityMultipliers = combatManager.Config.AffinityMultipliers;
             Stat defenseStat = attackStatType.ToDefenseStat();
 
             float targetDefense = target.Stats[defenseStat].GetFloatValue();

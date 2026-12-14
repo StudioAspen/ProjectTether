@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.UI
             _queueText.text += "Queue:\n";
 
             List<Unit> unitQueue = new(_combatManager.TurnQueue.UnitQueue);
-            for (int i = 0; i < Mathf.Min(_combatManagerBehavior.PredictedTurnsPerUnit, unitQueue.Count); i++)
+            for (int i = 0; i < Mathf.Min(_combatManagerBehavior.GlobalConfig.PredictedTurnsPerUnit, unitQueue.Count); i++)
             {
                 Unit unit = unitQueue[i];
                 _queueText.text += $"{unit.Data.DisplayName}";

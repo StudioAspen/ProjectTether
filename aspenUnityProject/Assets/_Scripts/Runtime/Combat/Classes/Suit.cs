@@ -173,7 +173,7 @@ namespace _Scripts.Runtime.Combat.Classes
             foreach (Stat stat in EquippedClassData.StatProficiencies.Keys)
             {
                 Tier tier = EquippedClassData.StatProficiencies[stat];
-                float multiplier = unit.CombatManager.TierMultipliers.Multipliers[tier];
+                float multiplier = unit.CombatManager.Config.TierMultipliers.Multipliers[tier];
                 unit.Stats[stat].AddMultiplier(multiplier, EquippedClassData, 1);
             }
         }

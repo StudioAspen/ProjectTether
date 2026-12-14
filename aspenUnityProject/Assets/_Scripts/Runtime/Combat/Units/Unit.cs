@@ -94,7 +94,7 @@ namespace _Scripts.Runtime.Combat.Units
             if (Data.IsPlayerControlled)
             {
                 // All will be injected from GameSession for player controlled units
-                Suit = new Suit(combatManager.SuitConstants);
+                Suit = new Suit(combatManager.Config.SuitConstants);
                 Suit.UnlockClass(Data.DefaultClassData.Object);
                 Suit.EquipClass(Data.DefaultClassData.Object);
                 foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
@@ -102,7 +102,7 @@ namespace _Scripts.Runtime.Combat.Units
             }
             else
             {
-                Suit = new Suit(combatManager.SuitConstants);
+                Suit = new Suit(combatManager.Config.SuitConstants);
                 Suit.UnlockClass(Data.DefaultClassData.Object);
                 Suit.EquipClass(Data.DefaultClassData.Object);
                 foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
@@ -115,7 +115,7 @@ namespace _Scripts.Runtime.Combat.Units
             Health = new Health(_stats[Stat.HP]);
             Health.OnDeath += OnDeath;
             
-            ThreatTracker = new ThreatTracker(this, CombatManager.ThreatValues);
+            ThreatTracker = new ThreatTracker(this, CombatManager.Config.ThreatValues);
         }
 
         public void Dispose()

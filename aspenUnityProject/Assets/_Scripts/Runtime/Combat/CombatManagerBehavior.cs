@@ -20,16 +20,7 @@ namespace _Scripts.Runtime.Combat
     {
         public CombatManager CombatManager { get; private set; }
         
-        [SerializeField, Required] private GlobalTierMultipliersSO _globalTierMultipliers;
-        [SerializeField, Required] private GlobalAffinityMultipliersSO _globalAffinityMultipliers;
-        [SerializeField, Required] private GlobalDamageCalculationConstantsSO _globalDamageCalculationConstants;
-        [SerializeField, Required] private GlobalUnitTurnPrioritySO _globalUnitTurnPriority;
-        [SerializeField, Required] private EncounterDataSO _fallbackEncounterData;
-        [SerializeField, Required] private GlobalThreatValuesSO _globalThreatValues;
-        [SerializeField, Required] private GlobalSuitConstantsSO _globalSuitConstants;
-        
-        [field: SerializeField, Min(5), InfoBox("Must be greater than the intended display queue size")] 
-        public int PredictedTurnsPerUnit { get; private set; } = 10;
+        [field: SerializeField, Required] public GlobalConfigSO GlobalConfig { get; private set; }
         
         public StateMachine<CombatManagerBehavior> StateMachine { get; private set; }
         public AIBehaviorState AIBehaviorState { get; private set; }
@@ -62,7 +53,7 @@ namespace _Scripts.Runtime.Combat
             EncounterDataSO currentEncounterData = GameSession.Instance.CurrentEncounterData;
             if (currentEncounterData == null)
             {
-                currentEncounterData = _fallbackEncounterData;
+                currentEncounterData = GlobalConfig.FallbackEncounterData;
                 if (currentEncounterData != null)
                     Debug.LogWarning($"No current EncounterData in GameSession, falling back to {currentEncounterData.name} data.");
             }
@@ -80,15 +71,7 @@ namespace _Scripts.Runtime.Combat
                 return;
             }
             
-            CombatManager = new CombatManager(
-                currentEncounterData, 
-                _globalTierMultipliers,
-                _globalAffinityMultipliers,
-                _globalDamageCalculationConstants,
-                _globalUnitTurnPriority, 
-                PredictedTurnsPerUnit,
-                _globalThreatValues,
-                _globalSuitConstants);
+            CombatManager = new CombatManager(currentEncounterData, GlobalConfig);
 
             SetupStateMachine();
             SetupBehaviors();

@@ -6,6 +6,7 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 
 #if UNITY_EDITOR
+using _Scripts.Runtime.Combat.Global_Config;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 #endif
@@ -22,7 +23,7 @@ namespace _Scripts.Runtime.Combat.Classes
         
         [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.SameFactionAndNeutral, 1);
         [field: FoldoutGroup("Defend"), SerializeField]
-        public AbilityReference DefendAbility { get; private set; } = new AbilityReference(Ability.GetDefaultDefendAbility());
+        public AbilityReference DefendAbility { get; private set; }
         
         [FoldoutGroup("Stats"), SerializeField, SerializedDictionary("Stat", "Tier",
              AllowAdd = false,
@@ -60,6 +61,52 @@ namespace _Scripts.Runtime.Combat.Classes
         public IReadOnlyList<Ability> Abilities => _abilities;
 
 #if UNITY_EDITOR
+        [OnInspectorInit]
+        internal void InitializeDefendAbility(InspectorProperty property)
+        {
+            if ((DefendAbility != null && DefendAbility.HasValue) ||
+                !TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility))
+                return;
+
+            property.RecordForUndo("Initialize Defend Ability", true);
+            DefendAbility = new AbilityReference(defaultAbility);
+            MarkOwnersDirty(property);
+        }
+
+        private static bool TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility)
+        {
+            defaultAbility = null;
+            string[] configGuids = AssetDatabase.FindAssets("t:GlobalConfigSO");
+            if (configGuids.Length != 1)
+            {
+                Debug.LogWarning("Cannot assign the default defend ability: exactly one GlobalConfigSO asset is required.");
+                return false;
+            }
+
+            GlobalConfigSO config = AssetDatabase.LoadAssetAtPath<GlobalConfigSO>(AssetDatabase.GUIDToAssetPath(configGuids[0]));
+            defaultAbility = config.DefaultDefendAbility;
+            if (defaultAbility == null)
+            {
+                Debug.LogWarning("Assign Default Defend Ability on the GlobalConfigSO asset before creating or resetting classes.", config);
+                return false;
+            }
+
+            return true;
+        }
+
+        private static void MarkOwnersDirty(InspectorProperty property)
+        {
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
+            }
+        }
+
         [FoldoutGroup("Basic Attack"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
         private void ResetBasicAttackAbility(InspectorProperty property)
         {
@@ -85,21 +132,16 @@ namespace _Scripts.Runtime.Combat.Classes
         private void ResetDefendAbility(InspectorProperty property)
         {
             if (!EditorUtility.DisplayDialog("Reset Defend",
-                    "Do you want to set the Defend Ability back to the default?", "Yes", "No"))
+                    "Do you want to set the Defend Ability back to the global default asset?", "Yes", "No"))
+                return;
+
+            if (!TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility))
                 return;
 
             property.RecordForUndo("Reset Defend Ability", true);
-            DefendAbility = new AbilityReference(Ability.GetDefaultDefendAbility());
+            DefendAbility = new AbilityReference(defaultAbility);
 
-            foreach (object target in property.Tree.WeakTargets)
-            {
-                if (target is UnityEngine.Object owner)
-                {
-                    EditorUtility.SetDirty(owner);
-                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
-                }
-            }
+            MarkOwnersDirty(property);
         }
 #endif
     }

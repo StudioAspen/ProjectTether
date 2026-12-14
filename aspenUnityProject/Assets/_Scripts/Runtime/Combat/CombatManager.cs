@@ -15,11 +15,7 @@ namespace _Scripts.Runtime.Combat
     public class CombatManager
     {
         private readonly EncounterDataSO _encounterData;
-        public readonly GlobalTierMultipliersSO TierMultipliers;
-        public readonly GlobalAffinityMultipliersSO AffinityMultipliers;
-        public readonly GlobalDamageCalculationConstantsSO DamageCalculationConstants;
-        public readonly GlobalThreatValuesSO ThreatValues;
-        public readonly GlobalSuitConstantsSO SuitConstants;
+        public readonly GlobalConfigSO Config;
 
         private Dictionary<Vector3Int, Tile> _tiles = new();
         public IReadOnlyDictionary<Vector3Int, Tile> Tiles => _tiles;
@@ -65,27 +61,14 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         public Action<Unit> OnUnitDeath = delegate { };
 
-        public CombatManager(
-            EncounterDataSO encounterData, 
-            GlobalTierMultipliersSO tierMultipliers,
-            GlobalAffinityMultipliersSO affinityMultipliers,
-            GlobalDamageCalculationConstantsSO damageCalculationConstants,
-            GlobalUnitTurnPrioritySO globalUnitTurnPriority, 
-            int predictedTurnsPerUnit,
-            GlobalThreatValuesSO threatValues,
-            GlobalSuitConstantsSO suitConstants)
+        public CombatManager(EncounterDataSO encounterData, GlobalConfigSO globalConfig)
         {
             _encounterData = encounterData;
-            
-            TierMultipliers = tierMultipliers;
-            AffinityMultipliers = affinityMultipliers;
-            DamageCalculationConstants = damageCalculationConstants;
-            ThreatValues = threatValues;
-            SuitConstants = suitConstants;
+            Config = globalConfig;
             
             InitializeBattlefield();
             
-            TurnQueue = new TurnQueue(this, globalUnitTurnPriority, predictedTurnsPerUnit);
+            TurnQueue = new TurnQueue(this, Config.UnitTurnPriority, Config.PredictedTurnsPerUnit);
 
             StateMachine = new StateMachine<CombatManager>(this);
             _rootState = new GetNextUnitState(StateMachine, this);

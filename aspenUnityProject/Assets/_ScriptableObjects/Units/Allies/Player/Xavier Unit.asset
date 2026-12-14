@@ -61,10 +61,10 @@ MonoBehaviour:
         <MoveTargetingStrategy>k__BackingField:
           rid: 7774125868174016637
         <DefendAbility>k__BackingField:
-          _isAsset: 0
+          _isAsset: 1
           _inlineVersion:
             rid: 7774125868174016718
-          _assetVersion: {fileID: 0}
+          _assetVersion: {fileID: 11400000, guid: 92f504f916672974baf68cf0635b20ef, type: 2}
         _statProficiencies:
           _serializedList:
           - Key: 0

@@ -14,10 +14,15 @@ namespace _Scripts.Runtime.Utilities
     public class ObjectReference<T, TAsset> where TAsset : ObjectAssetSO<T>
     {
         [SerializeField] private bool _isAsset = false;
-        [SerializeReference, ShowIf("@!_isAsset")] private T _inlineVersion;
-        [SerializeField, ShowIf("_isAsset")] private TAsset _assetVersion;
+        [SerializeReference, ShowIf("@!_isAsset")]
+#if UNITY_EDITOR
+        [OnValueChanged(nameof(NotifyInlineVersionChanged), InvokeOnInitialize = true, InvokeOnUndoRedo = false)]
+#endif
+        private T _inlineVersion;
+        [SerializeField, ShowIf("_isAsset"), InlineEditor(InlineEditorObjectFieldModes.Foldout)] private TAsset _assetVersion;
         
         public T Object => _isAsset ? _assetVersion.Object : _inlineVersion;
+        public bool HasValue => _isAsset ? _assetVersion != null : _inlineVersion is not null;
 
         public ObjectReference(T inlineVersion)
         {
@@ -32,6 +37,15 @@ namespace _Scripts.Runtime.Utilities
         }
 
 #if UNITY_EDITOR
+        private void NotifyInlineVersionChanged(InspectorProperty property)
+        {
+            OnInlineVersionChanged(_inlineVersion, property);
+        }
+
+        protected virtual void OnInlineVersionChanged(T inlineVersion, InspectorProperty property)
+        {
+        }
+
         [Button("Convert to Asset", ButtonSizes.Medium, DisplayParameters = false), ShowIf("@!_isAsset")]
         [EnableIf("@_inlineVersion != null")]
         private void ConvertToAsset(InspectorProperty property)

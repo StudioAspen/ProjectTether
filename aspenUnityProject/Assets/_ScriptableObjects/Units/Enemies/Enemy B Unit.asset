@@ -66,10 +66,10 @@ MonoBehaviour:
         <MoveTargetingStrategy>k__BackingField:
           rid: 7774125794383888521
         <DefendAbility>k__BackingField:
-          _isAsset: 0
+          _isAsset: 1
           _inlineVersion:
             rid: 7774125868174016710
-          _assetVersion: {fileID: 0}
+          _assetVersion: {fileID: 11400000, guid: 92f504f916672974baf68cf0635b20ef, type: 2}
         _statProficiencies:
           _serializedList:
           - Key: 0
@@ -152,8 +152,8 @@ MonoBehaviour:
     - rid: 7774125868174016706
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
-        _hideCosts: 1
         <DisplayName>k__BackingField: Basic Attack
+        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
         <TargetingStrategy>k__BackingField:
@@ -187,8 +187,8 @@ MonoBehaviour:
     - rid: 7774125868174016710
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
-        _hideCosts: 1
         <DisplayName>k__BackingField: Defend
+        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
         <TargetingStrategy>k__BackingField:

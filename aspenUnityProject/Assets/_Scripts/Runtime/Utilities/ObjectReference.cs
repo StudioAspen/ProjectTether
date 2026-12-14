@@ -19,6 +19,18 @@ namespace _Scripts.Runtime.Utilities
         
         public T Object => _isAsset ? _assetVersion.Object : _inlineVersion;
 
+        public ObjectReference(T inlineVersion)
+        {
+            _isAsset = false;
+            _inlineVersion = inlineVersion;
+        }
+
+        public ObjectReference(TAsset assetVersion)
+        {
+            _isAsset = true;
+            _assetVersion = assetVersion;
+        }
+
 #if UNITY_EDITOR
         [Button("Convert to Asset", ButtonSizes.Medium, DisplayParameters = false), ShowIf("@!_isAsset")]
         [EnableIf("@_inlineVersion != null")]

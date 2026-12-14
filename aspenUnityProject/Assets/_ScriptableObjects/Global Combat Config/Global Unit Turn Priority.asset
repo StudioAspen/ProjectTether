@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd0489f357014464ac79e9726fb3b152, type: 3}
+  m_Name: Global Unit Turn Priority
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.GlobalUnitTurnPrioritySO
+  _allyUnitPriorities:
+  - {fileID: 11400000, guid: 639853b0c28f57049ab8607109930915, type: 2}
+  - {fileID: 11400000, guid: 75b29d147b02bed46b71acb3c9269657, type: 2}
+  - {fileID: 11400000, guid: ae6129f5cde380a46a8f7dba865b3bca, type: 2}
+  - {fileID: 11400000, guid: 593219f3c4d18de4d82bc55b87cc2e55, type: 2}
+  _enemyUnitPriorities:
+  - {fileID: 11400000, guid: 0cb739adfd18fe041a0576e5807cba02, type: 2}
+  - {fileID: 11400000, guid: 5f26a55ce2fb32a4f9357667d5284ed6, type: 2}
+  - {fileID: 11400000, guid: 00a0f96d354f2d44c95e3391ca6e3002, type: 2}

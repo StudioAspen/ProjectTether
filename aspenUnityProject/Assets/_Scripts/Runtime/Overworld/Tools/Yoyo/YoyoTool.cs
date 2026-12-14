@@ -84,7 +84,7 @@ namespace _Scripts.Runtime.Overworld.Tools.Yoyo
         {
             if (_playerController == null)
             {
-                Debug.LogWarning($"{GetType()} is missing reference to PlayerController");
+                Debug.LogWarning($"{GetType().Name} is missing reference to PlayerController");
                 return;
             }
 

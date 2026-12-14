@@ -1,0 +1,180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96c7397b9ba94568b63ed3f8469ea52f, type: 3}
+  m_Name: Pharmacist Class
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.ClassDataAssetSO
+  <Object>k__BackingField:
+    rid: 7774125868174016620
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125868174016620
+      type: {class: ClassData, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Pharmacist
+        <BasicAttackAbility>k__BackingField:
+          _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016750
+          _assetVersion: {fileID: 0}
+        <MoveTargetingStrategy>k__BackingField:
+          rid: 7774125868174016622
+        <DefendAbility>k__BackingField:
+          _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016754
+          _assetVersion: {fileID: 0}
+        _statProficiencies:
+          _serializedList:
+          - Key: 0
+            Value: 1
+          - Key: 1
+            Value: 0
+          - Key: 2
+            Value: 2
+          - Key: 3
+            Value: 2
+          - Key: 4
+            Value: 3
+          - Key: 5
+            Value: 1
+          _enumKeyNames:
+          - HP
+          - STR
+          - TEC
+          - DEF
+          - RES
+          - SPE
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1
+        _bonusStats:
+          _serializedList:
+          - Key: 0
+            Value: 15
+          - Key: 1
+            Value: 0
+          - Key: 2
+            Value: 10
+          - Key: 3
+            Value: 10
+          - Key: 4
+            Value: 20
+          - Key: 5
+            Value: 10
+          _enumKeyNames:
+          - HP
+          - STR
+          - TEC
+          - DEF
+          - RES
+          - SPE
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1
+        <BonusEnergy>k__BackingField: 0
+        _elementalAffinities:
+          _serializedList:
+          - Key: 0
+            Value: 0
+          - Key: 1
+            Value: 1
+          - Key: 2
+            Value: 0
+          - Key: 3
+            Value: 2
+          - Key: 4
+            Value: 0
+          - Key: 5
+            Value: 2
+          - Key: 6
+            Value: 1
+          - Key: 7
+            Value: 0
+          _enumKeyNames:
+          - Blunt
+          - Slash
+          - Pierce
+          - Blast
+          - Water
+          - Earth
+          - Wind
+          - Fire
+          _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+          _autoPopulateEnum: 1
+        <InnatePassive>k__BackingField: {fileID: 0}
+        _passives: []
+        _abilities: []
+    - rid: 7774125868174016622
+      type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 1
+    - rid: 7774125868174016750
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        _hideCosts: 1
+        <DisplayName>k__BackingField: Basic Attack
+        <EnergyCost>k__BackingField: 0
+        <CapacityCost>k__BackingField: 0
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125868174016751
+        _tileEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016752
+          _assetVersion: {fileID: 0}
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016753
+          _assetVersion: {fileID: 0}
+    - rid: 7774125868174016751
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 3
+        _range: 1
+    - rid: 7774125868174016752
+      type: {class: BasicAttackWithUnitTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _type: 0
+        _element: 0
+    - rid: 7774125868174016753
+      type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _amount: 1
+    - rid: 7774125868174016754
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        _hideCosts: 1
+        <DisplayName>k__BackingField: Defend
+        <EnergyCost>k__BackingField: 0
+        <CapacityCost>k__BackingField: 0
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125868174016755
+        _tileEffects: []
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125868174016756
+          _assetVersion: {fileID: 0}
+    - rid: 7774125868174016755
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0
+    - rid: 7774125868174016756
+      type: {class: DefendEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _speedMultiplier: 1.2
+        _onHitEnergyRegen: 1

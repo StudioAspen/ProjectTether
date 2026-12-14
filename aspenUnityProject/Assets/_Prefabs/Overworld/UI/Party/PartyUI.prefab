@@ -131,7 +131,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 2 / DPad-Right
+      value: 2 / DPad-Right (Serenity)
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.b
@@ -242,6 +242,12 @@ PrefabInstance:
     - target: {fileID: 2848710662126655075, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Name
       value: PartyMemberContainer
+      objectReference: {fileID: 0}
+    - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
+      propertyPath: m_text
+      value: '1 / DPad-Up (Nikita)
+
+'
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.a
@@ -359,7 +365,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 4 / DPad-Left
+      value: 4 / DPad-Left (Xavier)
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.b
@@ -469,7 +475,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4431025192810478142, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_text
-      value: 3 / DPad-Down
+      value: 3 / DPad-Down (Husky)
       objectReference: {fileID: 0}
     - target: {fileID: 6969492381520533211, guid: a357ec916b0bba7448be37e0a527e2a2, type: 3}
       propertyPath: m_Color.g

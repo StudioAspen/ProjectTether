@@ -19,7 +19,7 @@ namespace _Scripts
     /// </summary>
     public List<T> Objects => objects;
 
-    protected override void Awake()
+    private protected override void Awake()
     {
       base.Awake();
       RemoveDuplicates();

@@ -16,7 +16,7 @@ namespace AYellowpaper.SerializedCollections.Editor.States
 
         public override void OnEnter()
         {
-            Drawer.ReorderableList.draggable = true;
+            Drawer.ReorderableList.draggable = Drawer.CanReorder;
         }
 
         public override void OnExit()

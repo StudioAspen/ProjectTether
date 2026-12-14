@@ -128,3 +128,7 @@ projectTether/Documentation/_site/
 aspenUnityProject/Assets/Plugins/AllIn1VfxToolkit/Shaders/AllIn1VfxLit.shader
 
 */_Recovery/
+
+# FMOD editor cache is generated locally from the audio banks
+/aspenUnityProject/Assets/Plugins/FMOD/Cache/
+/aspenUnityProject/Assets/Plugins/FMOD/Cache.meta

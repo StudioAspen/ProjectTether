@@ -39,7 +39,7 @@ namespace _Scripts.Runtime.Managers
         /// </summary>
         [SerializeField, ReadOnly] private CursorLockMode _desiredCursorLockState;
 
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             
@@ -118,6 +118,11 @@ namespace _Scripts.Runtime.Managers
 
             Cursor.lockState = _desiredCursorLockState;
             Cursor.visible = _desiredCursorLockState != CursorLockMode.Locked;
+        }
+        
+        public InputAction GetRuntimeAction(InputActionReference reference)
+        {
+            return Actions.FindAction(reference.action.id.ToString(), throwIfNotFound: true);
         }
     }
 }

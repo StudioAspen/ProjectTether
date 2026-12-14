@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
+using _Scripts.Runtime.Utilities;
+using AYellowpaper.SerializedCollections;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+#if UNITY_EDITOR
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+#endif
+
+namespace _Scripts.Runtime.Combat.Classes
+{
+    [System.Serializable]
+    public class ClassData
+    {
+        [field: FoldoutGroup("Display"), SerializeField] public string DisplayName { get; private set; } = "Unnamed Class";
+
+        [field: FoldoutGroup("Basic Attack"), SerializeField]
+        public AbilityReference BasicAttackAbility { get; private set; } = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+        
+        [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.SameFactionAndNeutral, 1);
+        [field: FoldoutGroup("Defend"), SerializeField]
+        public AbilityReference DefendAbility { get; private set; } = new AbilityReference(Ability.GetDefaultDefendAbility());
+        
+        [FoldoutGroup("Stats"), SerializeField, SerializedDictionary("Stat", "Tier",
+             AllowAdd = false,
+             AllowRemove = false,
+             AllowReorder = false,
+             AutoPopulateEnum = true,
+             ReadOnlyKeys = true)]
+        private SerializedDictionary<Stat, Tier> _statProficiencies = new();
+        public IReadOnlyDictionary<Stat, Tier> StatProficiencies => _statProficiencies;
+        
+        [FoldoutGroup("Stats"), SerializeField, SerializedDictionary("Stat", "Bonus",
+             AllowAdd = false,
+             AllowRemove = false,
+             AllowReorder = false,
+             AutoPopulateEnum = true,
+             ReadOnlyKeys = true)]
+        private SerializedDictionary<Stat, int> _bonusStats = new();
+        public IReadOnlyDictionary<Stat, int> BonusStats => _bonusStats;
+        
+        [field: FoldoutGroup("Stats"), SerializeField, Min(0)] public int BonusEnergy { get; private set; }
+        
+        [FoldoutGroup("Elemental Affinities"), SerializeField, SerializedDictionary("Element", "Affinity",
+             AllowAdd = false,
+             AllowRemove = false,
+             AllowReorder = false,
+             AutoPopulateEnum = true,
+             ReadOnlyKeys = true)]
+        private SerializedDictionary<Element, Affinity> _elementalAffinities = new();
+        public IReadOnlyDictionary<Element, Affinity> ElementalAffinities => _elementalAffinities;
+
+        [field: FoldoutGroup("Effects"), SerializeField] public PassiveSO InnatePassive { get; private set; }
+        [FoldoutGroup("Effects"), SerializeField] private List<PassiveSO> _passives = new();
+        public IReadOnlyList<PassiveSO> Passives => _passives;
+        [FoldoutGroup("Effects"), SerializeField] private List<Ability> _abilities = new();
+        public IReadOnlyList<Ability> Abilities => _abilities;
+
+#if UNITY_EDITOR
+        [FoldoutGroup("Basic Attack"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
+        private void ResetBasicAttackAbility(InspectorProperty property)
+        {
+            if (!EditorUtility.DisplayDialog("Reset Basic Attack",
+                    "Do you want to set the Basic Attack Ability back to the default?", "Yes", "No"))
+                return;
+
+            property.RecordForUndo("Reset Basic Attack Ability", true);
+            BasicAttackAbility = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
+            }
+        }
+
+        [FoldoutGroup("Defend"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
+        private void ResetDefendAbility(InspectorProperty property)
+        {
+            if (!EditorUtility.DisplayDialog("Reset Defend",
+                    "Do you want to set the Defend Ability back to the default?", "Yes", "No"))
+                return;
+
+            property.RecordForUndo("Reset Defend Ability", true);
+            DefendAbility = new AbilityReference(Ability.GetDefaultDefendAbility());
+
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
+            }
+        }
+#endif
+    }
+}

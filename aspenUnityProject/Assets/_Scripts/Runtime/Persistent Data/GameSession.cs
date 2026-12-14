@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using _Scripts.Consystently.Essentials;
 using _Scripts.Runtime.Combat;
+using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Save;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -13,13 +14,11 @@ namespace _Scripts.Runtime.Persistent_Data
 
         [field: SerializeField, ReadOnly] public PlayerData PlayerData { get; private set; }
 
-        [field: SerializeField, ReadOnly] public EncounterSO CurrentEncounterData { get; private set; }
+        [field: SerializeField, ReadOnly] public EncounterDataSO CurrentEncounterData { get; private set; }
 
         [field: SerializeField, ReadOnly] public string CurrentOverworldEnemyId { get; private set; }
 
-        [field: SerializeField, ReadOnly] public bool IsDesignerMode { get; private set; }
-
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             
@@ -49,7 +48,6 @@ namespace _Scripts.Runtime.Persistent_Data
 
             CurrentEncounterData = null;
             CurrentOverworldEnemyId = null;
-            IsDesignerMode = false;
         }
 
         public void Save()
@@ -69,7 +67,7 @@ namespace _Scripts.Runtime.Persistent_Data
             SaveManager.GameStore.SetObject(PlayerDataSaveKey, PlayerData);
         }
 
-        public void SetCurrentEncounterData(EncounterSO encounterData)
+        public void SetCurrentEncounterData(EncounterDataSO encounterData)
         {
             if (encounterData == null)
                 Debug.LogWarning($"{nameof(GameSession)}: Setting CurrentEncounterData to null.", this);
@@ -134,6 +132,5 @@ namespace _Scripts.Runtime.Persistent_Data
         }
 
         public void ClearCurrentOverworldEnemyId() => CurrentOverworldEnemyId = null;
-        public void SetDesignerMode(bool isDesignerMode) => IsDesignerMode = isDesignerMode;
     }
 }

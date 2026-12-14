@@ -1,4 +1,4 @@
-using UnityEngine;
+using Eflatun.SceneReference;
 
 namespace _Scripts.Runtime.Managers.Game_States
 {
@@ -11,8 +11,6 @@ namespace _Scripts.Runtime.Managers.Game_States
            InputManager.Instance.Actions.TileSelect.Enable();
 
            InputManager.Instance.LockCursor(false);
-           
-           GameManager.ChangeScene(GameManager.Instance.BattleScene.Name);
        }
        
        public override void Update()
@@ -22,7 +20,7 @@ namespace _Scripts.Runtime.Managers.Game_States
 
        protected override void OnExit()
        {
-           InputManager.Instance.Actions.TileSelect.Disable();
+           
        }
     }
 }

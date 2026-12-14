@@ -1,9 +1,12 @@
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using _Scripts.Consystently.Essentials;
-using _Scripts.Runtime.Combat.States;
+using _Scripts.Runtime.Loading;
 using _Scripts.Runtime.Managers.Game_States;
 using Eflatun.SceneReference;
 using Sirenix.OdinInspector;
@@ -19,7 +22,9 @@ namespace _Scripts.Runtime.Managers
             MainMenu,
             Combat,
             Pause,
-            Overworld
+            Overworld,
+            OverworldInteraction,
+            Loading
         }
         
         public event Action<State> OnGameStateChanged = delegate { };
@@ -27,16 +32,15 @@ namespace _Scripts.Runtime.Managers
         private Dictionary<State, GameState> _gameStates = new();
 
         [field: SerializeField, ReadOnly] public State CurrentGameState { get; private set; }
-        
-        [ShowInInspector]
-        private readonly Stack<State> _previousGameStates = new Stack<State>();
+        public State? PreviousGameState { get; private set; }
+        [ShowInInspector, ReadOnly] private State _previousGameState => PreviousGameState ?? CurrentGameState;
         
         [field: Header("Scenes")]
         [field: SerializeField] public SceneReference MainMenuScene { get; private set; }
         [field: SerializeField] public SceneReference OverworldScene { get; private set; }
         [field: SerializeField] public SceneReference BattleScene { get; private set; }
         
-        protected override void Awake()
+        private protected override void Awake()
         {
             base.Awake();
             
@@ -44,6 +48,8 @@ namespace _Scripts.Runtime.Managers
             _gameStates[State.Combat] = new CombatGameState();
             _gameStates[State.Pause] = new PauseGameState();
             _gameStates[State.Overworld] = new OverworldGameState();
+            _gameStates[State.OverworldInteraction] = new OverworldInteractionGameState();
+            _gameStates[State.Loading] = new LoadingGameState();
         }
 
         private void Start()
@@ -56,10 +62,13 @@ namespace _Scripts.Runtime.Managers
             InputManager.Instance.Actions.Global.Pause.performed += Input_OnPause;
         }
 
-        //don't know if this matters with a singleton but who knows 
+
         void OnDisable()
         {
-            InputManager.Instance.Actions.Global.Pause.performed -= Input_OnPause;
+            if (InputManager.Instance != null)
+            {
+                InputManager.Instance.Actions.Global.Pause.performed -= Input_OnPause;
+            }
         }
         
         void Update()
@@ -73,25 +82,27 @@ namespace _Scripts.Runtime.Managers
                 return;
             
             _gameStates[CurrentGameState]?.Exit();
-            
+
             if (_gameStates[CurrentGameState] != null)
-                _previousGameStates.Push(CurrentGameState);
+                PreviousGameState = CurrentGameState;
             
             CurrentGameState = newState;
             _gameStates[CurrentGameState]?.Enter();
             
             OnGameStateChanged?.Invoke(newState);
         }
-
-        //primarily for pause screens, menu screens, and other states that can transition to any other state 
+        
+        /// <summary>
+        /// Primarily for pause screens, menu screens, and other states that can transition to any other state
+        /// </summary>
         public void ReturnGameState()
         {
-            if (_previousGameStates.Count < 1)
+            if (PreviousGameState == null)
               return;
             
             _gameStates[CurrentGameState]?.Exit();
-            
-            CurrentGameState = _previousGameStates.Pop();
+
+            CurrentGameState = PreviousGameState.Value;
             _gameStates[CurrentGameState]?.Enter(); 
             
             OnGameStateChanged?.Invoke(CurrentGameState);
@@ -119,7 +130,7 @@ namespace _Scripts.Runtime.Managers
             if (CurrentGameState == State.MainMenu)
                 return;
 
-            ChangeGameState(State.MainMenu);
+            LoadScene(MainMenuScene.Name, State.MainMenu);
         }
 
         public void StartGame()
@@ -127,15 +138,30 @@ namespace _Scripts.Runtime.Managers
             if (CurrentGameState != State.MainMenu)
                 return;
             
-            ChangeGameState(State.Overworld);
+            LoadScene(OverworldScene.Name, State.Overworld);
+        }
+        
+        public void LoadScene(string targetSceneName, State targetState)
+        {
+            if (CurrentGameState == State.Loading)
+                return;
+
+            if (targetState == State.Loading)
+                return;
+        
+            StartCoroutine(LoadSceneCoroutine(targetSceneName, targetState));
         }
 
-        public static void ChangeScene(string sceneName)
+        private IEnumerator LoadSceneCoroutine(string targetSceneName, State targetState)
         {
-            if (sceneName == SceneManager.GetActiveScene().name)
-                return;
-            
-            SceneManager.LoadScene(sceneName);
+            ChangeGameState(State.Loading);
+
+            yield return LoadingManager.Instance.FadeOutCoroutine();
+            yield return null; // Wait 1 frame before loading scene
+            yield return SceneManager.LoadSceneAsync(targetSceneName, LoadSceneMode.Single);
+            yield return LoadingManager.Instance.FadeInCoroutine();
+        
+            ChangeGameState(targetState);
         }
         
         public static void QuitApplication()

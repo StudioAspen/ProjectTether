@@ -36,12 +36,14 @@ namespace _Scripts.Runtime.UI
         [field: SerializeField] public UnityEvent OnFocused { get; private set; } = new();
         [field: SerializeField] public UnityEvent OnUnfocused { get; private set; } = new();
         
-        public Menu PreviousPanel { get; private set; }
+        [ShowInInspector, ReadOnly] public Menu PreviousPanel { get; private set; }
         /// <summary>
         /// Globally accessible reference to the current active panel.
         /// </summary>
-        public static Menu CurrentActiveMenu { get; private set; }
+        [ShowInInspector, ReadOnly] public static Menu CurrentActiveMenu { get; private set; }
         public static event Action<Menu> OnPanelChanged = delegate { };
+
+        public bool IsInteractable { get; private set; } = true;
 
         private void OnValidate()
         {
@@ -144,7 +146,7 @@ namespace _Scripts.Runtime.UI
 
         public void Focus()
         {
-            Group.interactable = true;
+            Group.interactable = IsInteractable;
             gameObject.SetActive(true);
             CurrentActiveMenu = this;
         
@@ -210,6 +212,18 @@ namespace _Scripts.Runtime.UI
         }
 
         /// <summary>
+        /// Helper to try and BackOrClose out of current menu
+        /// </summary>
+        /// <param name="menu"></param>
+        public static void BackOrCloseIfCurrent(Menu menu)
+        {
+            if (CurrentActiveMenu != menu)
+                return;
+            
+            menu.BackOrClose();
+        }
+
+        /// <summary>
         /// Jumps directly to a panel, clearing navigation history.
         /// Useful for return to main menu type actions.
         /// </summary>
@@ -218,6 +232,8 @@ namespace _Scripts.Runtime.UI
             FocusPanel(panel);
             SetPreviousPanel(null);
         }
+        
+        public bool IsCurrentActiveMenu() => Menu.CurrentActiveMenu == this;
 
         public void SetPreviousPanel(Menu previous) => PreviousPanel = previous;
 
@@ -246,6 +262,12 @@ namespace _Scripts.Runtime.UI
                 else
                     EventSystem.current.SetSelectedGameObject(null);
             }
+        }
+
+        public void SetInteractable(bool interactable)
+        {
+            IsInteractable = interactable;
+            Group.interactable = CurrentActiveMenu == this && IsInteractable;
         }
 
         /// <summary>

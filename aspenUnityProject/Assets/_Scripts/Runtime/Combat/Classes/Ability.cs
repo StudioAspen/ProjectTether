@@ -16,8 +16,11 @@ namespace _Scripts.Runtime.Combat.Classes
     {
         [field: SerializeField, FoldoutGroup("Display")] public string DisplayName { get; private set; } = "New Ability";
         
-        [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int EnergyCost { get; private set; } = 1;
-        [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int CapacityCost { get; private set; } = 1;
+        [SerializeField, HideInInspector] private bool _hideCosts;
+        private bool ShowCosts => !_hideCosts;
+
+        [field: SerializeField, Min(0), FoldoutGroup("Cost", VisibleIf = nameof(ShowCosts))] public int EnergyCost { get; private set; } = 1;
+        [field: SerializeField, Min(0), FoldoutGroup("Cost", VisibleIf = nameof(ShowCosts))] public int CapacityCost { get; private set; } = 1;
         
         [field: SerializeReference, FoldoutGroup("Targeting")] public TileTargetingStrategy TargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 1);
         
@@ -30,6 +33,7 @@ namespace _Scripts.Runtime.Combat.Classes
         {
             Ability ability = new Ability();
             ability.DisplayName = "Basic Attack";
+            ability._hideCosts = true;
             ability.EnergyCost = 0;
             ability.CapacityCost = 0;
             
@@ -45,6 +49,7 @@ namespace _Scripts.Runtime.Combat.Classes
         {
             Ability ability = new Ability();
             ability.DisplayName = "Defend";
+            ability._hideCosts = true;
             ability.EnergyCost = 0;
             ability.CapacityCost = 0;
             ability.TargetingStrategy = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 0);

@@ -152,6 +152,7 @@ MonoBehaviour:
     - rid: 7774125868174016718
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
+        _hideCosts: 1
         <DisplayName>k__BackingField: Basic Attack
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
@@ -186,6 +187,7 @@ MonoBehaviour:
     - rid: 7774125868174016722
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
+        _hideCosts: 1
         <DisplayName>k__BackingField: Defend
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0

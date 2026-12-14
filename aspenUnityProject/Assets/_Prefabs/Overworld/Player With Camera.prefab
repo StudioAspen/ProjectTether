@@ -167,6 +167,9 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 3a2dc37ee0c568849bb8e2ac843ae742, type: 3}
         _NormalizedStartTime: NaN
+    _enumKeyNames: []
+    _enumKeyValues: 
+    _autoPopulateEnum: 0
   _defaultTransitionDuration: 0.1
   references:
     version: 2
@@ -324,7 +327,7 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   VerticalAxis:
-    Value: 53.6
+    Value: 40
     Center: 17.5
     Range: {x: -10, y: 70}
     Wrap: 0
@@ -365,7 +368,7 @@ MonoBehaviour:
       Size: {x: 0.8, y: 0.8}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 0, z: 0}
+  TargetOffset: {x: 0, y: 1, z: 0}
   Damping: {x: 0, y: 0}
   Lookahead:
     Enabled: 0

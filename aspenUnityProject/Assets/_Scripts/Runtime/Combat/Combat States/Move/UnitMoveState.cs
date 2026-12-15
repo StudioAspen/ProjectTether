@@ -38,6 +38,18 @@ namespace _Scripts.Runtime.Combat.Combat_States.Move
             return unit.Suit.EquippedClassData.MoveTargetingStrategy.IsPathTargetable(unit, path);
         }
 
+        public void CompleteMovePresentation(UnitMoveState unitMoveState)
+        {
+            if (unitMoveState == null)
+                return;
+
+            if (unitMoveState != this)
+                return;
+            
+            Unit.MoveToTile(Tile);
+            Complete();
+        }
+        
         public string GetLogMessage()
         {
             return $"{Unit.Data.DisplayName} is moving to {Tile.GetDisplayName()}";

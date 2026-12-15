@@ -160,12 +160,11 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.Idle);
         }
         
-        private void PlayMoveAnimation(UnitMoveState moveAction)
+        private void PlayMoveAnimation(UnitMoveState moveState)
         {
-            Action completeAction = () => Unit.CombatManager.CompleteState(moveAction);
             ChangeAnimationState(AnimationState.Move);
 
-            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveAction.Tile];
+            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveState.Tile];
             Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
 
             Vector3 destination = targetTileBehavior.transform.position;
@@ -188,8 +187,8 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 ChangeAnimationState(AnimationState.Idle);
                 transform.SetParent(targetTileBehavior.transform);
-                completeAction.Invoke();
-            }).OnKill(() => completeAction.Invoke());
+                moveState.CompleteMovePresentation(moveState);
+            }).OnKill(() => moveState.CompleteMovePresentation(moveState));
         }
         
         private void RotateTowards(Tile tile)

@@ -44,8 +44,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
         {
             if (!CanChooseAction() || !UnitMoveState.CanMove(Unit, tile))
                 return false;
-            QueueAction(new UnitMoveState(_stateMachine, _context, Unit, tile),
-                new ResolveUnitMoveState(_stateMachine, _context, Unit, tile), true);
+            QueueAction(new UnitMoveState(_stateMachine, _context, Unit, tile), true);
             return true;
         }
 
@@ -77,7 +76,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             }
         }
 
-        private void QueueAction(CombatState action, CombatState resolution = null, bool chooseAgain = false)
+        private void QueueAction(CombatState action, bool chooseAgain = false)
         {
             StartUnitTurnState startTurn = _context.PeekState() as StartUnitTurnState;
             if (startTurn != null)
@@ -85,9 +84,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
             if (chooseAgain)
                 _context.PushState(this);
-            
-            if (resolution != null)
-                _context.PushState(resolution);
             
             _context.PushState(action);
             

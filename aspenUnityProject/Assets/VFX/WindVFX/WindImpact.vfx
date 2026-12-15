@@ -515,9 +515,9 @@ MonoBehaviour:
   uiBounds:
     serializedVersion: 2
     x: -346
-    y: -871
-    width: 8658
-    height: 3173
+    y: -870
+    width: 9624
+    height: 3172
 --- !u!114 &114350483966674976
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -618,6 +618,8 @@ MonoBehaviour:
   - {fileID: 8926484042661615472}
   - {fileID: 8926484042661615490}
   - {fileID: 8926484042661615492}
+  - {fileID: 8926484042661615515}
+  - {fileID: 8926484042661615517}
   m_UIPosition: {x: 0, y: 0}
   m_UICollapsed: 1
   m_UISuperCollapsed: 0
@@ -636,54 +638,6 @@ MonoBehaviour:
         m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
       m_SerializableObject: '{"r":0.0,"g":0.07169800996780396,"b":0.02998209185898304,"a":0.0}'
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
-  - name: Color 3
-    path: Color 3
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Vector4f
-    realType: Color
-    defaultValue:
-      m_Type:
-        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"r":0.0060074725188314919,"g":0.02358490228652954,"b":0.013819662854075432,"a":0.0}'
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
-  - name: Color 4
-    path: Color 4
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Vector4f
-    realType: Color
-    defaultValue:
-      m_Type:
-        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"r":0.04245637357234955,"g":0.33584898710250857,"b":0.07758874446153641,"a":0.0}'
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
-  - name: Color 1
-    path: Color 1
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Vector4f
-    realType: Color
-    defaultValue:
-      m_Type:
-        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"r":0.014453485608100891,"g":1.0943396091461182,"b":0.49440285563468935,"a":0.0}'
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -1148,6 +1102,54 @@ MonoBehaviour:
         m_SerializableType: UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
       m_SerializableObject: '{"x":1.0,"y":1.0,"z":1.0}'
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: Color 1
+    path: Color 1
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Vector4f
+    realType: Color
+    defaultValue:
+      m_Type:
+        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      m_SerializableObject: '{"r":0.014453485608100891,"g":1.0943396091461182,"b":0.49440285563468935,"a":0.0}'
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: Color 3
+    path: Color 3
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Vector4f
+    realType: Color
+    defaultValue:
+      m_Type:
+        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      m_SerializableObject: '{"r":0.0060074725188314919,"g":0.02358490228652954,"b":0.013819662854075432,"a":0.0}'
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: Color 4
+    path: Color 4
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Vector4f
+    realType: Color
+    defaultValue:
+      m_Type:
+        m_SerializableType: UnityEngine.Color, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      m_SerializableObject: '{"r":0.04245637357234955,"g":0.33584898710250857,"b":0.07758874446153641,"a":0.0}'
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -7813,7 +7815,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614790}
   m_ExposedName: Color 2
   m_Exposed: 1
-  m_Order: 4
+  m_Order: 1
   m_Category: 
   m_Min:
     m_Type:
@@ -13287,7 +13289,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615083}
   m_ExposedName: Duration
   m_Exposed: 1
-  m_Order: 5
+  m_Order: 2
   m_Category: 
   m_Min:
     m_Type:
@@ -13359,7 +13361,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615085}
   m_ExposedName: TornadoCoreColor (Core)
   m_Exposed: 1
-  m_Order: 6
+  m_Order: 3
   m_Category: 
   m_Min:
     m_Type:
@@ -13576,7 +13578,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615091}
   m_ExposedName: Scale
   m_Exposed: 1
-  m_Order: 7
+  m_Order: 4
   m_Category: 
   m_Min:
     m_Type:
@@ -13759,7 +13761,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615096}
   m_ExposedName: ScaleOverlife_Y
   m_Exposed: 1
-  m_Order: 8
+  m_Order: 5
   m_Category: 
   m_Min:
     m_Type:
@@ -13840,7 +13842,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615098}
   m_ExposedName: ScaleOverlife_X
   m_Exposed: 1
-  m_Order: 9
+  m_Order: 6
   m_Category: 
   m_Min:
     m_Type:
@@ -13921,7 +13923,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615100}
   m_ExposedName: ScaleOverlife_Z
   m_Exposed: 1
-  m_Order: 10
+  m_Order: 7
   m_Category: 
   m_Min:
     m_Type:
@@ -14002,7 +14004,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615102}
   m_ExposedName: TornadoCoreDissolve (Core)
   m_Exposed: 1
-  m_Order: 11
+  m_Order: 8
   m_Category: 
   m_Min:
     m_Type:
@@ -14083,7 +14085,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615104}
   m_ExposedName: DissolveCurve (Core)
   m_Exposed: 1
-  m_Order: 12
+  m_Order: 9
   m_Category: 
   m_Min:
     m_Type:
@@ -14164,7 +14166,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615106}
   m_ExposedName: WobbleIntensity
   m_Exposed: 1
-  m_Order: 13
+  m_Order: 10
   m_Category: 
   m_Min:
     m_Type:
@@ -14245,7 +14247,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615108}
   m_ExposedName: WobbleFrequency
   m_Exposed: 1
-  m_Order: 14
+  m_Order: 11
   m_Category: 
   m_Min:
     m_Type:
@@ -14326,7 +14328,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615110}
   m_ExposedName: WobbleSpeed
   m_Exposed: 1
-  m_Order: 15
+  m_Order: 12
   m_Category: 
   m_Min:
     m_Type:
@@ -14407,7 +14409,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615112}
   m_ExposedName: WobbleAmount
   m_Exposed: 1
-  m_Order: 16
+  m_Order: 13
   m_Category: 
   m_Min:
     m_Type:
@@ -20124,7 +20126,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615298}
   m_ExposedName: Duration 1
   m_Exposed: 1
-  m_Order: 17
+  m_Order: 14
   m_Category: 
   m_Min:
     m_Type:
@@ -20196,7 +20198,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615300}
   m_ExposedName: ScaleOverlife_Y 1
   m_Exposed: 1
-  m_Order: 18
+  m_Order: 15
   m_Category: 
   m_Min:
     m_Type:
@@ -20286,7 +20288,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615302}
   m_ExposedName: ScaleOverlife_X 1
   m_Exposed: 1
-  m_Order: 19
+  m_Order: 16
   m_Category: 
   m_Min:
     m_Type:
@@ -20376,7 +20378,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615304}
   m_ExposedName: ScaleOverlife_Z 1
   m_Exposed: 1
-  m_Order: 20
+  m_Order: 17
   m_Category: 
   m_Min:
     m_Type:
@@ -20466,7 +20468,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615306}
   m_ExposedName: TornadoLayer1Color (Layer1)
   m_Exposed: 1
-  m_Order: 21
+  m_Order: 18
   m_Category: 
   m_Min:
     m_Type:
@@ -20683,7 +20685,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615312}
   m_ExposedName: TornadoLayer1Dissolve (Layer1)
   m_Exposed: 1
-  m_Order: 22
+  m_Order: 19
   m_Category: 
   m_Min:
     m_Type:
@@ -20764,7 +20766,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615314}
   m_ExposedName: WobbleIntensity 1
   m_Exposed: 1
-  m_Order: 23
+  m_Order: 20
   m_Category: 
   m_Min:
     m_Type:
@@ -20854,7 +20856,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615316}
   m_ExposedName: WobbleFrequency 1
   m_Exposed: 1
-  m_Order: 24
+  m_Order: 21
   m_Category: 
   m_Min:
     m_Type:
@@ -20944,7 +20946,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615318}
   m_ExposedName: WobbleSpeed 1
   m_Exposed: 1
-  m_Order: 25
+  m_Order: 22
   m_Category: 
   m_Min:
     m_Type:
@@ -21034,7 +21036,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615320}
   m_ExposedName: WobbleAmount 1
   m_Exposed: 1
-  m_Order: 26
+  m_Order: 23
   m_Category: 
   m_Min:
     m_Type:
@@ -21124,7 +21126,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615322}
   m_ExposedName: DissolveCurve2 (Layer1)
   m_Exposed: 1
-  m_Order: 27
+  m_Order: 24
   m_Category: 
   m_Min:
     m_Type:
@@ -21205,7 +21207,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615324}
   m_ExposedName: Scale 1
   m_Exposed: 1
-  m_Order: 28
+  m_Order: 25
   m_Category: 
   m_Min:
     m_Type:
@@ -21395,7 +21397,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615329}
   m_ExposedName: TornadoLayer2Color (Layer2)
   m_Exposed: 1
-  m_Order: 29
+  m_Order: 26
   m_Category: 
   m_Min:
     m_Type:
@@ -21612,7 +21614,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615335}
   m_ExposedName: TornadoLayer2Dissolve (Layer2)
   m_Exposed: 1
-  m_Order: 30
+  m_Order: 27
   m_Category: 
   m_Min:
     m_Type:
@@ -21693,7 +21695,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615337}
   m_ExposedName: DissolveCurve3 (Layer2)
   m_Exposed: 1
-  m_Order: 31
+  m_Order: 28
   m_Category: 
   m_Min:
     m_Type:
@@ -21774,7 +21776,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615339}
   m_ExposedName: Scale 2
   m_Exposed: 1
-  m_Order: 32
+  m_Order: 29
   m_Category: 
   m_Min:
     m_Type:
@@ -24859,7 +24861,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615449}
   m_ExposedName: Color 1
   m_Exposed: 1
-  m_Order: 3
+  m_Order: 30
   m_Category: 
   m_Min:
     m_Type:
@@ -25076,7 +25078,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615455}
   m_ExposedName: Color 3
   m_Exposed: 1
-  m_Order: 1
+  m_Order: 31
   m_Category: 
   m_Min:
     m_Type:
@@ -25293,7 +25295,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615461}
   m_ExposedName: Color 4
   m_Exposed: 1
-  m_Order: 2
+  m_Order: 32
   m_Category: 
   m_Min:
     m_Type:
@@ -26863,6 +26865,239 @@ MonoBehaviour:
   m_MasterSlot: {fileID: 8926484042661615514}
   m_MasterData:
     m_Owner: {fileID: 8926484042661615511}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: True
+    m_Space: -1
+  m_Property:
+    name: _vfx_enabled
+    m_serializedType:
+      m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
+  m_LinkedSlots: []
+--- !u!114 &8926484042661615515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f39de6f4fce95c4d9240e5055b057a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXOutputEvent
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 114350483966674976}
+  m_Children: []
+  m_UIPosition: {x: 8854, y: 1111.4}
+  m_UICollapsed: 0
+  m_UISuperCollapsed: 0
+  m_InputSlots: []
+  m_OutputSlots: []
+  m_Label: Complete
+  m_Data: {fileID: 8926484042661615516}
+  m_InputFlowSlot:
+  - link:
+    - context: {fileID: 8926484042661615517}
+      slotIndex: 0
+  m_OutputFlowSlot: []
+  eventName: Complete
+--- !u!114 &8926484042661615516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c56fa986310a594418ab6f35c4dbc51c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXDataOutputEvent
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  title: 
+  m_Owners:
+  - {fileID: 8926484042661615515}
+--- !u!114 &8926484042661615517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73a13919d81fb7444849bae8b5c812a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXBasicSpawner
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 114350483966674976}
+  m_Children:
+  - {fileID: 8926484042661615519}
+  m_UIPosition: {x: 8851, y: 832.4}
+  m_UICollapsed: 0
+  m_UISuperCollapsed: 0
+  m_InputSlots: []
+  m_OutputSlots: []
+  m_Label: Complete
+  m_Data: {fileID: 8926484042661615518}
+  m_InputFlowSlot:
+  - link: []
+  - link: []
+  m_OutputFlowSlot:
+  - link:
+    - context: {fileID: 8926484042661615515}
+      slotIndex: 0
+  loopDuration: 0
+  loopCount: 0
+  delayBeforeLoop: 0
+  delayAfterLoop: 0
+--- !u!114 &8926484042661615518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f68759077adc0b143b6e1c101e82065e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXDataSpawner
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  title: 
+  m_Owners:
+  - {fileID: 8926484042661615517}
+--- !u!114 &8926484042661615519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e382412bb691334bb79457a6c127924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSpawnerBurst
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 8926484042661615517}
+  m_Children: []
+  m_UIPosition: {x: 8216, y: 594.4}
+  m_UICollapsed: 0
+  m_UISuperCollapsed: 0
+  m_InputSlots:
+  - {fileID: 8926484042661615520}
+  - {fileID: 8926484042661615521}
+  m_OutputSlots: []
+  m_Disabled: 0
+  m_ActivationSlot: {fileID: 8926484042661615522}
+  repeat: 0
+  spawnMode: 0
+  delayMode: 0
+--- !u!114 &8926484042661615520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f780aa281814f9842a7c076d436932e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotFloat
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 8926484042661615520}
+  m_MasterData:
+    m_Owner: {fileID: 8926484042661615519}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 1
+    m_Space: -1
+  m_Property:
+    name: Count
+    m_serializedType:
+      m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
+  m_LinkedSlots: []
+--- !u!114 &8926484042661615521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f780aa281814f9842a7c076d436932e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotFloat
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 8926484042661615521}
+  m_MasterData:
+    m_Owner: {fileID: 8926484042661615519}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 1.4
+    m_Space: -1
+  m_Property:
+    name: Delay
+    m_serializedType:
+      m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
+  m_LinkedSlots: []
+--- !u!114 &8926484042661615522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4c11ff25089a324daf359f4b0629b33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotBool
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 8926484042661615522}
+  m_MasterData:
+    m_Owner: {fileID: 8926484042661615519}
     m_Value:
       m_Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,

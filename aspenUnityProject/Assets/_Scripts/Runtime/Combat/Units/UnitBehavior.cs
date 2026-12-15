@@ -1,8 +1,5 @@
 using System;
 using _Scripts.Runtime.Combat.Combat_States;
-using _Scripts.Runtime.Combat.Combat_States.Ability;
-using _Scripts.Runtime.Combat.Combat_States.Animations;
-using _Scripts.Runtime.Combat.Combat_States.Move;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
 using Animancer;
@@ -218,15 +215,6 @@ namespace _Scripts.Runtime.Combat.Units
                     break;
                 case ExecuteAbilityState ability:
                     PlayAbilityCast(ability);
-                    break;
-                case PlayUnitHitPresentationState hit:
-                    PlayUnitAnimation(hit, AnimationState.OnHit);
-                    break;
-                case PlayUnitHealPresentationState heal:
-                    PlayUnitAnimation(heal, AnimationState.OnHeal);
-                    break;
-                case PlayUnitDeathPresentationState death:
-                    OnDeath(() => Unit.CombatManager.CompleteState(death));
                     break;
             }
         }

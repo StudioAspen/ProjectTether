@@ -14,30 +14,8 @@ namespace _Scripts.Runtime.Combat
         public bool IsCritical;
     }
 
-    public static class DamageResolver
+    public static class DamageCalculator
     {
-        public static bool TryResolve(
-            CombatManager combatManager, 
-            Unit target, 
-            float rawDamage, 
-            AttackStatType attackStatType, 
-            Element element, 
-            IStatusEffectSource source, 
-            out DamageResult result)
-        {
-            result = default;
-            
-            if (rawDamage < 0)
-                return false;
-
-            if (target.Health.IsDead)
-                return false;
-            
-            result = CalculateDamage(combatManager, target, rawDamage, attackStatType, element);
-            target.ApplyDamageImmediately(result, source);
-            return true;
-        }
-        
         public static DamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
         {
             GlobalDamageCalculationConstantsSO constants = combatManager.Config.DamageCalculationConstants;

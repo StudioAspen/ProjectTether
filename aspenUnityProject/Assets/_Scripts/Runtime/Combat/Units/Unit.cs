@@ -1,9 +1,5 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Combat_States;
-using _Scripts.Runtime.Combat.Combat_States.Animations;
-using _Scripts.Runtime.Combat.Combat_States.Damage;
-using _Scripts.Runtime.Combat.Combat_States.Heal;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
@@ -196,25 +192,46 @@ namespace _Scripts.Runtime.Combat.Units
             AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             
-            var state = new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager, target, damage,
-                attackStat, element, this);
-            state.OnDamageResolved += resolvedDamage => OnBasicAttack?.Invoke((resolvedDamage, target));
-            ResolveCombatState.Queue(state);
+            if (target.TryTakeDamage(damage, this, type, element, out DamageResult result))
+                OnBasicAttack?.Invoke((result, target));
         }
-
-        /// <summary>
-        /// Queues raw damage for calculation and application, or resolves it immediately when no combat state is active.
-        /// </summary>
-        public void QueueDamage(float damage, IStatusEffectSource source, AttackStatType attackStat, Element element)
+        
+        public bool TryTakeDamage(
+            float rawDamage, 
+            IStatusEffectSource source, 
+            AttackStatType attackStatType, 
+            Element element, 
+            out DamageResult result)
         {
-            ResolveCombatState.Queue(new ResolveUnitDamageState(CombatManager.StateMachine, CombatManager,
-                this, damage, attackStat, element, source));
-        }
+            result = default;
+            
+            if (Health.IsDead)
+                return false;
 
-        /// <summary>
-        /// Applies calculated damage immediately, raises damage events.
-        /// </summary>
-        public void ApplyDamageImmediately(DamageResult result, IStatusEffectSource source)
+            if (rawDamage < 0)
+            {
+                result = new DamageResult
+                {
+                    Damage = Mathf.RoundToInt(rawDamage),
+                    Type = attackStatType,
+                    Element = element,
+                    IsCritical = false
+                };
+
+                if (result.Damage < 0)
+                    TryHeal(-result.Damage, source);
+                else
+                    TakeDamage(result, source);
+
+                return true;
+            }
+            
+            result = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
+            TakeDamage(result, source);
+            return true;
+        }
+        
+        public void TakeDamage(DamageResult result, IStatusEffectSource source)
         {
             if (result.Damage < 0 || Health.IsDead)
                 return;
@@ -228,23 +245,17 @@ namespace _Scripts.Runtime.Combat.Units
                 CombatManager.OnUnitDamaged?.Invoke((source, this, appliedResult));
             });
         }
-
-        /// <summary>
-        /// Queues healing for application, or applies it immediately when no combat state is active.
-        /// </summary>
-        public void QueueHealing(int amount, IStatusEffectSource source)
+        
+        public bool TryHeal(int amount, IStatusEffectSource source)
         {
             if (Health.IsDead || amount < 0 || CombatManager.IsStopped)
-                return;
+                return false;
 
-            ResolveCombatState.Queue(new ResolveUnitHealState(CombatManager.StateMachine, CombatManager,
-                this, amount, source));
+            Heal(amount, source);
+            return true;
         }
-
-        /// <summary>
-        /// Applies healing immediately, raises heal events, and queues heal presentation.
-        /// </summary>
-        public void ApplyHealingImmediately(int amount, IStatusEffectSource source)
+        
+        public void Heal(int amount, IStatusEffectSource source)
         {
             if (Health.IsDead || amount < 0)
                 return;

@@ -1,7 +1,5 @@
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_States;
-using _Scripts.Runtime.Combat.Combat_States.Ability;
-using _Scripts.Runtime.Combat.Combat_States.Animations;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -83,12 +81,9 @@ namespace _Scripts.Runtime.Combat.Camera
                 return;
             }
 
-            if (state is UnitActionState action &&
-                _combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
+            if (state is UnitActionState action)
             {
-                if (action is PlayUnitPresentationState)
-                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, unitBehavior.TileBehavior.transform);
-                else
+                if(_combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
                     _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
             }
 

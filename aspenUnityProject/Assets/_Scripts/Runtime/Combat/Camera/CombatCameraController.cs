@@ -17,6 +17,8 @@ namespace _Scripts.Runtime.Combat.Camera
     {
         [SerializeField, Required] private CombatCameraRig _combatCameraRig;
 
+        private ExecuteAbilityState _observedExecution;
+
         private protected override void SubscribeToEvents()
         {
             _combatManagerBehavior.StateMachine.OnStateChanged += OnBehaviorStateChanged;
@@ -24,6 +26,7 @@ namespace _Scripts.Runtime.Combat.Camera
             _combatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
 
             OnBehaviorStateChanged(_combatManagerBehavior.StateMachine.CurrentState);
+            OnCombatStateChanged(_combatManager.StateMachine.CurrentState);
         }
 
         private protected override void UnsubscribeToEvents()
@@ -31,12 +34,14 @@ namespace _Scripts.Runtime.Combat.Camera
             _combatManagerBehavior.StateMachine.OnStateChanged -= OnBehaviorStateChanged;
             _combatManagerBehavior.ExamineSelectionState.OnExamineStateChanged -= OnExamineStateChanged;
             _combatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
+            ObserveExecution(null);
         }
 
         private void OnBehaviorStateChanged(State<CombatManagerBehavior> newState)
         {
             if (newState is BattleOverState)
             {
+                ObserveExecution(null);
                 _combatCameraRig.ChangeState(CombatCameraRig.State.BirdsEye);
                 return;
             }
@@ -72,8 +77,11 @@ namespace _Scripts.Runtime.Combat.Camera
         
         private void OnCombatStateChanged(State<CombatManager> state)
         {
-            if (_combatManager.IsBattleOver)
+            if (_combatManager.IsStopped)
+            {
+                ObserveExecution(null);
                 return;
+            }
 
             if (state is UnitActionState action &&
                 _combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
@@ -84,11 +92,36 @@ namespace _Scripts.Runtime.Combat.Camera
                     _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
             }
 
-            if (state is ResolveUnitCastAbilityState ability)
+            ObserveExecution(state as ExecuteAbilityState);
+        }
+
+        private void ObserveExecution(ExecuteAbilityState execution)
+        {
+            if (!ReferenceEquals(_observedExecution, execution))
             {
-                if (_combatManagerBehavior.TileBehaviors.TryGetValue(ability.Tile, out TileBehavior tileBehavior))
-                    _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+                if (_observedExecution != null)
+                    _observedExecution.OnResolving -= OnAbilityResolving;
+
+                _observedExecution = execution;
+
+                if (_observedExecution != null)
+                    _observedExecution.OnResolving += OnAbilityResolving;
             }
+
+            // Animation playback can finish before this presenter receives the state notification.
+            if (execution != null && execution.HasStartedResolving)
+                OnAbilityResolving(execution);
+        }
+
+        private void OnAbilityResolving(ExecuteAbilityState execution)
+        {
+            if (!ReferenceEquals(_observedExecution, execution) ||
+                _combatManager.IsStopped ||
+                execution.State == ExecuteAbilityState.ExecutionState.Cancelled)
+                return;
+
+            if (_combatManagerBehavior.TileBehaviors.TryGetValue(execution.Tile, out TileBehavior tileBehavior))
+                _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
         }
     }
 }

@@ -73,20 +73,30 @@ namespace _Scripts.Runtime.Combat.Classes
 
             return ability.TargetingStrategy.IsTileTargetable(unit, tile);
         }
+
+        public static bool TryCommit(Unit caster, Tile targetTile, Ability ability)
+        {
+            if (!CanTargetAbility(caster, targetTile, ability))
+                return false;
+
+            return caster.Suit.TryConsumeAbilityCost(ability);
+        }
+        
+        public static void ApplyCommittedEffects(Unit caster, Tile targetTile, Ability ability)
+        {
+            foreach (var effect in ability.TileEffects)
+                targetTile.StatusEffects.ApplyStatusEffect(effect, caster);
+
+            foreach (var effect in ability.SelfUnitEffects)
+                caster.StatusEffects.ApplyStatusEffect(effect, caster);
+        }
         
         public static bool TryResolve(Unit caster, Tile targetTile, Ability ability)
         {
-            if (!CanCastAbility(caster, targetTile, ability))
+            if (!TryCommit(caster, targetTile, ability))
                 return false;
-
-            if (!caster.Suit.TryConsumeAbilityCost(ability))
-                return false;
-
-            foreach (var effect in ability.TileEffects)
-                targetTile.StatusEffects.ApplyStatusEffect(effect, caster);
-            foreach (var effect in ability.SelfUnitEffects)
-                caster.StatusEffects.ApplyStatusEffect(effect, caster);
-
+            
+            ApplyCommittedEffects(caster, targetTile, ability);
             return true;
         }
     }

@@ -58,8 +58,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
         {
             if (!CanChooseAction() || !Classes.Ability.CanCastAbility(Unit, tile, ability))
                 return false;
-            QueueAction(new UnitCastAbilityState(_stateMachine, _context, Unit, tile, ability),
-                new ResolveUnitCastAbilityState(_stateMachine, _context, Unit, tile, ability));
+            QueueAction(new ExecuteAbilityState(_stateMachine, _context, Unit, tile, ability));
             return true;
         }
 
@@ -78,7 +77,7 @@ namespace _Scripts.Runtime.Combat.CombatStates
             }
         }
 
-        private void QueueAction(CombatState action, CombatState resolution, bool chooseAgain = false)
+        private void QueueAction(CombatState action, CombatState resolution = null, bool chooseAgain = false)
         {
             StartUnitTurnState startTurn = _context.PeekState() as StartUnitTurnState;
             if (startTurn != null)
@@ -86,10 +85,15 @@ namespace _Scripts.Runtime.Combat.CombatStates
 
             if (chooseAgain)
                 _context.PushState(this);
-            _context.PushState(resolution);
+            
+            if (resolution != null)
+                _context.PushState(resolution);
+            
             _context.PushState(action);
+            
             if (startTurn != null)
                 _context.PushState(startTurn);
+            
             Complete();
         }
     }

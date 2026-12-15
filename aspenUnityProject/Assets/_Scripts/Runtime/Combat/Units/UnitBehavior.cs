@@ -217,13 +217,8 @@ namespace _Scripts.Runtime.Combat.Units
                 case UnitMoveState move:
                     PlayMoveAnimation(move);
                     break;
-                case UnitCastAbilityState ability:
-                    if (ability.Tile != Unit.Tile)
-                        RotateTowards(ability.Tile);
-                    AnimationState animation = ReferenceEquals(ability.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
-                        ? AnimationState.Defend
-                        : AnimationState.CastAbility;
-                    PlayUnitAnimation(ability, animation);
+                case ExecuteAbilityState ability:
+                    PlayAbilityCast(ability);
                     break;
                 case PlayUnitHitPresentationState hit:
                     PlayUnitAnimation(hit, AnimationState.OnHit);
@@ -235,6 +230,27 @@ namespace _Scripts.Runtime.Combat.Units
                     OnDeath(() => Unit.CombatManager.CompleteState(death));
                     break;
             }
+        }
+        
+        private void PlayAbilityCast(ExecuteAbilityState execution)
+        {
+            if (execution.Tile != Unit.Tile)
+                RotateTowards(execution.Tile);
+
+            AnimationState animation = ReferenceEquals(execution.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
+                    ? AnimationState.Defend
+                    : AnimationState.CastAbility;
+
+            ChangeAnimationState(animation,
+                onCompleteAction: () =>
+                {
+                    if (execution.State != ExecuteAbilityState.ExecutionState.Casting)
+                        return;
+
+                    ChangeAnimationState(AnimationState.Idle);
+                    execution.CompleteCastPresentation();
+                },
+                onInterruptedAction: execution.CompleteCastPresentation);
         }
 
         private void PlayUnitAnimation(UnitActionState state, AnimationState animation)

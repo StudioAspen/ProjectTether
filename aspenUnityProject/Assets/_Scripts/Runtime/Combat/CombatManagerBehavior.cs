@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.CombatStates.Ability;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Tiles;
@@ -197,9 +198,13 @@ namespace _Scripts.Runtime.Combat
             if (CombatManager.IsBattleOver)
                 return;
 
-            if (state is UnitActionState action &&
-                (!_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior) || !unitBehavior.isActiveAndEnabled))
-                CombatManager.CompleteState(action);
+            if (state is UnitActionState action && !_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
+            {
+                if (action is ExecuteAbilityState ability)
+                    ability.CompleteCastPresentation();
+                else
+                    CombatManager.CompleteState(action);
+            }
 
             if (state is PickActionState pickAction)
             {

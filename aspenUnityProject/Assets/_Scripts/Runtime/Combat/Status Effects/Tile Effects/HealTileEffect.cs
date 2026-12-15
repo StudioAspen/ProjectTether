@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.CombatStates.Damage;
+using _Scripts.Runtime.Combat.Combat_States.Damage;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;

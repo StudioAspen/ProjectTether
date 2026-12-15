@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.CombatStates;
-using _Scripts.Runtime.Combat.CombatStates.Animations;
-using _Scripts.Runtime.Combat.CombatStates.Damage;
-using _Scripts.Runtime.Combat.CombatStates.Heal;
+using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Combat_States.Animations;
+using _Scripts.Runtime.Combat.Combat_States.Damage;
+using _Scripts.Runtime.Combat.Combat_States.Heal;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;

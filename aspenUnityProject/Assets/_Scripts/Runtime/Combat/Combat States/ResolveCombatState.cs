@@ -1,6 +1,6 @@
 using _Scripts.Runtime.State_Machine;
 
-namespace _Scripts.Runtime.Combat.CombatStates
+namespace _Scripts.Runtime.Combat.Combat_States
 {
     public abstract class ResolveCombatState : CombatState
     {

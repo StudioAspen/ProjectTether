@@ -1,7 +1,7 @@
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
-namespace _Scripts.Runtime.Combat.CombatStates.Move
+namespace _Scripts.Runtime.Combat.Combat_States.Move
 {
     public class ResolveUnitMoveState : ResolveCombatState
     {

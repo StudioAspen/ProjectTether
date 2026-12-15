@@ -1,10 +1,10 @@
+using _Scripts.Runtime.Combat.Combat_States.Ability;
+using _Scripts.Runtime.Combat.Combat_States.Move;
 using _Scripts.Runtime.Combat.Units;
-using _Scripts.Runtime.Combat.CombatStates.Ability;
-using _Scripts.Runtime.Combat.CombatStates.Move;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.State_Machine;
 
-namespace _Scripts.Runtime.Combat.CombatStates
+namespace _Scripts.Runtime.Combat.Combat_States
 {
     public class PickActionState : CombatState
     {

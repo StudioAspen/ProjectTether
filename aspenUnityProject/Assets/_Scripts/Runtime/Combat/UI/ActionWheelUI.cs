@@ -1,4 +1,4 @@
-using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.Combat_States;
 using System;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Behavior_States;

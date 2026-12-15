@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.CombatStates.Animations;
+using _Scripts.Runtime.Combat.Combat_States.Animations;
 using _Scripts.Runtime.State_Machine;
 
-namespace _Scripts.Runtime.Combat.CombatStates
+namespace _Scripts.Runtime.Combat.Combat_States
 {
     /// <summary>
     /// Starts all child states together and completes after the last child finishes.

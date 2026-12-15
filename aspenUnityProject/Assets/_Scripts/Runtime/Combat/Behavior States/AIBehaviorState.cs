@@ -1,7 +1,7 @@
-using _Scripts.Runtime.Combat.CombatStates;
+using _Scripts.Runtime.Combat.Combat_States;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
-using _Scripts.Runtime.Combat.CombatStates.Move;
+using _Scripts.Runtime.Combat.Combat_States.Move;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;

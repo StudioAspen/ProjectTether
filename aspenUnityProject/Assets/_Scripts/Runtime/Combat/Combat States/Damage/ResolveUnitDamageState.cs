@@ -1,11 +1,11 @@
 using System;
-using _Scripts.Runtime.Combat.CombatStates.Animations;
+using _Scripts.Runtime.Combat.Combat_States.Animations;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 using UnityEngine;
 
-namespace _Scripts.Runtime.Combat.CombatStates.Damage
+namespace _Scripts.Runtime.Combat.Combat_States.Damage
 {
     /// <summary>
     /// Resolves raw damage against defense and elemental affinity, then queues hit or death playback.

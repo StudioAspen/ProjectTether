@@ -1,9 +1,9 @@
-using _Scripts.Runtime.Combat.CombatStates.Animations;
+using _Scripts.Runtime.Combat.Combat_States.Animations;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Status_Effects;
 
-namespace _Scripts.Runtime.Combat.CombatStates.Heal
+namespace _Scripts.Runtime.Combat.Combat_States.Heal
 {
     /// <summary>
     /// Applies healing and queues its reactions for playback after resolution.

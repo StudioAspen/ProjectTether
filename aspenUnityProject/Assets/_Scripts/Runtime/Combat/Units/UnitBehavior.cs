@@ -1,8 +1,8 @@
 using System;
-using _Scripts.Runtime.Combat.CombatStates;
-using _Scripts.Runtime.Combat.CombatStates.Ability;
-using _Scripts.Runtime.Combat.CombatStates.Animations;
-using _Scripts.Runtime.Combat.CombatStates.Move;
+using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Combat_States.Ability;
+using _Scripts.Runtime.Combat.Combat_States.Animations;
+using _Scripts.Runtime.Combat.Combat_States.Move;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
 using Animancer;

@@ -1,7 +1,7 @@
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
 
-namespace _Scripts.Runtime.Combat.CombatStates.Animations
+namespace _Scripts.Runtime.Combat.Combat_States.Animations
 {
     public class PlayUnitDeathPresentationState : PlayUnitPresentationState
     {

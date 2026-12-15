@@ -46,6 +46,7 @@ namespace _Scripts.Runtime.Combat
         [SerializeField, Min(0)] private int _historySize = 25;
         [ShowInInspector, ReadOnly] private List<string> _combatStateStack => CombatManager == null ? new List<string>() : CombatManager.StateStack.Select(state => state.GetType().Name).ToList();
         [ShowInInspector, ReadOnly] private readonly List<string> _combatStateHistory = new();
+        private int _combatStateHistoryCount;
         [ShowInInspector] private string _currentStateName => StateMachine?.CurrentState?.GetType().Name ?? "None";
 
         private void Awake()
@@ -247,7 +248,7 @@ namespace _Scripts.Runtime.Combat
         
         private void TrackDebugCombatStateHistory(State<CombatManager> newState)
         {
-            _combatStateHistory.Insert(0, newState.GetType().Name);
+            _combatStateHistory.Insert(0, $"{++_combatStateHistoryCount}: {newState.GetType().Name}");
             
             _historySize = Mathf.Max(0, _historySize);
             if (_combatStateHistory.Count > _historySize)

@@ -88,7 +88,7 @@ MonoBehaviour:
             Amplitude: 1
             Frequency: 1
         CriticalConfig:
-          VfxPrefab: {fileID: 5551718882146614446, guid: ca5678a67971360408484fc2051d9d2e, type: 3}
+          VfxPrefab: {fileID: 8294947810415399850, guid: 7a16f43b4abbc0846a15aa17f7ba39bd, type: 3}
           CameraShakeImpulseSettings:
             Duration: 0.1
             DecayTime: 0.25
@@ -157,7 +157,7 @@ MonoBehaviour:
   <HealNumberColor>k__BackingField: {r: 0, g: 1, b: 0, a: 1}
   <DamageNumberPrefab>k__BackingField: {fileID: 5913187102082005367, guid: c5db2e77c511b744591d31047eea4318, type: 3}
   <DamageNumberSpawnRadius>k__BackingField: 1
-  <DamageNumberTextSizeRange>k__BackingField: {x: 30, y: 60}
+  <DamageNumberTextSizeRange>k__BackingField: {x: 15, y: 30}
   <DamageRange>k__BackingField: {x: 0, y: 30}
   _damageNumberColors:
     _serializedList:

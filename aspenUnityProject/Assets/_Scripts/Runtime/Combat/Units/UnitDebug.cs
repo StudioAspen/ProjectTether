@@ -15,6 +15,7 @@ namespace _Scripts.Runtime.Combat.Units
         private Unit _unit => _unitBehavior.Unit;
         
         [SerializeField, Required] private TMP_Text _debugText;
+        [SerializeField] private bool _isEnabled = true;
         [SerializeField] private bool _showThreats = false;
 
         private void Awake()
@@ -24,6 +25,12 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void LateUpdate()
         {
+            if (!_isEnabled)
+            {
+                _debugText.text = "";
+                return;
+            }
+            
             if (_unitBehavior == null || _unit == null)
                 return;
 

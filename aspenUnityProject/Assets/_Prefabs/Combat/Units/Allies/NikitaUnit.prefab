@@ -159,6 +159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Units.UnitDebug
   _debugText: {fileID: 2408502274788282233}
+  _isEnabled: 1
   _showThreats: 0
 --- !u!1 &5629198970468517820
 GameObject:

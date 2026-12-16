@@ -356,6 +356,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Units.UnitDebug
   _debugText: {fileID: 3305084890661626818}
+  _isEnabled: 1
   _showThreats: 0
 --- !u!1001 &4331041661490615299
 PrefabInstance:

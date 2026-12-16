@@ -257,7 +257,7 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void OnHealed((int healAmount, IStatusEffectSource source) data)
         {
-            CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(_bodyTransform.position);
+            CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
         }
 
         private void PlayUnitAnimation(UnitActionState state, AnimationState animation)

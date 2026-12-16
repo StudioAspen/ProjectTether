@@ -154,3 +154,37 @@ MonoBehaviour:
     _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
     _autoPopulateEnum: 1
   <HealVfxPrefab>k__BackingField: {fileID: 4003184484861091502, guid: 95dfe552ca1afa847b9edd11294f4a0c, type: 3}
+  <HealNumberColor>k__BackingField: {r: 0, g: 1, b: 0, a: 1}
+  <DamageNumberPrefab>k__BackingField: {fileID: 5913187102082005367, guid: c5db2e77c511b744591d31047eea4318, type: 3}
+  <DamageNumberSpawnRadius>k__BackingField: 1
+  <DamageNumberTextSizeRange>k__BackingField: {x: 30, y: 60}
+  <DamageRange>k__BackingField: {x: 0, y: 30}
+  _damageNumberColors:
+    _serializedList:
+    - Key: 0
+      Value: {r: 0, g: 0, b: 0, a: 1}
+    - Key: 1
+      Value: {r: 1, g: 1, b: 1, a: 1}
+    - Key: 2
+      Value: {r: 0.5754717, g: 0.5754717, b: 0.5754717, a: 1}
+    - Key: 3
+      Value: {r: 1, g: 0, b: 0.14576912, a: 1}
+    - Key: 4
+      Value: {r: 0, g: 0.60875654, b: 1, a: 1}
+    - Key: 5
+      Value: {r: 0.3773585, g: 0.17099251, b: 0, a: 1}
+    - Key: 6
+      Value: {r: 0.47365814, g: 1, b: 0.3443396, a: 1}
+    - Key: 7
+      Value: {r: 1, g: 0.5039347, b: 0, a: 1}
+    _enumKeyNames:
+    - Blunt
+    - Slash
+    - Pierce
+    - Blast
+    - Water
+    - Earth
+    - Wind
+    - Fire
+    _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+    _autoPopulateEnum: 1

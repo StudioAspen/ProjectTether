@@ -24617,6 +24617,7 @@ GameObject:
   - component: {fileID: 2596316820553678972}
   - component: {fileID: 5454460532282959805}
   - component: {fileID: 2252410603677676214}
+  - component: {fileID: 8862197446239963399}
   m_Layer: 0
   m_Name: Explosion_Impact_(Critical)
   m_TagString: Untagged
@@ -29506,3 +29507,18 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &8862197446239963399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9059106918857110611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4f9bfa645000b84da22a73763ae2270, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete_Particle_Children
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

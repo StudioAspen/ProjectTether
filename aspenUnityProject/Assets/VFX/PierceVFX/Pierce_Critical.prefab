@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2763836491372332351}
   - component: {fileID: 3045250606632784910}
   - component: {fileID: 3076897603639678213}
+  - component: {fileID: 7248460604589755275}
   m_Layer: 0
   m_Name: Pierce_Critical
   m_TagString: Untagged
@@ -124,3 +125,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &7248460604589755275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369247083820011893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cace681375b7aa4a8f9ce9ec016344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

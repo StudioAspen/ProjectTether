@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3155555547221614}
   - component: {fileID: 1701883915316975268}
   - component: {fileID: 3789350803083626488}
+  - component: {fileID: 7443355392776950757}
   m_Layer: 0
   m_Name: SlashVFX (Critical)
   m_TagString: Untagged
@@ -118,3 +119,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &7443355392776950757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7385552506424044853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cace681375b7aa4a8f9ce9ec016344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

@@ -14537,6 +14537,7 @@ GameObject:
   - component: {fileID: 4090227039852536732}
   - component: {fileID: 5813069981652274811}
   - component: {fileID: 5548656318043882746}
+  - component: {fileID: 970856897377538011}
   m_Layer: 0
   m_Name: Fire_orb
   m_TagString: Untagged
@@ -19375,6 +19376,21 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &970856897377538011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6768238867287649283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4f9bfa645000b84da22a73763ae2270, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete_Particle_Children
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7581344357666720282
 GameObject:
   m_ObjectHideFlags: 0

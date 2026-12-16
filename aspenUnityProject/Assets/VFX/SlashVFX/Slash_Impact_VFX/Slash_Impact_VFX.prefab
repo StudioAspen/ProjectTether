@@ -9799,6 +9799,7 @@ GameObject:
   - component: {fileID: 1544451014358424632}
   - component: {fileID: 5972721829272674298}
   - component: {fileID: 178097928627492340}
+  - component: {fileID: 6339280160372266259}
   m_Layer: 0
   m_Name: Slash_Impact_VFX
   m_TagString: Untagged
@@ -14685,6 +14686,21 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &6339280160372266259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8105401404486899251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4f9bfa645000b84da22a73763ae2270, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete_Particle_Children
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &7101513768804495567
 PrefabInstance:
   m_ObjectHideFlags: 0

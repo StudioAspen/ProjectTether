@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4833643131254887786}
   - component: {fileID: 2145994083416672301}
   - component: {fileID: 6895409037894858853}
+  - component: {fileID: 1834319188047383845}
   m_Layer: 0
   m_Name: ImpactVFX (Critical)
   m_TagString: Untagged
@@ -118,3 +119,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &1834319188047383845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360018826800840947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cace681375b7aa4a8f9ce9ec016344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

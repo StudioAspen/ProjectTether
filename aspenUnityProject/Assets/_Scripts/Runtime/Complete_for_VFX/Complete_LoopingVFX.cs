@@ -5,9 +5,8 @@ using UnityEngine.VFX;
 using System.Collections;
 
 [RequireComponent(typeof(VisualEffect))]
-public class Complete_LoopingVFX : MonoBehaviour
+public class Complete_LoopingVFX : Vfx
 {
-    public UnityEvent OnComplete;
 
     private VisualEffect visualEffect;
     private bool completionStarted;
@@ -45,6 +44,6 @@ public class Complete_LoopingVFX : MonoBehaviour
 
         Debug.Log(gameObject.name + " Complete!");
 
-        OnComplete?.Invoke();
+        InvokeOnComplete();
     }
 }

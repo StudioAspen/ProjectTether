@@ -4,9 +4,8 @@ using UnityEngine.Events;
 using System.Collections;
 
 [RequireComponent(typeof(ParticleSystem))]
-public class Complete_Particle_Children : MonoBehaviour
+public class Complete_Particle_Children : Vfx
 {
-    public UnityEvent OnComplete;
 
     private ParticleSystem particleSystem;
     private bool completionStarted;
@@ -42,6 +41,6 @@ public class Complete_Particle_Children : MonoBehaviour
 
         Debug.Log(gameObject.name + " Complete!");
 
-        OnComplete?.Invoke();
+        InvokeOnComplete();
     }
 }

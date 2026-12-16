@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7448333348681765673}
   - component: {fileID: 5731460639655727965}
   - component: {fileID: 5141273778379893914}
+  - component: {fileID: 4492961502766983017}
   m_Layer: 0
   m_Name: Earth
   m_TagString: Untagged
@@ -118,3 +119,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &4492961502766983017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2196978148077851717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cace681375b7aa4a8f9ce9ec016344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

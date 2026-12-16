@@ -4,11 +4,10 @@ using UnityEngine.VFX;
 using UnityEngine.Events;
 
 [RequireComponent(typeof(VisualEffect))]
-public class Complete : MonoBehaviour
+public class Complete : Vfx
 {
     private VisualEffect visualEffect;
 
-    public UnityEvent OnComplete;
 
     private static readonly int CompleteEventID =
         Shader.PropertyToID("Complete");
@@ -37,7 +36,7 @@ public class Complete : MonoBehaviour
         {
             Debug.Log(gameObject.name + " Complete!");
 
-            OnComplete?.Invoke();
+            InvokeOnComplete();
         }
     }
 }

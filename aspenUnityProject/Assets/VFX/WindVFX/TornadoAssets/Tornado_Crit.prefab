@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3931291131939824459}
   - component: {fileID: 8452612984021302487}
   - component: {fileID: 6934494275534733946}
+  - component: {fileID: 550487657693726367}
   m_Layer: 0
   m_Name: Tornado_Crit
   m_TagString: Untagged
@@ -133,3 +134,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &550487657693726367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5094143471942675898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cace681375b7aa4a8f9ce9ec016344b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

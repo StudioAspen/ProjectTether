@@ -19383,6 +19383,7 @@ GameObject:
   - component: {fileID: 6920841990300582217}
   - component: {fileID: 5471245962561067826}
   - component: {fileID: 3684794107426797715}
+  - component: {fileID: 4189605159649588822}
   m_Layer: 0
   m_Name: Fire_orb_(Critical)
   m_TagString: Untagged
@@ -24248,3 +24249,18 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &4189605159649588822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7915619517318764791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4f9bfa645000b84da22a73763ae2270, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete_Particle_Children
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

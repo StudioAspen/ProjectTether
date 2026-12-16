@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 9114772911973521319}
   - component: {fileID: 1424874510675096736}
   - component: {fileID: 9029818647962028501}
+  - component: {fileID: 6518660523972918035}
   m_Layer: 0
   m_Name: Selection_VFX
   m_TagString: Untagged
@@ -130,3 +131,18 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &6518660523972918035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7153220647288311551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34452d4a008c0bf40a5ec396cf97d9e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Complete_LoopingVFX
+  OnComplete:
+    m_PersistentCalls:
+      m_Calls: []

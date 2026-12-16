@@ -87,6 +87,7 @@ namespace _Scripts.Runtime.Combat.Units
 
             Unit.OnDamageTaken += OnDamageTaken;
             Unit.OnHealed += OnHealed;
+            Unit.Health.OnDeath += OnDeath;
 
             _subscribedToEvents = true;
         }
@@ -105,6 +106,7 @@ namespace _Scripts.Runtime.Combat.Units
             
             Unit.OnDamageTaken -= OnDamageTaken;
             Unit.OnHealed -= OnHealed;
+            Unit.Health.OnDeath -= OnDeath;
             
             _subscribedToEvents = false;
         }
@@ -253,11 +255,13 @@ namespace _Scripts.Runtime.Combat.Units
         private void OnDamageTaken(ResolvedDamageResult damageResult)
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayDamageImpact(damageResult, _bodyTransform.position, CombatManagerBehavior.CameraImpulseSource);
+            ChangeAnimationState(AnimationState.OnHit, () => ChangeAnimationState(AnimationState.Idle));
         }
 
         private void OnHealed((int healAmount, IStatusEffectSource source) data)
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
+            ChangeAnimationState(AnimationState.OnHeal, () => ChangeAnimationState(AnimationState.Idle));
         }
 
         private void PlayUnitAnimation(UnitActionState state, AnimationState animation)
@@ -270,15 +274,14 @@ namespace _Scripts.Runtime.Combat.Units
             }, onInterruptedAction: complete);
         }
 
-        private void OnDeath(Action onCompleteAction = null)
+        private void OnDeath()
         {
             TileBehavior.FreeUnitFromSpawnPoint(this);
             
             ChangeAnimationState(AnimationState.Death, () =>
             {
                 gameObject.SetActive(false);
-                onCompleteAction?.Invoke();
-            }, onInterruptedAction: onCompleteAction);
+            });
         }
     }
 }

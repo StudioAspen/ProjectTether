@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e874254ae2434582a29a69969fef32, type: 3}
+  m_Name: Impact Presentation Config
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Units.ImpactPrefabsSO
+  _damageVfxPrefabs:
+    _serializedList:
+    - Key: 0
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 3641333080709089226, guid: b8696975e0837894c9d6baaf2999461e, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 1360018826800840947, guid: ab72743da67b99f499f790846a39207d, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 1
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 5692936820241513142, guid: 456fccff4046ecd44b192b16f3ffdebf, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 7385552506424044853, guid: b428f886224b067469b0e04daa278a52, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 2
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 4958157228266280347, guid: eeb2e92c2f99cdd4ebce4005b95fa6d7, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 1369247083820011893, guid: f3371fa6ad6f211449ff5970b4ab7548, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 3
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 7993822840949703766, guid: d1def9a815f67a44590f98078d9a08ee, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 9059106918857110611, guid: fb5627956a0ea9a4790f09429da0fea5, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 4
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 3323387954473017891, guid: 0b912e9003fba894faa88cf964a6fb8a, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 5551718882146614446, guid: ca5678a67971360408484fc2051d9d2e, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 5
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 758621500974991475, guid: ad8070133d80f3a4aaefe0f13a8742b9, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 758621500974991475, guid: ad8070133d80f3a4aaefe0f13a8742b9, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 6
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 2588299508600078656, guid: f7db7cdaa8bb0f5479fd0b13276beaf0, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 8590136919483341112, guid: 7f349aeb46f85824e9b5f35910fd2397, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    - Key: 7
+      Value:
+        RegularConfig:
+          VfxPrefab: {fileID: 4159688856226224676, guid: 2b3d60cda85033c49a29a84e53420c18, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+        CriticalConfig:
+          VfxPrefab: {fileID: 8692237539588739282, guid: 4d3fabecfe74b8048a5b038dcb208fd6, type: 3}
+          CameraShakeImpulseSettings:
+            Duration: 0.1
+            DecayTime: 0.25
+            Amplitude: 1
+            Frequency: 1
+    _enumKeyNames:
+    - Blunt
+    - Slash
+    - Pierce
+    - Blast
+    - Water
+    - Earth
+    - Wind
+    - Fire
+    _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
+    _autoPopulateEnum: 1
+  <HealVfxPrefab>k__BackingField: {fileID: 4003184484861091502, guid: 95dfe552ca1afa847b9edd11294f4a0c, type: 3}

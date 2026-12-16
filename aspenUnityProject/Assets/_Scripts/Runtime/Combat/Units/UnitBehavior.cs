@@ -1,5 +1,6 @@
 using System;
 using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
 using Animancer;
@@ -13,12 +14,14 @@ namespace _Scripts.Runtime.Combat.Units
     public class UnitBehavior : MonoBehaviour
     {
         public Unit Unit { get; private set; }
+        public CombatManagerBehavior CombatManagerBehavior { get; private set; }
         public TileBehavior TileBehavior { get; private set; }
 
         private bool _subscribedToEvents;
         private Action _interruptAnimation;
 
         [SerializeField, Required] private AnimancerComponent _animator;
+        [SerializeField, Required] private Transform _bodyTransform;
 
         private enum AnimationState
         {
@@ -41,9 +44,10 @@ namespace _Scripts.Runtime.Combat.Units
              ReadOnlyKeys = true)]
         private SerializedDictionary<AnimationState, ClipTransition> _animations = new();
 
-        public void Init(Unit unit, TileBehavior tileBehavior)
+        public void Init(Unit unit, CombatManagerBehavior combatManagerBehavior, TileBehavior tileBehavior)
         {
             Unit = unit;
+            CombatManagerBehavior = combatManagerBehavior;
             TileBehavior = tileBehavior;
             
             SubscribeToUnitEvents();
@@ -81,6 +85,9 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnEnd += OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
 
+            Unit.OnDamageTaken += OnDamageTaken;
+            Unit.OnHealed += OnHealed;
+
             _subscribedToEvents = true;
         }
 
@@ -95,6 +102,9 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnStart -= OnTurnStart;
             Unit.OnTurnEnd -= OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
+            
+            Unit.OnDamageTaken -= OnDamageTaken;
+            Unit.OnHealed -= OnHealed;
             
             _subscribedToEvents = false;
         }
@@ -161,7 +171,7 @@ namespace _Scripts.Runtime.Combat.Units
         {
             ChangeAnimationState(AnimationState.Move);
 
-            TileBehavior targetTileBehavior = TileBehavior.CombatManagerBehavior.TileBehaviors[moveState.Tile];
+            TileBehavior targetTileBehavior = CombatManagerBehavior.TileBehaviors[moveState.Tile];
             Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
 
             Vector3 destination = targetTileBehavior.transform.position;
@@ -174,8 +184,8 @@ namespace _Scripts.Runtime.Combat.Units
             TileBehavior.FreeUnitFromSpawnPoint(this);
             TileBehavior = targetTileBehavior;
 
-            float moveDuration = TileBehavior.CombatManagerBehavior.UnitMoveDuration;
-            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+            float moveDuration = CombatManagerBehavior.UnitMoveDuration;
+            float rotateDuration = CombatManagerBehavior.UnitRotateDuration;
 
             transform.DOKill();
             transform.DORotateQuaternion(
@@ -190,10 +200,10 @@ namespace _Scripts.Runtime.Combat.Units
         
         private void RotateTowards(Tile tile)
         {
-            float rotateDuration = TileBehavior.CombatManagerBehavior.UnitRotateDuration;
+            float rotateDuration = CombatManagerBehavior.UnitRotateDuration;
             transform.DOKill();
             transform.DORotateQuaternion(
-                Quaternion.LookRotation(TileBehavior.CombatManagerBehavior.TileBehaviors[tile].transform.position - transform.position, Vector3.up),
+                Quaternion.LookRotation(CombatManagerBehavior.TileBehaviors[tile].transform.position - transform.position, Vector3.up),
                 rotateDuration);
         }
 
@@ -238,6 +248,16 @@ namespace _Scripts.Runtime.Combat.Units
                     execution.CompleteCastPresentation();
                 },
                 onInterruptedAction: execution.CompleteCastPresentation);
+        }
+        
+        private void OnDamageTaken(ResolvedDamageResult damageResult)
+        {
+            CombatManagerBehavior.ImpactPresentationConfig.PlayDamageImpact(damageResult, _bodyTransform.position, CombatManagerBehavior.CameraImpulseSource);
+        }
+
+        private void OnHealed((int healAmount, IStatusEffectSource source) data)
+        {
+            CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(_bodyTransform.position);
         }
 
         private void PlayUnitAnimation(UnitActionState state, AnimationState animation)

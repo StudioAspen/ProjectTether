@@ -5,6 +5,7 @@ using _Scripts.Runtime.Combat.Behavior_States;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Encounter;
 using _Scripts.Runtime.Combat.Global_Config;
+using _Scripts.Runtime.Combat.Presentation;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.Confirmation;
@@ -12,6 +13,7 @@ using _Scripts.Runtime.Managers;
 using _Scripts.Runtime.Persistent_Data;
 using _Scripts.Runtime.State_Machine;
 using Sirenix.OdinInspector;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
@@ -21,6 +23,7 @@ namespace _Scripts.Runtime.Combat
         public CombatManager CombatManager { get; private set; }
         
         [field: SerializeField, Required] public GlobalConfigSO GlobalConfig { get; private set; }
+        [field: SerializeField, Required] public ImpactPresentationConfigSO ImpactPresentationConfig { get; private set; }
         
         public StateMachine<CombatManagerBehavior> StateMachine { get; private set; }
         public AIBehaviorState AIBehaviorState { get; private set; }
@@ -37,6 +40,7 @@ namespace _Scripts.Runtime.Combat
         public IReadOnlyDictionary<Tile, TileBehavior> TileBehaviors => _tileBehaviorsDictionary;
         private Dictionary<Unit, UnitBehavior> _unitBehaviorsDictionary = new();
         public IReadOnlyDictionary<Unit, UnitBehavior> UnitBehaviors => _unitBehaviorsDictionary;
+        [field: SerializeField, Required] public CinemachineImpulseSource CameraImpulseSource { get; private set; }
         
         [field: Header("Config")]
         [field: SerializeField] public float UnitMoveDuration { get; private set; } = 1f;
@@ -142,7 +146,7 @@ namespace _Scripts.Runtime.Combat
                     spawnedUnit.transform.SetParent(tileBehavior.transform);
                     
                     _unitBehaviorsDictionary.Add(unit, spawnedUnit);
-                    spawnedUnit.Init(unit, tileBehavior);
+                    spawnedUnit.Init(unit, this, tileBehavior);
                     tileBehavior.FillUnitSpawnPoint(spawnPoint, spawnedUnit);
                 }
             }

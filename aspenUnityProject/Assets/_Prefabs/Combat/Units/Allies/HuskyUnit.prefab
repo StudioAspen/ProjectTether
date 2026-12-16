@@ -245,6 +245,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.UnitBehavior
   _animator: {fileID: 2137348153899380592}
+  _bodyTransform: {fileID: 4574280770215685831}
   _currentAnimationState: 0
   _animations:
     _serializedList:
@@ -355,6 +356,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Units.UnitDebug
   _debugText: {fileID: 3377024759633963100}
+  _showThreats: 0
 --- !u!1001 &4210855206071008936
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -470,6 +472,11 @@ MonoBehaviour:
 --- !u!4 &4460057878283819331 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7417bbf1b76105f40910e12619133421, type: 3}
+  m_PrefabInstance: {fileID: 4210855206071008936}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4574280770215685831 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 366175167995203695, guid: 7417bbf1b76105f40910e12619133421, type: 3}
   m_PrefabInstance: {fileID: 4210855206071008936}
   m_PrefabAsset: {fileID: 0}
 --- !u!95 &7711679707946140473 stripped

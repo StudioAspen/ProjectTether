@@ -178,7 +178,7 @@ MonoBehaviour:
       data:
         <DisplayName>k__BackingField: Effect
         _type: 0
-        _element: 0
+        _element: 2
     - rid: 7774125868174016729
       type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:

@@ -71,7 +71,7 @@ namespace _Scripts.Runtime.Combat.Units
         /// <summary>
         /// Invoked when healing is applied, with the actual health restored and its source.
         /// </summary>
-        public event Action<(int healAmount, IStatusEffectSource source)> OnHeal = delegate { };
+        public event Action<(int healAmount, IStatusEffectSource source)> OnHealed = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -277,7 +277,7 @@ namespace _Scripts.Runtime.Combat.Units
             
             int actualHeal = Health.Heal(amount);
             
-            OnHeal?.Invoke((actualHeal, source));
+            OnHealed?.Invoke((actualHeal, source));
             CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
         }
 

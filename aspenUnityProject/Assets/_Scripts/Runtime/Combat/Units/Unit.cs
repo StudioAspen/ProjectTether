@@ -58,15 +58,15 @@ namespace _Scripts.Runtime.Combat.Units
 
         /// <summary>
         /// Invoked when the unit's basic attack resolves against another unit.
-        /// Includes calculated damage and hit metadata before clamping to the target's remaining health.
+        /// Includes calculated damage, actual health lost, target, and source.
         /// </summary>
-        public event Action<(DamageResult result, Unit target)> OnBasicAttack = delegate { };
+        public event Action<ResolvedDamageResult> OnBasicAttack = delegate { };
 
         /// <summary>
         /// Invoked when damage is applied to the unit, before death notifications.
         /// Includes actual health lost, hit metadata, and the damage source.
         /// </summary>
-        public event Action<(DamageResult result, IStatusEffectSource source)> OnDamageTaken = delegate { };
+        public event Action<ResolvedDamageResult> OnDamageTaken = delegate { };
 
         /// <summary>
         /// Invoked when healing is applied, with the actual health restored and its source.
@@ -192,8 +192,8 @@ namespace _Scripts.Runtime.Combat.Units
             AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             
-            if (target.TryTakeDamage(damage, this, type, element, out DamageResult result))
-                OnBasicAttack?.Invoke((result, target));
+            if (target.TryTakeDamage(damage, this, type, element, out ResolvedDamageResult result))
+                OnBasicAttack?.Invoke(result);
         }
         
         public bool TryTakeDamage(
@@ -201,7 +201,7 @@ namespace _Scripts.Runtime.Combat.Units
             IStatusEffectSource source, 
             AttackStatType attackStatType, 
             Element element, 
-            out DamageResult result)
+            out ResolvedDamageResult result)
         {
             result = default;
             
@@ -210,40 +210,55 @@ namespace _Scripts.Runtime.Combat.Units
 
             if (rawDamage < 0)
             {
-                result = new DamageResult
+                CalculatedDamageResult calculatedDamageResult = new CalculatedDamageResult()
                 {
                     Damage = Mathf.RoundToInt(rawDamage),
                     Type = attackStatType,
                     Element = element,
                     IsCritical = false
                 };
+                result = new ResolvedDamageResult()
+                {
+                    CalculatedResult = calculatedDamageResult,
+                    AppliedDamage = 0,
+                    Target = this,
+                    Source = source
+                };
 
-                if (result.Damage < 0)
-                    TryHeal(-result.Damage, source);
+                if (calculatedDamageResult.Damage < 0)
+                    TryHeal(-calculatedDamageResult.Damage, source);
                 else
-                    TakeDamage(result, source);
+                    TakeDamage(calculatedDamageResult, source, out result);
 
                 return true;
             }
             
-            result = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
-            TakeDamage(result, source);
+            CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
+            TakeDamage(calculatedResult, source, out result);
             return true;
         }
         
-        public void TakeDamage(DamageResult result, IStatusEffectSource source)
+        public void TakeDamage(CalculatedDamageResult calculatedResult, IStatusEffectSource source, out ResolvedDamageResult resolvedResult)
         {
-            if (result.Damage < 0 || Health.IsDead)
+            ResolvedDamageResult result = new ResolvedDamageResult()
+            {
+                CalculatedResult = calculatedResult,
+                AppliedDamage = 0,
+                Target = this,
+                Source = source
+            };
+            resolvedResult = result;
+            if (calculatedResult.Damage < 0 || Health.IsDead)
                 return;
 
-            Health.TakeDamage(result.Damage, actualDamage =>
+            Health.TakeDamage(calculatedResult.Damage, actualDamage =>
             {
-                DamageResult appliedResult = result;
-                appliedResult.Damage = actualDamage;
+                result.AppliedDamage = actualDamage;
                 
-                OnDamageTaken?.Invoke((appliedResult, source));
-                CombatManager.OnUnitDamaged?.Invoke((source, this, appliedResult));
+                OnDamageTaken?.Invoke(result);
+                CombatManager.OnUnitDamaged?.Invoke(result);
             });
+            resolvedResult = result;
         }
         
         public bool TryHeal(int amount, IStatusEffectSource source)

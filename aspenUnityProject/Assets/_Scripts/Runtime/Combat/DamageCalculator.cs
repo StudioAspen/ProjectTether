@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat
 {
-    public struct DamageResult
+    public struct CalculatedDamageResult
     {
         public int Damage;
         public AttackStatType Type;
@@ -14,9 +14,17 @@ namespace _Scripts.Runtime.Combat
         public bool IsCritical;
     }
 
+    public struct ResolvedDamageResult
+    {
+        public CalculatedDamageResult CalculatedResult;
+        public int AppliedDamage;
+        public Unit Target;
+        public IStatusEffectSource Source;
+    }
+
     public static class DamageCalculator
     {
-        public static DamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
+        public static CalculatedDamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
         {
             GlobalDamageCalculationConstantsSO constants = combatManager.Config.DamageCalculationConstants;
             GlobalAffinityMultipliersSO affinityMultipliers = combatManager.Config.AffinityMultipliers;
@@ -47,7 +55,7 @@ namespace _Scripts.Runtime.Combat
                 affinityMultiplier *
                 randomnessMultiplier;
 
-            DamageResult result = new DamageResult()
+            CalculatedDamageResult result = new CalculatedDamageResult()
             {
                 Damage = Mathf.RoundToInt(finalDamage),
                 Type = attackStatType,

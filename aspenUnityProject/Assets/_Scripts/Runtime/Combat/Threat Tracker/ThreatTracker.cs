@@ -92,15 +92,15 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             return threat;
         }
 
-        private void OnDamageTaken((DamageResult result, IStatusEffectSource source) damage)
+        private void OnDamageTaken(ResolvedDamageResult damage)
         {
-            if (damage.source is not Unit attacker)
+            if (damage.Source is not Unit attacker)
                 return;
 
             if (attacker.Data.Faction == _unit.Data.Faction)
                 return;
 
-            float threat = damage.result.Damage * _globalThreatValues.DamageDealtThreatValue;
+            float threat = damage.AppliedDamage * _globalThreatValues.DamageDealtThreatValue;
             AddDynamicThreat(attacker, threat, attacker);
         }
 

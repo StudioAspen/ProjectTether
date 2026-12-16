@@ -51,9 +51,9 @@ namespace _Scripts.Runtime.Combat.UI
                 Log(loggable.GetLogMessage());
         }
         
-        private void OnUnitDamaged((IStatusEffectSource source, Unit damagedUnit, DamageResult result) damage)
+        private void OnUnitDamaged(ResolvedDamageResult damage)
         {
-            Log($"{damage.damagedUnit.Data.DisplayName} took {damage.result.Damage} damage from {damage.source.GetDisplayName()}");
+            Log($"{damage.Target.Data.DisplayName} took {damage.AppliedDamage} damage from {damage.Source.GetDisplayName()}");
         }
 
         private void OnUnitHealed((IStatusEffectSource source, Unit healedUnit, int healAmount) heal)

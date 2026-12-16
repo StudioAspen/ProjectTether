@@ -31,7 +31,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             RemoveSelfFromOwner();
         }
 
-        private void OnDamageTaken((DamageResult result, IStatusEffectSource source) damage)
+        private void OnDamageTaken(ResolvedDamageResult damage)
         {
             Owner.Suit.RegenerateEnergy(_onHitEnergyRegen);
         }

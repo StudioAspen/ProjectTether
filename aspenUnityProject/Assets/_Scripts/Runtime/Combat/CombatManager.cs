@@ -51,7 +51,7 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Invoked when a unit is damaged, with the source, damaged unit, and actual damage and hit metadata.
         /// </summary>
-        public Action<(IStatusEffectSource source, Unit damagedUnit, DamageResult result)> OnUnitDamaged = delegate { };
+        public Action<ResolvedDamageResult> OnUnitDamaged = delegate { };
         /// <summary>
         /// Invoked when a unit is healed, with the source, healed unit, and actual health restored.
         /// </summary>

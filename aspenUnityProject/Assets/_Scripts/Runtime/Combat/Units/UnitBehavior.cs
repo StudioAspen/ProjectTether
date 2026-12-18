@@ -88,7 +88,6 @@ namespace _Scripts.Runtime.Combat.Units
 
             Unit.OnDamageTaken += OnDamageTaken;
             Unit.OnHealed += OnHealed;
-            Unit.Health.OnDeath += OnDeath;
 
             _subscribedToEvents = true;
         }
@@ -107,38 +106,14 @@ namespace _Scripts.Runtime.Combat.Units
             
             Unit.OnDamageTaken -= OnDamageTaken;
             Unit.OnHealed -= OnHealed;
-            Unit.Health.OnDeath -= OnDeath;
             
             _subscribedToEvents = false;
         }
 
-        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null, Action onInterruptedAction = null)
+        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null)
         {
-            Action interruptPrevious = _interruptAnimation;
-            bool finished = false;
-
-            _interruptAnimation = () =>
-            {
-                if (finished)
-                    return;
-
-                finished = true;
-                onInterruptedAction?.Invoke();
-            };
-
             _currentAnimationState = state;
-            PlayCurrentAnimation(() =>
-            {
-                if (finished)
-                    return;
-
-                finished = true;
-                _interruptAnimation = null;
-                onCompleteAction?.Invoke();
-            });
-
-            // Establish the replacement before releasing work from the previous animation.
-            interruptPrevious?.Invoke();
+            PlayCurrentAnimation(() => onCompleteAction?.Invoke());
         }
 
         private void PlayCurrentAnimation(Action onCompleteAction = null)
@@ -165,6 +140,28 @@ namespace _Scripts.Runtime.Combat.Units
         private void OnTurnEnd()
         {
             ChangeAnimationState(AnimationState.Idle);
+        }
+
+        private void OnCombatStateChanged(State<CombatManager> state)
+        {
+            if (state is not UnitActionState action || !ReferenceEquals(action.Unit, Unit))
+                return;
+
+            if (!action.CanPerform())
+            {
+                Unit.CombatManager.CompleteState(action);
+                return;
+            }
+
+            switch (action)
+            {
+                case UnitMoveState move:
+                    PlayMoveAnimation(move);
+                    break;
+                case ExecuteAbilityState ability:
+                    PlayAbilityCast(ability);
+                    break;
+            }
         }
         
         private void PlayMoveAnimation(UnitMoveState moveState)
@@ -198,61 +195,32 @@ namespace _Scripts.Runtime.Combat.Units
             }).OnKill(() => moveState.CompleteMovePresentation(moveState));
         }
         
-        private void RotateTowards(Tile tile)
+        private void PlayAbilityCast(ExecuteAbilityState abilityState)
         {
-            float rotateDuration = CombatManagerBehavior.UnitRotateDuration;
-            transform.DOKill();
-            transform.DORotateQuaternion(
-                Quaternion.LookRotation(CombatManagerBehavior.TileBehaviors[tile].transform.position - transform.position, Vector3.up),
-                rotateDuration);
-        }
+            if (abilityState.Tile != Unit.Tile)
+                RotateTowards(abilityState.Tile);
 
-        private void OnCombatStateChanged(State<CombatManager> state)
-        {
-            if (state is not UnitActionState action || !ReferenceEquals(action.Unit, Unit))
-                return;
-
-            if (!action.CanPerform())
-            {
-                Unit.CombatManager.CompleteState(action);
-                return;
-            }
-
-            switch (action)
-            {
-                case UnitMoveState move:
-                    PlayMoveAnimation(move);
-                    break;
-                case ExecuteAbilityState ability:
-                    PlayAbilityCast(ability);
-                    break;
-            }
-        }
-        
-        private void PlayAbilityCast(ExecuteAbilityState execution)
-        {
-            if (execution.Tile != Unit.Tile)
-                RotateTowards(execution.Tile);
-
-            AnimationState animation = ReferenceEquals(execution.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
+            AnimationState animation = ReferenceEquals(abilityState.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
                     ? AnimationState.Defend
                     : AnimationState.CastAbility;
 
             ChangeAnimationState(animation,
                 onCompleteAction: () =>
                 {
-                    if (CombatManagerBehavior.TileBehaviors.TryGetValue(execution.Tile,
-                            out TileBehavior targetTileBehavior))
-                    {
-                        AbilityPresentation spawnedAbility = Instantiate(execution.Ability.AbilityPresentationPrefab,
-                            targetTileBehavior.transform.position, Quaternion.identity);
-                        spawnedAbility.Init(execution);
-                    }
-                    
+                    PlayAbilityPresentation(abilityState);
                     ChangeAnimationState(AnimationState.Idle);
-                    execution.CompleteCastPresentation();
-                },
-                onInterruptedAction: execution.CompleteCastPresentation);
+                    abilityState.CompleteCastPresentation();
+                });
+        }
+
+        private void PlayAbilityPresentation(ExecuteAbilityState abilityState)
+        {
+            if (!CombatManagerBehavior.TileBehaviors.TryGetValue(abilityState.Tile,
+                    out TileBehavior targetTileBehavior))
+                return;
+
+            AbilityPresentation spawnedAbility = Instantiate(abilityState.Ability.AbilityPresentationPrefab, targetTileBehavior.transform.position, Quaternion.identity);
+            spawnedAbility.Init(abilityState);
         }
         
         private void OnDamageTaken(ResolvedDamageResult damageResult)
@@ -270,11 +238,19 @@ namespace _Scripts.Runtime.Combat.Units
         private void OnDeath()
         {
             TileBehavior.FreeUnitFromSpawnPoint(this);
-            
             ChangeAnimationState(AnimationState.Death, () =>
             {
                 gameObject.SetActive(false);
             });
+        }
+        
+        private void RotateTowards(Tile tile)
+        {
+            float rotateDuration = CombatManagerBehavior.UnitRotateDuration;
+            transform.DOKill();
+            transform.DORotateQuaternion(
+                Quaternion.LookRotation(CombatManagerBehavior.TileBehaviors[tile].transform.position - transform.position, Vector3.up),
+                rotateDuration);
         }
     }
 }

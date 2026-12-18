@@ -143,7 +143,11 @@ MonoBehaviour:
           - Fire
           _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
           _autoPopulateEnum: 1
-        <InnatePassive>k__BackingField: {fileID: 11400000, guid: adadeaab627a5974ab89c5b02ba6bf53, type: 2}
+        <InnatePassive>k__BackingField:
+          _isAsset: 1
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 11400000, guid: adadeaab627a5974ab89c5b02ba6bf53, type: 2}
         _passives: []
         _abilities: []
     - rid: 7774125951321112657

@@ -153,7 +153,11 @@ MonoBehaviour:
           - Fire
           _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
           _autoPopulateEnum: 1
-        <InnatePassive>k__BackingField: {fileID: 0}
+        <InnatePassive>k__BackingField:
+          _isAsset: 0
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 0}
         _passives: []
         _abilities:
         - _isAsset: 0

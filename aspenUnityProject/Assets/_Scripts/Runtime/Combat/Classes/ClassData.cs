@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat.Classes
         private SerializedDictionary<Element, Affinity> _elementalAffinities = new();
         public IReadOnlyDictionary<Element, Affinity> ElementalAffinities => _elementalAffinities;
 
-        [field: FoldoutGroup("Effects"), SerializeField] public PassiveSO InnatePassive { get; private set; }
+        [field: FoldoutGroup("Effects"), SerializeField] public PassiveReference InnatePassive { get; private set; } = new();
         [FoldoutGroup("Effects"), SerializeField] private List<PassiveReference> _passives = new();
         public IEnumerable<Passive> Passives => _passives.Select(reference => reference.Object);
         [FoldoutGroup("Effects"), SerializeField] private List<AbilityReference> _abilities = new();

@@ -17,6 +17,8 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 7774125868174016617
       type: {class: ClassData, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
@@ -109,7 +111,11 @@ MonoBehaviour:
           - Fire
           _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
           _autoPopulateEnum: 1
-        <InnatePassive>k__BackingField: {fileID: 11400000, guid: 0d8f805291feabd4ba2ded23979522a0, type: 2}
+        <InnatePassive>k__BackingField:
+          _isAsset: 1
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 11400000, guid: 0d8f805291feabd4ba2ded23979522a0, type: 2}
         _passives: []
         _abilities: []
     - rid: 7774125868174016619

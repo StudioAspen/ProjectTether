@@ -184,9 +184,10 @@ namespace _Scripts.Runtime.Combat.Classes
         public void ApplyPassiveEffectsToUnit(Unit unit)
         {
             // Apply innate passive effects
-            if (EquippedClassData.InnatePassive?.Object != null)
+            Passive innatePassive = EquippedClassData.InnatePassive.Object;
+            if (innatePassive != null)
             {
-                foreach (var effect in EquippedClassData.InnatePassive.Object.SelfUnitEffects)
+                foreach (var effect in innatePassive.SelfUnitEffects)
                     _innatePassiveEffectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, unit));
             }
             

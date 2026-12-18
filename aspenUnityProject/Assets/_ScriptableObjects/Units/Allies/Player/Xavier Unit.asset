@@ -42,10 +42,10 @@ MonoBehaviour:
     _enumKeyValues: 000000000100000002000000030000000400000005000000
     _autoPopulateEnum: 1
   <DefaultClassData>k__BackingField:
-    _isAsset: 0
+    _isAsset: 1
     _inlineVersion:
       rid: 7774125868174016635
-    _assetVersion: {fileID: 0}
+    _assetVersion: {fileID: 11400000, guid: da054c1a5133950459a4a1c3cfa8ba44, type: 2}
   references:
     version: 2
     RefIds:

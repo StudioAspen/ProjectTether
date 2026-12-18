@@ -66,11 +66,10 @@ namespace _Scripts.Runtime.Combat.Camera
             {
                 if(_combatManagerBehavior.TileBehaviors.TryGetValue(examination.selectedTile, out TileBehavior tileBehavior))
                     _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
+                return;
             }
-            else
-            {
-                _combatCameraRig.ChangeState(CombatCameraRig.State.BirdsEye);
-            }
+            
+            _combatCameraRig.ChangeState(CombatCameraRig.State.BirdsEye);
         }
         
         private void OnCombatStateChanged(State<CombatManager> state)
@@ -81,41 +80,42 @@ namespace _Scripts.Runtime.Combat.Camera
                 return;
             }
 
+            ObserveExecution(state as ExecuteAbilityState);
+
+            // Casting may finish before this subscriber runs, or while the camera is disabled.
+            if (_observedExecution != null && _observedExecution.HasCompletedCastPresentation)
+            {
+                OnAbilityCastCompleted();
+                return;
+            }
+
             if (state is UnitActionState action)
             {
                 if(_combatManagerBehavior.UnitBehaviors.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
                     _combatCameraRig.ChangeState(CombatCameraRig.State.FollowUnit, unitBehavior.transform);
             }
-
-            ObserveExecution(state as ExecuteAbilityState);
         }
 
         private void ObserveExecution(ExecuteAbilityState execution)
         {
-            if (!ReferenceEquals(_observedExecution, execution))
-            {
-                if (_observedExecution != null)
-                    _observedExecution.OnResolving -= OnAbilityResolving;
-
-                _observedExecution = execution;
-
-                if (_observedExecution != null)
-                    _observedExecution.OnResolving += OnAbilityResolving;
-            }
-
-            // Animation playback can finish before this presenter receives the state notification.
-            if (execution != null && execution.HasStartedResolving)
-                OnAbilityResolving(execution);
-        }
-
-        private void OnAbilityResolving(ExecuteAbilityState execution)
-        {
-            if (!ReferenceEquals(_observedExecution, execution) ||
-                _combatManager.IsStopped ||
-                execution.State == ExecuteAbilityState.ExecutionState.Cancelled)
+            if (ReferenceEquals(_observedExecution, execution))
                 return;
 
-            if (_combatManagerBehavior.TileBehaviors.TryGetValue(execution.Tile, out TileBehavior tileBehavior))
+            if (_observedExecution != null)
+                _observedExecution.OnCastCompleted -= OnAbilityCastCompleted;
+
+            _observedExecution = execution;
+
+            if (_observedExecution != null)
+                _observedExecution.OnCastCompleted += OnAbilityCastCompleted;
+        }
+
+        private void OnAbilityCastCompleted()
+        {
+            if (_observedExecution == null || !_observedExecution.HasCompletedCastPresentation)
+                return;
+
+            if(_combatManagerBehavior.TileBehaviors.TryGetValue(_observedExecution.Tile, out TileBehavior tileBehavior))
                 _combatCameraRig.ChangeState(CombatCameraRig.State.Tile, tileBehavior.transform);
         }
     }

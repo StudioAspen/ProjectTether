@@ -31,6 +31,7 @@ namespace _Scripts.Runtime.Combat.Global_Config
         
         [field: Header("Fallbacks")]
         [field: SerializeField, Required] public EncounterDataSO FallbackEncounterData { get; private set; }
+        [field: SerializeField, Required] public AbilityAssetSO DefaultBasicAttackAbility { get; private set; }
         [field: SerializeField, Required] public AbilityAssetSO DefaultDefendAbility { get; private set; }
     }
 }

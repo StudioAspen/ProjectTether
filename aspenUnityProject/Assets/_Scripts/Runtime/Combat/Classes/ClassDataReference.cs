@@ -12,7 +12,7 @@ namespace _Scripts.Runtime.Combat.Classes
 #if UNITY_EDITOR
         protected override void OnInlineVersionChanged(ClassData inlineVersion, InspectorProperty property)
         {
-            inlineVersion?.InitializeDefendAbility(property);
+            inlineVersion?.InitializeDefaultAbilities(property);
         }
 #endif
 

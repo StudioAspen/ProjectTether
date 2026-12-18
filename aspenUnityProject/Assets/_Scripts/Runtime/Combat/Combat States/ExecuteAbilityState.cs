@@ -1,32 +1,23 @@
 using System;
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.UI;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
+using _Scripts.Runtime.Utilities;
 
 namespace _Scripts.Runtime.Combat.Combat_States
 {
     public class ExecuteAbilityState : UnitActionState, ICombatLoggable
     {
-        public enum ExecutionState
-        {
-            Created,
-            Casting,
-            Resolving,
-            Completed,
-            Cancelled
-        }
-        
         public readonly Tile Tile;
-        public readonly Classes.Ability Ability;
+        public readonly Ability Ability;
 
-        public ExecutionState State { get; private set; } = ExecutionState.Created;
-
-        public bool HasStartedResolving { get; private set; }
+        public bool HasCompletedCastPresentation { get; private set; }
         
-        public event Action<ExecuteAbilityState> OnResolving = delegate { };
+        public event Action OnCastCompleted = delegate { };
         
-        public ExecuteAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, Classes.Ability ability) : base(stateMachine, context, unit)
+        public ExecuteAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, Ability ability) : base(stateMachine, context, unit)
         {
             Tile = tile;
             Ability = ability;
@@ -34,52 +25,49 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            _context.UpdateBattleResult();
-
-            if (_context.IsStopped)
-                return;
-
-            if (!Classes.Ability.TryCommit(Unit, Tile, Ability))
+            if (!Ability.TryConsumeEnergy(Unit, Tile, Ability))
             {
-                State = ExecutionState.Completed;
                 Complete();
                 return;
             }
-
-            State = ExecutionState.Casting;
+            
+            Unit.NotifyAbilityStartedCasting(this);
         }
 
         public override bool CanPerform()
         {
-            return State == ExecutionState.Casting;
+            return Ability.CanCastAbility(Unit, Tile, Ability);
         }
 
+        public void ResolveImpact(int index)
+        {
+            if (!Ability.UsesImpacts)
+                return;
+
+            if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
+                return;
+            
+            effectsGroup.ApplyEffectsGroup(Unit, Tile);
+        }
+        
         public void CompleteCastPresentation()
         {
-            if (_context.IsStopped || State != ExecutionState.Casting)
+            if (HasCompletedCastPresentation)
                 return;
 
-            State = ExecutionState.Resolving;
-            HasStartedResolving = true;
-            
-            OnResolving?.Invoke(this);
+            HasCompletedCastPresentation = true;
+            OnCastCompleted?.Invoke();
+        }
 
-            if (_context.IsStopped || State != ExecutionState.Resolving)
-                return;
-            
-            Classes.Ability.ApplyCommittedEffects(Unit, Tile, Ability);
-            
-            if (_context.IsStopped || State != ExecutionState.Resolving)
-                return;
-
-            State = ExecutionState.Completed;
+        public void CompleteAbilityPresentation()
+        {
+            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile);
             Complete();
         }
 
         public override void Exit()
         {
-            if (State != ExecutionState.Completed)
-                State = ExecutionState.Cancelled;
+            OnCastCompleted = null;
         }
         
         public string GetLogMessage()

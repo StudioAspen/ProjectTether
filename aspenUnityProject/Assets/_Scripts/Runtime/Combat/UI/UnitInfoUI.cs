@@ -1,4 +1,5 @@
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -30,6 +31,22 @@ namespace _Scripts.Runtime.Combat.UI
                 _debugText.text += $"{stat} = {_unit.Stats[stat].GetIntValue()}\n";
 
             _debugText.text += $"Turns until: {(_unit.CombatManager.CurrentTurnUnit == _unit ? "Current" : _unit.CombatManager.TurnQueue.GetTurnsUntilUnit(_unit))}\n";
+
+            _debugText.text += "Status Effects:\n";
+            if (_unit.StatusEffects.Effects.Count == 0)
+                _debugText.text += "None";
+            else
+            {
+                for (int i = 0; i < _unit.StatusEffects.Effects.Count; i++)
+                {
+                    StatusEffect<Unit> statusEffect = _unit.StatusEffects.Effects[i];
+                    _debugText.text += statusEffect.DisplayName;
+                    if (statusEffect.StackCount > 1)
+                        _debugText.text += $" x{statusEffect.StackCount}";
+                    if (i != _unit.StatusEffects.Effects.Count - 1)
+                        _debugText.text += ", ";
+                }
+            }
         }
     }
 }

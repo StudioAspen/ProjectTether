@@ -46,6 +46,21 @@ namespace _Scripts.Runtime.Utilities
         {
         }
 
+        [Button("Extract Into Inline", ButtonSizes.Medium, DisplayParameters = false), ShowIf("_isAsset")]
+        [EnableIf("@_assetVersion != null && _assetVersion.Object != null")]
+        private void ExtractIntoInline(InspectorProperty property)
+        {
+            if (!_isAsset || _assetVersion == null || _assetVersion.Object == null)
+                return;
+
+            T inlineVersion = (T)Sirenix.Serialization.SerializationUtility.CreateCopy(_assetVersion.Object);
+            property.RecordForUndo("Extract Into Inline", true);
+            _inlineVersion = inlineVersion;
+            _isAsset = false;
+            NotifyInlineVersionChanged(property);
+            MarkOwnersDirty(property);
+        }
+
         [Button("Convert to Asset", ButtonSizes.Medium, DisplayParameters = false), ShowIf("@!_isAsset")]
         [EnableIf("@_inlineVersion != null")]
         private void ConvertToAsset(InspectorProperty property)
@@ -115,15 +130,7 @@ namespace _Scripts.Runtime.Utilities
                 _assetVersion = asset;
                 _isAsset = true;
 
-                foreach (object target in property.Tree.WeakTargets)
-                {
-                    if (target is UnityEngine.Object owner)
-                    {
-                        EditorUtility.SetDirty(owner);
-                        if (PrefabUtility.IsPartOfPrefabInstance(owner))
-                            PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
-                    }
-                }
+                MarkOwnersDirty(property);
 
                 EditorGUIUtility.PingObject(asset);
             }
@@ -131,6 +138,19 @@ namespace _Scripts.Runtime.Utilities
             {
                 if (!AssetDatabase.Contains(asset))
                     UnityEngine.Object.DestroyImmediate(asset);
+            }
+        }
+
+        private static void MarkOwnersDirty(InspectorProperty property)
+        {
+            foreach (object target in property.Tree.WeakTargets)
+            {
+                if (target is UnityEngine.Object owner)
+                {
+                    EditorUtility.SetDirty(owner);
+                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+                }
             }
         }
 #endif

@@ -1,5 +1,6 @@
 using System;
 using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Presentation;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.State_Machine;
 using _Scripts.Runtime.Combat.Tiles;
@@ -111,8 +112,7 @@ namespace _Scripts.Runtime.Combat.Units
             _subscribedToEvents = false;
         }
 
-        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null,
-            Action onInterruptedAction = null)
+        private void ChangeAnimationState(AnimationState state, Action onCompleteAction = null, Action onInterruptedAction = null)
         {
             Action interruptPrevious = _interruptAnimation;
             bool finished = false;
@@ -143,9 +143,7 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void PlayCurrentAnimation(Action onCompleteAction = null)
         {
-            if (!isActiveAndEnabled || _animator == null ||
-                !_animations.TryGetValue(_currentAnimationState, out ClipTransition clip) ||
-                clip == null || clip.Clip == null)
+            if (!_animations.TryGetValue(_currentAnimationState, out ClipTransition clip))
             {
                 Debug.LogWarning($"Animation for {_currentAnimationState} is missing on {name}, skipping animation", this);
                 onCompleteAction?.Invoke();
@@ -243,9 +241,14 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(animation,
                 onCompleteAction: () =>
                 {
-                    if (execution.State != ExecuteAbilityState.ExecutionState.Casting)
-                        return;
-
+                    if (CombatManagerBehavior.TileBehaviors.TryGetValue(execution.Tile,
+                            out TileBehavior targetTileBehavior))
+                    {
+                        AbilityPresentation spawnedAbility = Instantiate(execution.Ability.AbilityPresentationPrefab,
+                            targetTileBehavior.transform.position, Quaternion.identity);
+                        spawnedAbility.Init(execution);
+                    }
+                    
                     ChangeAnimationState(AnimationState.Idle);
                     execution.CompleteCastPresentation();
                 },
@@ -262,16 +265,6 @@ namespace _Scripts.Runtime.Combat.Units
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
             ChangeAnimationState(AnimationState.OnHeal, () => ChangeAnimationState(AnimationState.Idle));
-        }
-
-        private void PlayUnitAnimation(UnitActionState state, AnimationState animation)
-        {
-            Action complete = () => Unit.CombatManager.CompleteState(state);
-            ChangeAnimationState(animation, () =>
-            {
-                ChangeAnimationState(AnimationState.Idle);
-                complete.Invoke();
-            }, onInterruptedAction: complete);
         }
 
         private void OnDeath()

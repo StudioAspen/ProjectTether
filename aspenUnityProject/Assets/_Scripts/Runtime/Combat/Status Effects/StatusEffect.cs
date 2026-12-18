@@ -14,7 +14,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         public int StackCount { get; protected set; } = 1;
         
         [field: FoldoutGroup("Display")]
-        [field: SerializeField] public string DisplayName { get; private set; } = "Effect";
+        [field: SerializeField] public string DisplayName { get; private protected set; } = "Effect";
         
         public T GetRuntimeInstance<T>() where T : StatusEffect<TOwner>
         {
@@ -44,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// Customizes reapplication to an existing instance. Override without calling
         /// base to refresh or replace settings instead of increasing the stack count.
         /// </summary>
-        protected virtual void OnStack(StatusEffect<TOwner> effect, IStatusEffectSource source)
+        private protected virtual void OnStack(StatusEffect<TOwner> effect, IStatusEffectSource source)
         {
             StackCount++;
         }

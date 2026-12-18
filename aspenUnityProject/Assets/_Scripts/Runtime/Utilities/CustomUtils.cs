@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Utilities
@@ -54,5 +55,17 @@ namespace _Scripts.Runtime.Utilities
         /// Vector3.z = z does not work as expected in Unity, so this is a workaround.
         /// </summary>
         public static void SetZ(this ref Vector3 vector, float z) => vector = vector.WithZ(z);
+        
+        public static bool TryGet<T>(this IReadOnlyList<T> list, int index, out T value)
+        {
+            if (index >= 0 && index < list.Count)
+            {
+                value = list[index];
+                return true;
+            }
+
+            value = default!;
+            return false;
+        }
     }
 }

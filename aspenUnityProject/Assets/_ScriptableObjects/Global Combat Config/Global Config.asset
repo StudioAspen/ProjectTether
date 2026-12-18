@@ -19,5 +19,6 @@ MonoBehaviour:
   <ThreatValues>k__BackingField: {fileID: 11400000, guid: 3aec04e5099c3f84b9ae10a3ac6fc6e7, type: 2}
   <SuitConstants>k__BackingField: {fileID: 11400000, guid: 710612d04ba388340bb133cac072b3a6, type: 2}
   <PredictedTurnsPerUnit>k__BackingField: 10
-  <FallbackEncounterData>k__BackingField: {fileID: 11400000, guid: 8b825dfc6b066de469e6dd6868081d69, type: 2}
+  <FallbackEncounterData>k__BackingField: {fileID: 11400000, guid: 495f30770bcb0dd4ea0f1235d990a457, type: 2}
+  <DefaultBasicAttackAbility>k__BackingField: {fileID: 11400000, guid: 4fb21e3e777f40639c79a2727ad750f2, type: 2}
   <DefaultDefendAbility>k__BackingField: {fileID: 11400000, guid: 92f504f916672974baf68cf0635b20ef, type: 2}

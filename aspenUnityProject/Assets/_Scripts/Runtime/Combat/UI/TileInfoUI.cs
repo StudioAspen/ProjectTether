@@ -37,6 +37,8 @@ namespace _Scripts.Runtime.Combat.UI
                 {
                     StatusEffect<Tile> statusEffect = _tile.StatusEffects.Effects[i];
                     DebugText.text += statusEffect.DisplayName;
+                    if (statusEffect.StackCount > 1)
+                        DebugText.text += $" x{statusEffect.StackCount}";
                     if(i !=  _tile.StatusEffects.Effects.Count - 1)
                         DebugText.text += ", ";
                 }   

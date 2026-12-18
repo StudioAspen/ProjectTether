@@ -31,7 +31,7 @@ MonoBehaviour:
     - Key: 4
       Value: 10
     - Key: 5
-      Value: 20
+      Value: 10
     _enumKeyNames:
     - HP
     - STR
@@ -42,10 +42,10 @@ MonoBehaviour:
     _enumKeyValues: 000000000100000002000000030000000400000005000000
     _autoPopulateEnum: 1
   <DefaultClassData>k__BackingField:
-    _isAsset: 0
+    _isAsset: 1
     _inlineVersion:
       rid: 7774125868174016626
-    _assetVersion: {fileID: 0}
+    _assetVersion: {fileID: 11400000, guid: d766fc324440fe94db2eba9d253d2824, type: 2}
   references:
     version: 2
     RefIds:

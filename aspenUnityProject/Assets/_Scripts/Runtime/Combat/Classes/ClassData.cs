@@ -20,7 +20,7 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: FoldoutGroup("Display"), SerializeField] public string DisplayName { get; private set; } = "Unnamed Class";
 
         [field: FoldoutGroup("Basic Attack"), SerializeField]
-        public AbilityReference BasicAttackAbility { get; private set; } = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+        public AbilityReference BasicAttackAbility { get; private set; }
         
         [field: FoldoutGroup("Movement"), SerializeReference] public TileTargetingStrategy MoveTargetingStrategy { get; private set; } = new MovableRangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.SameFactionAndNeutral, 1);
         [field: FoldoutGroup("Defend"), SerializeField]
@@ -63,32 +63,42 @@ namespace _Scripts.Runtime.Combat.Classes
 
 #if UNITY_EDITOR
         [OnInspectorInit]
-        internal void InitializeDefendAbility(InspectorProperty property)
+        internal void InitializeDefaultAbilities(InspectorProperty property)
         {
-            if ((DefendAbility != null && DefendAbility.HasValue) ||
-                !TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility))
-                return;
+            if ((BasicAttackAbility == null || !BasicAttackAbility.HasValue) &&
+                TryGetDefaultAbility(basicAttack: true, out AbilityAssetSO defaultBasicAttack))
+            {
+                property.RecordForUndo("Initialize Basic Attack Ability", true);
+                BasicAttackAbility = new AbilityReference(defaultBasicAttack);
+                MarkOwnersDirty(property);
+            }
 
-            property.RecordForUndo("Initialize Defend Ability", true);
-            DefendAbility = new AbilityReference(defaultAbility);
-            MarkOwnersDirty(property);
+            if ((DefendAbility == null || !DefendAbility.HasValue) &&
+                TryGetDefaultAbility(basicAttack: false, out AbilityAssetSO defaultDefend))
+            {
+                property.RecordForUndo("Initialize Defend Ability", true);
+                DefendAbility = new AbilityReference(defaultDefend);
+                MarkOwnersDirty(property);
+            }
         }
 
-        private static bool TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility)
+        private static bool TryGetDefaultAbility(bool basicAttack, out AbilityAssetSO defaultAbility)
         {
             defaultAbility = null;
+            string abilityName = basicAttack ? "basic attack" : "defend";
             string[] configGuids = AssetDatabase.FindAssets("t:GlobalConfigSO");
             if (configGuids.Length != 1)
             {
-                Debug.LogWarning("Cannot assign the default defend ability: exactly one GlobalConfigSO asset is required.");
+                Debug.LogWarning($"Cannot assign the default {abilityName} ability: exactly one GlobalConfigSO asset is required.");
                 return false;
             }
 
             GlobalConfigSO config = AssetDatabase.LoadAssetAtPath<GlobalConfigSO>(AssetDatabase.GUIDToAssetPath(configGuids[0]));
-            defaultAbility = config.DefaultDefendAbility;
+            defaultAbility = basicAttack ? config.DefaultBasicAttackAbility : config.DefaultDefendAbility;
             if (defaultAbility == null)
             {
-                Debug.LogWarning("Assign Default Defend Ability on the GlobalConfigSO asset before creating or resetting classes.", config);
+                string fieldName = basicAttack ? "Default Basic Attack Ability" : "Default Defend Ability";
+                Debug.LogWarning($"Assign {fieldName} on the GlobalConfigSO asset before creating or resetting classes.", config);
                 return false;
             }
 
@@ -112,21 +122,16 @@ namespace _Scripts.Runtime.Combat.Classes
         private void ResetBasicAttackAbility(InspectorProperty property)
         {
             if (!EditorUtility.DisplayDialog("Reset Basic Attack",
-                    "Do you want to set the Basic Attack Ability back to the default?", "Yes", "No"))
+                    "Do you want to set the Basic Attack Ability back to the global default asset?", "Yes", "No"))
+                return;
+
+            if (!TryGetDefaultAbility(basicAttack: true, out AbilityAssetSO defaultAbility))
                 return;
 
             property.RecordForUndo("Reset Basic Attack Ability", true);
-            BasicAttackAbility = new AbilityReference(Ability.GetDefaultBasicAttackAbility());
+            BasicAttackAbility = new AbilityReference(defaultAbility);
 
-            foreach (object target in property.Tree.WeakTargets)
-            {
-                if (target is UnityEngine.Object owner)
-                {
-                    EditorUtility.SetDirty(owner);
-                    if (PrefabUtility.IsPartOfPrefabInstance(owner))
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
-                }
-            }
+            MarkOwnersDirty(property);
         }
 
         [FoldoutGroup("Defend"), Button("Reset", ButtonSizes.Medium, DisplayParameters = false), PropertyOrder(100)]
@@ -136,7 +141,7 @@ namespace _Scripts.Runtime.Combat.Classes
                     "Do you want to set the Defend Ability back to the global default asset?", "Yes", "No"))
                 return;
 
-            if (!TryGetDefaultDefendAbility(out AbilityAssetSO defaultAbility))
+            if (!TryGetDefaultAbility(basicAttack: false, out AbilityAssetSO defaultAbility))
                 return;
 
             property.RecordForUndo("Reset Defend Ability", true);

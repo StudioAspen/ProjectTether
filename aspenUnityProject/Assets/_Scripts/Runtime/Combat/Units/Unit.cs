@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
@@ -20,6 +21,7 @@ namespace _Scripts.Runtime.Combat.Units
         public IReadOnlyDictionary<Stat, BuffableFloat> Stats => _stats;
         
         public Health Health { get; private set; }
+        public readonly BuffableFloat IncomingDamageMultiplier = new(1f);
         
         public StatusEffectContainer<Unit> StatusEffects { get; private set; }
         
@@ -61,6 +63,8 @@ namespace _Scripts.Runtime.Combat.Units
         /// Includes calculated damage, actual health lost, target, and source.
         /// </summary>
         public event Action<ResolvedDamageResult> OnBasicAttack = delegate { };
+        
+        public event Action<ExecuteAbilityState> OnAbilityStartedCasting = delegate { };
 
         /// <summary>
         /// Invoked when damage is applied to the unit, before death notifications.
@@ -234,6 +238,7 @@ namespace _Scripts.Runtime.Combat.Units
             }
             
             CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
+            calculatedResult.Damage = Mathf.Max(0, Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue()));
             TakeDamage(calculatedResult, source, out result);
             return true;
         }
@@ -279,6 +284,11 @@ namespace _Scripts.Runtime.Combat.Units
             
             OnHealed?.Invoke((actualHeal, source));
             CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
+        }
+
+        public void NotifyAbilityStartedCasting(ExecuteAbilityState abilityState)
+        {
+            OnAbilityStartedCasting?.Invoke(abilityState);
         }
 
         public string GetDisplayName()

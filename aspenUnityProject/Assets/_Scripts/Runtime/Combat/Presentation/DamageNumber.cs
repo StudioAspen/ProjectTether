@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.Presentation
             _text.fontSize = textSize;
             
             Sequence sequence = DOTween.Sequence();
-            sequence.Append(_text.transform.DOMoveY(_yTravelDistance, _yTravelDuration).SetEase(_yTravelEase));
+            sequence.Append(_text.transform.DOMoveY(_text.transform.localPosition.y + _yTravelDistance, _yTravelDuration).SetEase(_yTravelEase));
             sequence.Append(_text.DOFade(0f, _fadeDuration).SetEase(_fadeEase));
 
             sequence.OnComplete(() =>

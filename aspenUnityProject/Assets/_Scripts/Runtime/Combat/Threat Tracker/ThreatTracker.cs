@@ -104,9 +104,9 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             AddDynamicThreat(attacker, threat, attacker);
         }
 
-        private void OnUnitHealed((IStatusEffectSource source, Unit healedUnit, int healAmount) heal)
+        private void OnUnitHealed((CombatCause cause, Unit healedUnit, int healAmount) heal)
         {
-            if (heal.source is not Unit healer)
+            if (heal.cause.Source is not Unit healer)
                 return;
             
             if (healer.Data.Faction == _unit.Data.Faction)

@@ -81,7 +81,7 @@ namespace _Scripts.Runtime.Combat.Units
         /// <summary>
         /// Invoked when healing is applied, with the actual health restored and its source.
         /// </summary>
-        public event Action<(int healAmount, IStatusEffectSource source)> OnHealed = delegate { };
+        public event Action<(int healAmount, CombatCause cause)> OnHealed = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -193,31 +193,25 @@ namespace _Scripts.Runtime.Combat.Units
             CanMove = isEnabled;
         }
         
-        public void PerformBasicAttack(Unit target, AttackStatType type, Element element)
+        public void PerformBasicAttack(Unit target, AttackStatType type, Element element, CombatCause cause)
         {
             AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             
-            if (target.TryTakeDamage(damage, this, type, element, out ResolvedDamageResult result))
+            if (target.TryTakeDamage(damage, cause, type, element, out ResolvedDamageResult result)) 
                 OnBasicAttack?.Invoke(result);
         }
         
         public bool TryTakeDamage(
             float rawDamage, 
-            IStatusEffectSource source, 
+            CombatCause cause, 
             AttackStatType attackStatType, 
             Element element, 
             out ResolvedDamageResult result)
         {
             CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
             calculatedResult.Damage = Mathf.Max(0, Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue()));
-            result = new ResolvedDamageResult()
-            {
-                CalculatedResult = calculatedResult,
-                AppliedDamage = 0,
-                Target = this,
-                Source = source
-            };
+            result = new ResolvedDamageResult(this, cause, calculatedResult);
 
             if (Health.IsDead)
             {
@@ -233,23 +227,17 @@ namespace _Scripts.Runtime.Combat.Units
 
             if (calculatedResult.Damage < 0)
             {
-                TryHeal(-calculatedResult.Damage, source);
+                TryHeal(-calculatedResult.Damage, cause);
                 return true;
             }
             
-            TakeDamage(calculatedResult, source, out result);
+            TakeDamage(calculatedResult, cause, out result);
             return true;
         }
         
-        public void TakeDamage(CalculatedDamageResult calculatedResult, IStatusEffectSource source, out ResolvedDamageResult resolvedResult)
+        public void TakeDamage(CalculatedDamageResult calculatedResult, CombatCause cause, out ResolvedDamageResult resolvedResult)
         {
-            ResolvedDamageResult result = new ResolvedDamageResult()
-            {
-                CalculatedResult = calculatedResult,
-                AppliedDamage = 0,
-                Target = this,
-                Source = source
-            };
+            ResolvedDamageResult result = new ResolvedDamageResult(this, cause, calculatedResult);
             resolvedResult = result;
             if (calculatedResult.Damage < 0 || Health.IsDead)
                 return;
@@ -265,24 +253,24 @@ namespace _Scripts.Runtime.Combat.Units
             resolvedResult = result;
         }
         
-        public bool TryHeal(int amount, IStatusEffectSource source)
+        public bool TryHeal(int amount, CombatCause cause)
         {
             if (Health.IsDead || amount < 0 || CombatManager.IsStopped)
                 return false;
 
-            Heal(amount, source);
+            Heal(amount, cause);
             return true;
         }
         
-        public void Heal(int amount, IStatusEffectSource source)
+        public void Heal(int amount, CombatCause cause)
         {
             if (Health.IsDead || amount < 0)
                 return;
             
             int actualHeal = Health.Heal(amount);
             
-            OnHealed?.Invoke((actualHeal, source));
-            CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
+            OnHealed?.Invoke((actualHeal, cause));
+            CombatManager.OnUnitHealed?.Invoke((cause, this, actualHeal));
         }
         
         private void OnDeath()

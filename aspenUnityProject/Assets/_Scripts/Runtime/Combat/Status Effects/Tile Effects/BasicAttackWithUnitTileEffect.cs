@@ -13,12 +13,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
         
         private protected override void Execute()
         {
-            if (Source is not Unit attacker)
+            if (Cause.Source is not Unit attacker)
                 return;
             
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit target in targets)
-                attacker.PerformBasicAttack(target, _type, _element);
+                attacker.PerformBasicAttack(target, _type, _element, Cause);
         }
     }
 }

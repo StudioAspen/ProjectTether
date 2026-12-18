@@ -12,7 +12,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
         {
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit target in targets)
-                target.StatusEffects.ApplyStatusEffect(new StunEffect(), Source);
+                target.StatusEffects.ApplyStatusEffect(new StunEffect(), Cause);
         }
     }
 }

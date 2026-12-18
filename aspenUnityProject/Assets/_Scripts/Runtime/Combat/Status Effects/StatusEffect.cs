@@ -7,7 +7,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
     public abstract class StatusEffect<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
         public TOwner Owner { get; private set; }
-        public IStatusEffectSource Source { get; private set; }
+        public CombatCause Cause { get; private set; }
 
         public abstract bool AllowMultiple { get; }
         public virtual bool IsStackable => !AllowMultiple;
@@ -23,10 +23,10 @@ namespace _Scripts.Runtime.Combat.Status_Effects
             return instance;
         }
         
-        public void Init(TOwner owner, IStatusEffectSource source)
+        public void Init(TOwner owner, CombatCause cause)
         {
             Owner = owner;
-            Source = source;
+            Cause = cause;
             
             OnInit();
             OnApply();
@@ -34,17 +34,17 @@ namespace _Scripts.Runtime.Combat.Status_Effects
 
         private protected virtual void OnInit() { }
 
-        internal void StackWith(StatusEffect<TOwner> effect, IStatusEffectSource source)
+        internal void StackWith(StatusEffect<TOwner> effect, CombatCause cause)
         {
-            Source = source;
-            OnStack(effect, source);
+            Cause = cause;
+            OnStack(effect, cause);
         }
 
         /// <summary>
         /// Customizes reapplication to an existing instance. Override without calling
         /// base to refresh or replace settings instead of increasing the stack count.
         /// </summary>
-        private protected virtual void OnStack(StatusEffect<TOwner> effect, IStatusEffectSource source)
+        private protected virtual void OnStack(StatusEffect<TOwner> effect, CombatCause cause)
         {
             StackCount++;
         }

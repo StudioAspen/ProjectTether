@@ -14,12 +14,25 @@ namespace _Scripts.Runtime.Combat
         public bool IsCritical;
     }
 
-    public struct ResolvedDamageResult
+    public sealed class ResolvedDamageResult
     {
         public CalculatedDamageResult CalculatedResult;
         public int AppliedDamage;
-        public Unit Target;
-        public IStatusEffectSource Source;
+
+        public Unit Target { get; }
+        public CombatCause Cause { get; }
+
+        public IStatusEffectSource Source => Cause.Source;
+
+        public ResolvedDamageResult(
+            Unit target,
+            CombatCause cause,
+            CalculatedDamageResult calculatedResult)
+        {
+            Target = target;
+            Cause = cause;
+            CalculatedResult = calculatedResult;
+        }
     }
 
     public static class DamageCalculator

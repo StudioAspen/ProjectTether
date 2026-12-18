@@ -23,12 +23,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         
         private void OnBasicAttack(ResolvedDamageResult result)
         {
-            ApplyHunt(result.Target);
-        }
-        
-        private void ApplyHunt(Unit target)
-        {
-            target.StatusEffects.ApplyStatusEffect(_huntEffect, Owner);
+            result.Target.StatusEffects.ApplyStatusEffect(_huntEffect, result.Cause);
         }
     }
 }

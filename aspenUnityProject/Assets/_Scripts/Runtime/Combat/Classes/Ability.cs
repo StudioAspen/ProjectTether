@@ -38,13 +38,13 @@ namespace _Scripts.Runtime.Combat.Classes
                 _selfUnitEffects.AddRange(selfUnitEffectReferences);
             }
             
-            public void ApplyEffectsGroup(Unit caster, Tile targetTile)
+            public void ApplyEffectsGroup(Unit caster, Tile targetTile, CombatCause cause)
             {
                 foreach (var effect in TileEffects)
-                    targetTile.StatusEffects.ApplyStatusEffect(effect, caster);
+                    targetTile.StatusEffects.ApplyStatusEffect(effect, cause);
 
                 foreach (var effect in SelfUnitEffects)
-                    caster.StatusEffects.ApplyStatusEffect(effect, caster);
+                    caster.StatusEffects.ApplyStatusEffect(effect, cause);
             }
         }
         

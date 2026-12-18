@@ -18,7 +18,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             Owner.CombatManager.TurnQueue.SpeedUpNextTurn(Owner, _speedMultiplier);
         }
 
-        private protected override void OnStack(StatusEffect<Unit> effect, IStatusEffectSource source)
+        private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
             DefendEffect incoming = (DefendEffect)effect;
             Owner.CombatManager.TurnQueue.ChangeNextTurnSpeedMultiplier(Owner, _speedMultiplier, incoming._speedMultiplier);

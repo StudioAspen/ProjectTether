@@ -21,9 +21,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             Owner.IncomingDamageMultiplier.ClearBuffsFromSource(this);
         }
 
-        private protected override void OnStack(StatusEffect<Unit> effect, IStatusEffectSource source)
+        private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
-            base.OnStack(effect, source);
+            base.OnStack(effect, cause);
             
             if (StackCount >= _maxStacks + 1)
             {

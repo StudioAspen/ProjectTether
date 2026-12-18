@@ -29,7 +29,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// <param name="statusEffect">The effect to copy for this application.</param>
         /// <param name="source">The source responsible for applying the effect.</param>
         /// <returns>The new or stacked runtime instance, or null for a rejected duplicate.</returns>
-        public T ApplyStatusEffect<T>(T statusEffect, IStatusEffectSource source) where T : StatusEffect<TOwner>
+        public T ApplyStatusEffect<T>(T statusEffect, CombatCause cause) where T : StatusEffect<TOwner>
         {
             if (statusEffect == null)
                 throw new ArgumentNullException(nameof(statusEffect));
@@ -44,14 +44,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects
                     if (!effect.IsStackable)
                         return null;
 
-                    effect.StackWith(statusEffect, source);
+                    effect.StackWith(statusEffect, cause);
                     return (T)effect;
                 }
             }
 
             T runtimeInstance = statusEffect.GetRuntimeInstance<T>();
             _effects.Add(runtimeInstance);
-            runtimeInstance.Init(_owner, source);
+            runtimeInstance.Init(_owner, cause);
             
             return runtimeInstance;
         }

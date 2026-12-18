@@ -252,7 +252,7 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.OnHit, () => ChangeAnimationState(AnimationState.Idle));
         }
 
-        private void OnHealed((int healAmount, IStatusEffectSource source) data)
+        private void OnHealed((int healAmount, CombatCause cause) data)
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
             ChangeAnimationState(AnimationState.OnHeal, () => ChangeAnimationState(AnimationState.Idle));

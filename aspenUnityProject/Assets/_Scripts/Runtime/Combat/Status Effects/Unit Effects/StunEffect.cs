@@ -16,7 +16,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             Owner.OnTurnEnd += OnTurnEnd;
         }
 
-        private protected override void OnStack(StatusEffect<Unit> effect, IStatusEffectSource source)
+        private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
             // Keep one pending skip, including when the current turn has already been skipped.
         }

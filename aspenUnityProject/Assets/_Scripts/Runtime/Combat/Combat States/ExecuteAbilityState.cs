@@ -59,7 +59,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
                 return;
             
-            effectsGroup.ApplyEffectsGroup(Unit, Tile);
+            effectsGroup.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
         }
 
         public void ResolveAllImpacts()
@@ -71,7 +71,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             foreach (var impactEffects in Ability.ImpactEffects)
-                impactEffects.ApplyEffectsGroup(Unit, Tile);
+                impactEffects.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
         }
 
         public void CompleteAbilityPresentation()
@@ -79,7 +79,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!HasCompletedCastPresentation)
                 return;
             
-            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile);
+            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
             
             _context.PushState(_context.ProcessReactionsState);
             Complete();

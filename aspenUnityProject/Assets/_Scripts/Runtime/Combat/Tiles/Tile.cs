@@ -162,7 +162,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             
             foreach (var effect in newTerrain.TileEffects)
             {
-                var effectInstance = StatusEffects.ApplyStatusEffect(effect, this);
+                var effectInstance = StatusEffects.ApplyStatusEffect(effect, new TerrainCause(this));
                 _terrainEffectInstances.Add(effectInstance);
             }
         }

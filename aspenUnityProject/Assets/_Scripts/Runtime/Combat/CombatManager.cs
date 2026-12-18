@@ -65,7 +65,7 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Invoked when a unit is healed, with the source, healed unit, and actual health restored.
         /// </summary>
-        public Action<(IStatusEffectSource source, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
+        public Action<(CombatCause cause, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
         /// <summary>
         /// Invoked when a unit dies.
         /// </summary>

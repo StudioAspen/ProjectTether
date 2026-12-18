@@ -188,7 +188,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (innatePassive != null)
             {
                 foreach (var effect in innatePassive.SelfUnitEffects)
-                    _innatePassiveEffectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, unit));
+                    _innatePassiveEffectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, new PassiveCause(unit, innatePassive)));
             }
             
             // Apply regular passive effects
@@ -202,7 +202,7 @@ namespace _Scripts.Runtime.Combat.Classes
                         _equippedPassiveEffectInstances.Add(passive, effectInstances);
                     }
                     
-                    effectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, unit));
+                    effectInstances.Add(unit.StatusEffects.ApplyStatusEffect(effect, new PassiveCause(unit, passive)));
                 }
             }
         }

@@ -44,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 _currentStanceEffectInstance = null;
             }
             
-            _currentStanceEffectInstance = Owner.StatusEffects.ApplyStatusEffect(stanceEffect, Owner);
+            _currentStanceEffectInstance = Owner.StatusEffects.ApplyStatusEffect(stanceEffect, Cause);
         }
     }
 }

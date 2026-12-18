@@ -203,7 +203,10 @@ namespace _Scripts.Runtime.Combat
                 return;
 
             if (state is UnitActionState action && !_unitBehaviorsDictionary.TryGetValue(action.Unit, out UnitBehavior unitBehavior))
+            {
                 CombatManager.CompleteState(action);
+                return;
+            }
 
             if (state is PickActionState pickAction)
             {

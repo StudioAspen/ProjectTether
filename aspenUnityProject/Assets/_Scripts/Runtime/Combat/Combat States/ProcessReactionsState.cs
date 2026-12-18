@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.State_Machine;
 
 namespace _Scripts.Runtime.Combat.Combat_States
@@ -15,18 +16,24 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            // React to the deaths first
+            // React to the deaths first, then resume processing reactions
             if (_deaths.Count > 0)
             {
+                _context.PushState(this);
                 _context.PushState(new CompositeState(_stateMachine, _context, _deaths));
                 _deaths.Clear();
                 Complete();
                 return;
             }
+
+            // Turn our queue into a list so we can iterate with indices
+            // Push our reactions in reverse order (depth first processing)
+            // Handles chain reactions
+            List<UnitActionState> reactionsList = _reactions.ToList();
+            for (int i = reactionsList.Count - 1; i >= 0; i--)
+                _context.PushState(reactionsList[i]);
             
-            if (_reactions.TryDequeue(out UnitActionState unitActionState))
-                _context.PushState(unitActionState);
-            
+            _reactions.Clear();
             Complete();
         }
 

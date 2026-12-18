@@ -38,17 +38,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
         {
             return Ability.CanCastAbility(Unit, Tile, Ability);
         }
-
-        public void ResolveImpact(int index)
-        {
-            if (!Ability.UsesImpacts)
-                return;
-
-            if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
-                return;
-            
-            effectsGroup.ApplyEffectsGroup(Unit, Tile);
-        }
         
         public void CompleteCastPresentation()
         {
@@ -58,9 +47,26 @@ namespace _Scripts.Runtime.Combat.Combat_States
             HasCompletedCastPresentation = true;
             OnCastCompleted?.Invoke();
         }
+        
+        public void ResolveImpact(int index)
+        {
+            if (!HasCompletedCastPresentation)
+                return;
+            
+            if (!Ability.UsesImpacts)
+                return;
+
+            if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
+                return;
+            
+            effectsGroup.ApplyEffectsGroup(Unit, Tile);
+        }
 
         public void CompleteAbilityPresentation()
         {
+            if (!HasCompletedCastPresentation)
+                return;
+            
             Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile);
             Complete();
         }

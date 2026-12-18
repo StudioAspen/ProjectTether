@@ -220,19 +220,29 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(animation,
                 onCompleteAction: () =>
                 {
-                    PlayAbilityPresentation(abilityState);
                     ChangeAnimationState(AnimationState.Idle);
                     abilityState.CompleteCastPresentation();
+                    PlayAbilityPresentation(abilityState);
                 });
         }
 
         private void PlayAbilityPresentation(ExecuteAbilityState abilityState)
         {
-            if (!CombatManagerBehavior.TileBehaviors.TryGetValue(abilityState.Tile,
-                    out TileBehavior targetTileBehavior))
+            if (abilityState.Ability.AbilityPresentationPrefab == null)
+            {
+                abilityState.ResolveAllImpacts();
+                abilityState.CompleteAbilityPresentation();
                 return;
+            }
 
-            AbilityPresentation spawnedAbility = Instantiate(abilityState.Ability.AbilityPresentationPrefab, targetTileBehavior.transform.position, Quaternion.identity);
+            if (!CombatManagerBehavior.TileBehaviors.TryGetValue(abilityState.Tile, out TileBehavior tileBehavior))
+            {
+                abilityState.ResolveAllImpacts();
+                abilityState.CompleteAbilityPresentation();
+                return;
+            }
+
+            AbilityPresentation spawnedAbility = Instantiate(abilityState.Ability.AbilityPresentationPrefab, tileBehavior.transform.position, Quaternion.identity);
             spawnedAbility.Init(abilityState);
         }
         

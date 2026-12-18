@@ -48,6 +48,15 @@ namespace _Scripts.Runtime.Combat
         /// Invoked when combat ends, with the final battle result.
         /// </summary>
         public event Action<BattleResult> OnBattleEnded = delegate { };
+
+        /// <summary>
+        /// Invoked when a unit starts its turn.
+        /// </summary>
+        public event Action<Unit> OnTurnStart = delegate { };
+        /// <summary>
+        /// Invoked when a unit ends its turn.
+        /// </summary>
+        public event Action<Unit> OnTurnEnd = delegate { };
         
         /// <summary>
         /// Invoked when a unit is damaged, with the source, damaged unit, and actual damage and hit metadata.
@@ -184,6 +193,16 @@ namespace _Scripts.Runtime.Combat
             return StateStack.Pop();
         }
 
+        public void NotifyTurnStart(Unit unit)
+        {
+            OnTurnStart?.Invoke(unit);
+        }
+
+        public void NotifyTurnEnd(Unit unit)
+        {
+            OnTurnEnd?.Invoke(unit);
+        }
+        
         public void CancelCombat()
         {
             if (_combatStatus is CombatStatus.Cancelled or CombatStatus.BattleOver)

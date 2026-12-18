@@ -62,6 +62,18 @@ namespace _Scripts.Runtime.Combat.Combat_States
             effectsGroup.ApplyEffectsGroup(Unit, Tile);
         }
 
+        public void ResolveAllImpacts()
+        {
+            if (!HasCompletedCastPresentation)
+                return;
+            
+            if (!Ability.UsesImpacts)
+                return;
+            
+            foreach (var impactEffects in Ability.ImpactEffects)
+                impactEffects.ApplyEffectsGroup(Unit, Tile);
+        }
+
         public void CompleteAbilityPresentation()
         {
             if (!HasCompletedCastPresentation)

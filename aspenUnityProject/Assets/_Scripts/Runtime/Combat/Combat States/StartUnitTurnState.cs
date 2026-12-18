@@ -15,7 +15,10 @@ namespace _Scripts.Runtime.Combat.Combat_States
         public override void Enter()
         {
             if (!_unit.Health.IsDead)
+            {
                 _unit.StartTurn();
+                _context.NotifyTurnEnd(_unit);
+            }
 
             Complete();
         }

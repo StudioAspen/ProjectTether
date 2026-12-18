@@ -15,9 +15,6 @@ MonoBehaviour:
   _tileUnitLists:
   - Units:
     - {fileID: 11400000, guid: 1a39de6035c65724fbb56dccdb9e5e59, type: 2}
-    - {fileID: 11400000, guid: 1a39de6035c65724fbb56dccdb9e5e59, type: 2}
-    - {fileID: 11400000, guid: 1a39de6035c65724fbb56dccdb9e5e59, type: 2}
-    - {fileID: 11400000, guid: 1a39de6035c65724fbb56dccdb9e5e59, type: 2}
     Terrain: {fileID: 0}
   - Units: []
     Terrain: {fileID: 0}
@@ -31,7 +28,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 639853b0c28f57049ab8607109930915, type: 2}
     Terrain: {fileID: 0}
   - Units:
-    - {fileID: 11400000, guid: 1a39de6035c65724fbb56dccdb9e5e59, type: 2}
+    - {fileID: 11400000, guid: af9b0ca2dabdac145bfe4bb6e4924ca1, type: 2}
     Terrain: {fileID: 0}
   - Units: []
     Terrain: {fileID: 0}

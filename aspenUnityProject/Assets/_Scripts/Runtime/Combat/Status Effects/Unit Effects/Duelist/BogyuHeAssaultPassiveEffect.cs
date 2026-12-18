@@ -10,6 +10,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
     public class BogyuHeAssaultPassiveEffect : StatusEffect<Unit>
     {
         public override bool AllowMultiple => false;
+        public override bool IsStackable => false;
 
         [SerializeField] private AssaultStanceEffect _assaultStanceEffect;
         [SerializeField] private BogyuStanceEffect _bogyuStanceEffect;
@@ -19,6 +20,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         private protected override void OnApply()
         {
             Owner.OnAbilityStartedCasting += OnAbilityStartedCasting;
+            ChangeStance(_assaultStanceEffect);
         }
 
         public override void OnRemove()

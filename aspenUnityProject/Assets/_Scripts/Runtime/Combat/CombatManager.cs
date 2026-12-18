@@ -141,6 +141,10 @@ namespace _Scripts.Runtime.Combat
         {
             if (_combatStatus != CombatStatus.InProgress || StateMachine.HasPendingTransition)
                 return;
+            
+            UpdateBattleResult();
+            if (IsStopped)
+                return;
 
             CombatState next = StateStack.Count > 0 ? StateStack.Pop() : _rootState;
             StateMachine.ChangeState(next, true);
@@ -243,7 +247,7 @@ namespace _Scripts.Runtime.Combat
             OnUnitDeath?.Invoke(unit);
         }
 
-        public void UpdateBattleResult()
+        private void UpdateBattleResult()
         {
             if (_combatStatus is CombatStatus.BattleOver or CombatStatus.Cancelled)
                 return;

@@ -14,11 +14,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
             Tile = tile;
         }
 
-        public override void Enter()
-        {
-            _context.UpdateBattleResult();
-        }
-
         public override bool CanPerform()
         {
             return CanMove(Unit, Tile);

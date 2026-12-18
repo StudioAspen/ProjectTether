@@ -9,10 +9,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            _context.UpdateBattleResult();
-            if (_context.IsStopped)
-                return;
-
             Unit unit = _context.TurnQueue.ConsumeNextUnitTurn();
             _context.SetCurrentTurnUnit(unit);
             if (unit == null)

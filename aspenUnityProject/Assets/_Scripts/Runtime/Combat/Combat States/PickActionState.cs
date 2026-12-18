@@ -15,10 +15,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            _context.UpdateBattleResult();
-            if (_context.IsStopped)
-                return;
-
             if (Unit.Health.IsDead)
             {
                 Complete();

@@ -155,13 +155,26 @@ namespace _Scripts.Runtime.Combat.Units
 
             switch (action)
             {
-                case UnitMoveState move:
-                    PlayMoveAnimation(move);
+                case UnitDeathState deathState:
+                    PlayDeathAnimation(deathState);
                     break;
-                case ExecuteAbilityState ability:
-                    PlayAbilityCast(ability);
+                case UnitMoveState moveState:
+                    PlayMoveAnimation(moveState);
+                    break;
+                case ExecuteAbilityState abilityState:
+                    PlayAbilityCast(abilityState);
                     break;
             }
+        }
+        
+        private void PlayDeathAnimation(UnitDeathState deathState)
+        {
+            TileBehavior.FreeUnitFromSpawnPoint(this);
+            ChangeAnimationState(AnimationState.Death, () =>
+            {
+                deathState.CompleteDeathPresentation();
+                gameObject.SetActive(false);
+            });
         }
         
         private void PlayMoveAnimation(UnitMoveState moveState)
@@ -233,15 +246,6 @@ namespace _Scripts.Runtime.Combat.Units
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
             ChangeAnimationState(AnimationState.OnHeal, () => ChangeAnimationState(AnimationState.Idle));
-        }
-
-        private void OnDeath()
-        {
-            TileBehavior.FreeUnitFromSpawnPoint(this);
-            ChangeAnimationState(AnimationState.Death, () =>
-            {
-                gameObject.SetActive(false);
-            });
         }
         
         private void RotateTowards(Tile tile)

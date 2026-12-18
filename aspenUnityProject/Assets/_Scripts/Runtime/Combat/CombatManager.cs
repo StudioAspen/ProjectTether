@@ -27,6 +27,7 @@ namespace _Scripts.Runtime.Combat
         public readonly StateMachine<CombatManager> StateMachine;
         public readonly Stack<CombatState> StateStack = new();
         private readonly GetNextUnitState _rootState;
+        public readonly ProcessReactionsState ProcessReactionsState;
 
         private enum CombatStatus
         {
@@ -72,6 +73,7 @@ namespace _Scripts.Runtime.Combat
 
             StateMachine = new StateMachine<CombatManager>(this);
             _rootState = new GetNextUnitState(StateMachine, this);
+            ProcessReactionsState = new ProcessReactionsState(StateMachine, this);
 
             // Apply passives
             foreach (Unit unit in _allUnits)

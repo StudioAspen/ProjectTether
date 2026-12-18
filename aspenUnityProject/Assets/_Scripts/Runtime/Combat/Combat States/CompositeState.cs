@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using _Scripts.Runtime.State_Machine;
+
+namespace _Scripts.Runtime.Combat.Combat_States
+{
+    /// <summary>
+    /// Starts all child states together and completes after the last child finishes.
+    /// </summary>
+    public class CompositeState : CombatState
+    {
+        private readonly List<CombatState> _children;
+        private readonly HashSet<CombatState> _completedChildren = new();
+        private bool _active;
+        private int _enteredCount;
+        public IReadOnlyList<CombatState> Children => _children;
+
+        public CompositeState(StateMachine<CombatManager> stateMachine, CombatManager context, IEnumerable<CombatState> children)
+            : base(stateMachine, context)
+        {
+            if (children == null)
+                throw new ArgumentNullException(nameof(children));
+            var unique = new HashSet<CombatState>();
+            foreach (CombatState child in children)
+                if (child == null || !unique.Add(child))
+                    throw new ArgumentException("Composite children must be non-null, distinct state instances.", nameof(children));
+            _children = new List<CombatState>(children);
+        }
+
+        public override void Enter()
+        {
+            _active = true;
+            _completedChildren.Clear();
+            _enteredCount = 0;
+            foreach (CombatState child in _children)
+            {
+                if (!_active)
+                    return;
+                _enteredCount++;
+                child.Enter();
+                if (_active)
+                    _stateMachine.NotifyStateChanged(child);
+            }
+            CompleteIfReady();
+        }
+
+        public override bool TryCompleteChild(CombatState state)
+        {
+            foreach (CombatState child in _children)
+            {
+                if (ReferenceEquals(child, state))
+                {
+                    _completedChildren.Add(child);
+                    CompleteIfReady();
+                    return true;
+                }
+                if (child.TryCompleteChild(state))
+                    return true;
+            }
+            return false;
+        }
+
+        private void CompleteIfReady()
+        {
+            if (_active && _completedChildren.Count == _children.Count)
+                Complete();
+        }
+
+        public override void Exit()
+        {
+            _active = false;
+            for (int i = 0; i < _enteredCount; i++)
+                _children[i].Exit();
+        }
+    }
+}

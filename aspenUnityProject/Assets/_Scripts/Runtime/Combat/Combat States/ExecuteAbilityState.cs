@@ -68,6 +68,8 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile);
+            
+            _context.PushState(_context.ProcessReactionsState);
             Complete();
         }
 

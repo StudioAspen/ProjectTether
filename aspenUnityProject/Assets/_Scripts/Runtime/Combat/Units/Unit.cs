@@ -119,6 +119,7 @@ namespace _Scripts.Runtime.Combat.Units
 
             // Initialize health after the suit has applied its max HP modifiers.
             Health = new Health(_stats[Stat.HP]);
+            Health.OnDeath += OnDeath;
             
             ThreatTracker = new ThreatTracker(this, CombatManager.Config.ThreatValues);
         }
@@ -128,6 +129,8 @@ namespace _Scripts.Runtime.Combat.Units
             ThreatTracker.Dispose();
             Suit.RemoveFromUnit(this);
             StatusEffects.Dispose();
+            
+            Health.OnDeath -= OnDeath;
         }
 
         public void SetTile(Tile tile)
@@ -280,6 +283,11 @@ namespace _Scripts.Runtime.Combat.Units
             
             OnHealed?.Invoke((actualHeal, source));
             CombatManager.OnUnitHealed?.Invoke((source, this, actualHeal));
+        }
+        
+        private void OnDeath()
+        {
+            CombatManager.ProcessReactionsState.QueueReaction(new UnitDeathState(CombatManager.StateMachine, CombatManager, this));
         }
 
         public void NotifyAbilityStartedCasting(ExecuteAbilityState abilityState)

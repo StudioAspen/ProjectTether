@@ -67,6 +67,12 @@ namespace _Scripts.Runtime.Combat.Units
         public event Action<ExecuteAbilityState> OnAbilityStartedCasting = delegate { };
 
         /// <summary>
+        /// Invoked when damage is attempted to be applied to the unit.
+        /// Will still fire when unit is dead
+        /// </summary>
+        public event Action<ResolvedDamageResult> OnDamageAttempted = delegate { };
+        
+        /// <summary>
         /// Invoked when damage is applied to the unit, before death notifications.
         /// Includes actual health lost, hit metadata, and the damage source.
         /// </summary>
@@ -113,14 +119,12 @@ namespace _Scripts.Runtime.Combat.Units
 
             // Initialize health after the suit has applied its max HP modifiers.
             Health = new Health(_stats[Stat.HP]);
-            Health.OnDeath += OnDeath;
             
             ThreatTracker = new ThreatTracker(this, CombatManager.Config.ThreatValues);
         }
 
         public void Dispose()
         {
-            Health.OnDeath -= OnDeath;
             ThreatTracker.Dispose();
             Suit.RemoveFromUnit(this);
             StatusEffects.Dispose();
@@ -185,11 +189,6 @@ namespace _Scripts.Runtime.Combat.Units
         {
             CanMove = isEnabled;
         }
-
-        private void OnDeath()
-        {
-            CombatManager.RegisterUnitDeath(this);
-        }
         
         public void PerformBasicAttack(Unit target, AttackStatType type, Element element)
         {
@@ -207,38 +206,34 @@ namespace _Scripts.Runtime.Combat.Units
             Element element, 
             out ResolvedDamageResult result)
         {
-            result = default;
-            
-            if (Health.IsDead)
-                return false;
-
-            if (rawDamage < 0)
+            CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
+            calculatedResult.Damage = Mathf.Max(0, Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue()));
+            result = new ResolvedDamageResult()
             {
-                CalculatedDamageResult calculatedDamageResult = new CalculatedDamageResult()
-                {
-                    Damage = Mathf.RoundToInt(rawDamage),
-                    Type = attackStatType,
-                    Element = element,
-                    IsCritical = false
-                };
-                result = new ResolvedDamageResult()
-                {
-                    CalculatedResult = calculatedDamageResult,
-                    AppliedDamage = 0,
-                    Target = this,
-                    Source = source
-                };
+                CalculatedResult = calculatedResult,
+                AppliedDamage = 0,
+                Target = this,
+                Source = source
+            };
 
-                if (calculatedDamageResult.Damage < 0)
-                    TryHeal(-calculatedDamageResult.Damage, source);
-                else
-                    TakeDamage(calculatedDamageResult, source, out result);
+            if (Health.IsDead)
+            {
+                OnDamageAttempted?.Invoke(result);
+                return false;
+            }
 
+            if (calculatedResult.Damage == 0)
+            {
+                OnDamageAttempted?.Invoke(result);
+                return true;
+            }
+
+            if (calculatedResult.Damage < 0)
+            {
+                TryHeal(-calculatedResult.Damage, source);
                 return true;
             }
             
-            CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
-            calculatedResult.Damage = Mathf.Max(0, Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue()));
             TakeDamage(calculatedResult, source, out result);
             return true;
         }
@@ -260,6 +255,7 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 result.AppliedDamage = actualDamage;
                 
+                OnDamageAttempted?.Invoke(result);
                 OnDamageTaken?.Invoke(result);
                 CombatManager.OnUnitDamaged?.Invoke(result);
             });

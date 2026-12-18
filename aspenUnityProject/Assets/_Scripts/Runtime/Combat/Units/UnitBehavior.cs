@@ -86,7 +86,7 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnEnd += OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
 
-            Unit.OnDamageTaken += OnDamageTaken;
+            Unit.OnDamageAttempted += OnDamageAttempted;
             Unit.OnHealed += OnHealed;
 
             _subscribedToEvents = true;
@@ -104,7 +104,7 @@ namespace _Scripts.Runtime.Combat.Units
             Unit.OnTurnEnd -= OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
             
-            Unit.OnDamageTaken -= OnDamageTaken;
+            Unit.OnDamageAttempted -= OnDamageAttempted;
             Unit.OnHealed -= OnHealed;
             
             _subscribedToEvents = false;
@@ -223,7 +223,7 @@ namespace _Scripts.Runtime.Combat.Units
             spawnedAbility.Init(abilityState);
         }
         
-        private void OnDamageTaken(ResolvedDamageResult damageResult)
+        private void OnDamageAttempted(ResolvedDamageResult damageResult)
         {
             CombatManagerBehavior.ImpactPresentationConfig.PlayDamageImpact(damageResult, _bodyTransform.position, CombatManagerBehavior.CameraImpulseSource);
             ChangeAnimationState(AnimationState.OnHit, () => ChangeAnimationState(AnimationState.Idle));

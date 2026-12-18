@@ -142,6 +142,7 @@ namespace _Scripts.Runtime.Combat
             if (_combatStatus != CombatStatus.InProgress || StateMachine.HasPendingTransition)
                 return;
             
+            RemoveDeadUnitsFromTiles();
             UpdateBattleResult();
             if (IsStopped)
                 return;
@@ -227,12 +228,22 @@ namespace _Scripts.Runtime.Combat
             return units;
         }
 
+        public void RemoveDeadUnitsFromTiles()
+        {
+            var activeUnits = GetAllActiveUnits();
+            foreach (Unit unit in activeUnits)
+            {
+                if (unit.Health.IsDead)
+                    RegisterUnitDeath(unit);
+            }
+        }
+        
         /// <summary>
         /// Removes a dead unit from its tile, stores it in the dead-unit list, and rebuilds the turn queue.
         /// Leaves combat state unchanged if the unit is still alive.
         /// </summary>
         /// <param name="unit">The unit whose death is being registered.</param>
-        public void RegisterUnitDeath(Unit unit)
+        private void RegisterUnitDeath(Unit unit)
         {
             if (!unit.Health.IsDead)
             {

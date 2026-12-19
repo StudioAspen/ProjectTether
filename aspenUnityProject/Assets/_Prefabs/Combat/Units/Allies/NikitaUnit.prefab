@@ -81,7 +81,7 @@ MonoBehaviour:
           _Callbacks: []
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
-        _NormalizedStartTime: NaN
+        _NormalizedStartTime: 0
     - Key: 5
       Value:
         _FadeDuration: 0.25
@@ -131,7 +131,7 @@ MonoBehaviour:
           _Callbacks: []
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
-        _NormalizedStartTime: NaN
+        _NormalizedStartTime: 0
     _enumKeyNames:
     - Idle
     - Move

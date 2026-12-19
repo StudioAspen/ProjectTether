@@ -39,10 +39,10 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Adds a multiplier from an instance of a script
+        /// Adds a multiplier associated with a source object in the specified layer.
         /// </summary>
         /// <param name="multiplier">The multiplier to apply</param>
-        /// <param name="source">The instance of the script that applies the multiplier</param>
+        /// <param name="source">The object to associate with the multiplier.</param>
         /// <param name="layer">The layer to apply the buff in. Lower layers are applied first.</param>
         public void AddMultiplier(float multiplier, object source, int layer = 0)
         {
@@ -50,10 +50,10 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Removes a multiplier from an instance of a script
+        /// Removes one matching multiplier associated with the source object in the specified layer.
         /// </summary>
-        /// <param name="multiplier">The multiplier to apply</param>
-        /// <param name="source">The instance of the script that applied the multiplier</param>
+        /// <param name="multiplier">The multiplier to remove.</param>
+        /// <param name="source">The object associated with the multiplier.</param>
         /// <param name="layer">The layer containing the multiplier to remove.</param>
         public void RemoveMultiplier(float multiplier, object source, int layer = 0)
         {
@@ -63,10 +63,10 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Adds a flat amount from an instance of a script
+        /// Adds to the flat amount associated with a source object in the specified layer.
         /// </summary>
         /// <param name="amount">The flat amount to apply</param>
-        /// <param name="source">The instance of the script that applied the flat amount</param>
+        /// <param name="source">The object to associate with the flat amount.</param>
         /// <param name="layer">The layer to apply the buff in. Lower layers are applied first.</param>
         public void AddFlatAmount(float amount, object source, int layer = 0)
         {
@@ -91,9 +91,9 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Removes all the multipliers applied by a script across all layers
+        /// Removes all multipliers associated with the source object across all layers.
         /// </summary>
-        /// <param name="source">The instance of the script that applied the multiplers</param>
+        /// <param name="source">The object whose multipliers should be removed.</param>
         public void ClearMultipliersFromSource(object source)
         {
             foreach (var layerBuffs in buffsDictionary.Values)
@@ -104,9 +104,9 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Removes all the flat increases applied by a script across all layers
+        /// Removes all flat increases associated with the source object across all layers.
         /// </summary>
-        /// <param name="source">The instance of the script that applied the flat increases</param>
+        /// <param name="source">The object whose flat increases should be removed.</param>
         public void ClearFlatIncreaseFromSource(object source)
         {
             foreach (var layerBuffs in buffsDictionary.Values)
@@ -117,9 +117,9 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Removes all the buffs applied by a script across all layers
+        /// Removes all buffs associated with the source object across all layers.
         /// </summary>
-        /// <param name="source">The instance of the script that applied the buffs</param>
+        /// <param name="source">The object whose buffs should be removed.</param>
         public void ClearBuffsFromSource(object source)
         {
             foreach (var layerBuffs in buffsDictionary.Values)

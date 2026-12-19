@@ -31,7 +31,7 @@ namespace _Scripts.Runtime.Combat.Units
         public readonly ThreatTracker ThreatTracker;
         
         /// <summary>
-        /// Invoked when the unit is selected for its next turn, after resetting action availability.
+        /// Invoked when the unit is selected for its next turn, after restoring movement permission.
         /// </summary>
         public event Action OnPrepareForTurn = delegate { };
 
@@ -139,7 +139,7 @@ namespace _Scripts.Runtime.Combat.Units
         }
 
         /// <summary>
-        /// Resets action availability when selected, without running turn-start effects.
+        /// Restores movement permission and notifies preparation listeners without running turn-start effects.
         /// </summary>
         public void PrepareForTurn()
         {

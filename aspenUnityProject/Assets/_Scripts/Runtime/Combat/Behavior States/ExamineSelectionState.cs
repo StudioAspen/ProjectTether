@@ -13,7 +13,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private protected override bool TileSelectInputEnabled => !IsExamining;
 
         /// <summary>
-        /// Invoked when examination starts or stops, with the examination state and selected tile.
+        /// Invoked when examination starts or is reset, including on state entry and exit,
+        /// with the examination state and selected tile.
         /// </summary>
         public event Action<(bool isExamining, Tile selectedTile)> OnExamineStateChanged = delegate { };
         

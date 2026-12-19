@@ -103,7 +103,7 @@ namespace _Scripts.Runtime.Combat.Encounter
 
         /// <summary>
         /// Shows the encounter's 19 serialized tile slots in the canonical center-out spiral,
-        /// arranged spatially as a three-ring hex grid.
+        /// arranged spatially as a center tile with two surrounding rings.
         /// </summary>
         [OnInspectorGUI]
         private void DrawEncounterGrid()
@@ -363,7 +363,8 @@ namespace _Scripts.Runtime.Combat.Encounter
         }
 
         /// <summary>
-        /// Creates a runtime instance of this encounter with the same units, but can be modified
+        /// Creates a runtime encounter with independent tile wrappers and unit lists.
+        /// Unit data and terrain assets are shared with the original encounter.
         /// </summary>
         public EncounterDataSO CreateRuntimeCopy()
         {
@@ -384,7 +385,7 @@ namespace _Scripts.Runtime.Combat.Encounter
         }
         
         /// <summary>
-        /// Creates a runtime instance of an encounter with empty data
+        /// Creates a runtime encounter with all board tile slots initialized, without units or terrain.
         /// </summary>
         public static EncounterDataSO CreateEmptyRuntimeInstance()
         {

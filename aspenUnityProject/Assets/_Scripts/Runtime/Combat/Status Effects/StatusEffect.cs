@@ -53,7 +53,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         public abstract void OnRemove();
 
         /// <summary>
-        /// Removes and destroys this runtime effect, optionally invoking OnRemove before destruction.
+        /// Removes this runtime effect from its owner's container, optionally invoking OnRemove after removal.
         /// Does nothing if this effect is no longer in the container.
         /// </summary>
         /// <param name="triggerOnRemoveCallback">Whether to invoke OnRemove when the effect is removed.</param>

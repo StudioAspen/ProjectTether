@@ -19,7 +19,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         public Tile SelectedTile => _selectedTileBehavior.Tile;
         /// <summary>
-        /// Invoked when the selection moves to a new tile.
+        /// Invoked after navigation input updates the selection, even if the selected tile stays the same.
         /// </summary>
         public event Action<Tile> OnTileSelected = delegate { };
         

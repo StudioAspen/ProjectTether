@@ -22,8 +22,9 @@ namespace _Scripts.Runtime.Combat.Tiles
         }
 
         /// <summary>
-        /// Finds a shortest path to an occupiable tile from which the basic attack strategy can target the tile.
-        /// The target itself can be occupied by an opposing faction.
+        /// Finds a shortest path to a tile from which the supplied ability's targeting strategy can target the tile.
+        /// The target may be occupied by an opposing faction if the strategy allows it.
+        /// Returns false and an empty path if the ability has no strategy or no route exists.
         /// </summary>
         public static bool TryFindPathToAbilityRange(Unit unit, Tile target, Ability ability, out List<Tile> path)
         {

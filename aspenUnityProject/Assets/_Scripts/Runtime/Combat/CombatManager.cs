@@ -220,10 +220,11 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Collects all units currently on combat tiles in cube-coordinate order, preserving each tile's unit order.
+        /// Collects units currently on combat tiles in the canonical center-out order, preserving each tile's unit order.
         /// Units removed from their tiles, including registered dead units, are excluded.
         /// </summary>
-        /// <returns>A new list containing the units currently on combat tiles.</returns>
+        /// <param name="filterFunc">An optional predicate that units must satisfy to be included.</param>
+        /// <returns>A new list containing the matching units currently on combat tiles.</returns>
         public List<Unit> GetAllActiveUnits(Func<Unit, bool> filterFunc = null)
         {
             List<Unit> units = new();
@@ -260,7 +261,7 @@ namespace _Scripts.Runtime.Combat
         }
         
         /// <summary>
-        /// Removes a dead unit from its tile, stores it in the dead-unit list, and rebuilds the turn queue.
+        /// Removes a dead unit from its tile, rebuilds the turn queue, and notifies death listeners.
         /// Leaves combat state unchanged if the unit is still alive.
         /// </summary>
         /// <param name="unit">The unit whose death is being registered.</param>

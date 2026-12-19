@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         /// </summary>
         /// <typeparam name="T">The type of status effect to apply.</typeparam>
         /// <param name="statusEffect">The effect to copy for this application.</param>
-        /// <param name="source">The source responsible for applying the effect.</param>
+        /// <param name="cause">The combat cause associated with this application or reapplication.</param>
         /// <returns>The new or stacked runtime instance, or null for a rejected duplicate.</returns>
         public T ApplyStatusEffect<T>(T statusEffect, CombatCause cause) where T : StatusEffect<TOwner>
         {
@@ -57,7 +57,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         }
 
         /// <summary>
-        /// Removes the supplied runtime effect, optionally invoking OnRemove before destroying the clone.
+        /// Removes the supplied runtime effect from this container, optionally invoking OnRemove after removal.
         /// Does nothing if the effect is not in this container.
         /// </summary>
         /// <param name="statusEffect">The runtime effect instance to remove.</param>

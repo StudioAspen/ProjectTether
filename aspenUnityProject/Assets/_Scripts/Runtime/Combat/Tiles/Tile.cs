@@ -66,7 +66,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// <summary>
         /// Places a unit on this tile if there is room, its faction is allowed, and arrivals are not blocked.
         /// Use this when setting up an encounter or adding a new unit to the battlefield.
-        /// For a unit already on a tile, use TryTransferUnit on its current tile instead.
+        /// For a unit already on a tile, use TransferUnit on its current tile instead.
         /// </summary>
         /// <param name="unit">The unit to place on this tile.</param>
         /// <returns>True if the unit was placed; false if this tile cannot take it.</returns>
@@ -81,7 +81,7 @@ namespace _Scripts.Runtime.Combat.Tiles
 
         /// <summary>
         /// Records that the unit is on this tile and makes the tile share its faction.
-        /// Used inside TryAddUnit and TryTransferUnit after their checks have passed.
+        /// Used inside TryAddUnit and TransferUnit after their checks have passed.
         /// </summary>
         /// <param name="unit">The unit that has already been approved to enter this tile.</param>
         private void AddUnitUnchecked(Unit unit)

@@ -85,7 +85,7 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// /// Gets the first unit in the current turn queue without consuming its turn or advancing combat time.
+        /// Gets the first unit in the current turn queue without consuming its turn or advancing combat time.
         /// </summary>
         /// <returns>The next queued unit, or null if the queue is empty.</returns>
         public Unit GetNextUnit()
@@ -97,9 +97,9 @@ namespace _Scripts.Runtime.Combat
         }
 
         /// <summary>
-        /// Gets the number of queued turns before the unit's next turn.
+        /// Gets the one-based position of the unit's next turn in the predicted queue.
         /// </summary>
-        /// <returns>Zero if the unit is next, or -1 if the unit is null or not queued.</returns>
+        /// <returns>One if the unit is next, zero if it is not queued, or -1 if it is null.</returns>
         public int GetTurnsUntilUnit(Unit unit)
         {
             return unit == null ? -1 : _unitQueue.IndexOf(unit) + 1;
@@ -155,7 +155,7 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Compares units by faction first, then by their positions in that faction's global priority list.
         /// Units earlier in the list take priority over later or unlisted units.
-        /// Used for binary search.
+        /// Breaks ties when sorting units scheduled for the same turn time.
         /// </summary>
         /// <returns>A negative value if A goes first, a positive value if B goes first, or zero if their priorities match.</returns>
         private int CompareTurnPriority(Unit a, Unit b)

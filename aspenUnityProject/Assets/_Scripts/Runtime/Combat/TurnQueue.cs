@@ -14,7 +14,7 @@ namespace _Scripts.Runtime.Combat
         private readonly List<Unit> _unitQueue = new(); // Purposely left as a List instead of Queue so we can index it
         public IReadOnlyList<Unit> UnitQueue => _unitQueue;
         
-        private readonly Comparer<Unit> _unitComparer; // Cached once outside to avoid recreating in Calculate loop
+        public readonly Comparer<Unit> UnitComparer; // Cached once outside to avoid recreating in Calculate loop
 
         private float _currentTime;
 
@@ -24,7 +24,7 @@ namespace _Scripts.Runtime.Combat
             _globalUnitTurnPriority = globalUnitTurnPriority;
             _predictedTurnsPerUnit = predictedTurnsPerUnit;
 
-            _unitComparer = Comparer<Unit>.Create(CompareTurnPriority);
+            UnitComparer = Comparer<Unit>.Create(CompareTurnPriority);
             UpdateQueue();
         }
 
@@ -79,7 +79,7 @@ namespace _Scripts.Runtime.Combat
             _unitQueue.Clear();
             foreach (List<Unit> units in unitTurnTimes.Values)
             {
-                units.Sort(_unitComparer); // Sort by faction, then by the faction's global unit priority list.
+                units.Sort(UnitComparer); // Sort by faction, then by the faction's global unit priority list.
                 _unitQueue.AddRange(units);
             }
         }

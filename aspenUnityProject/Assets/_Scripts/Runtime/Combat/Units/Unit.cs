@@ -27,7 +27,6 @@ namespace _Scripts.Runtime.Combat.Units
         
         public readonly Suit Suit;
         
-        
         public readonly ThreatTracker ThreatTracker;
         
         /// <summary>
@@ -223,6 +222,19 @@ namespace _Scripts.Runtime.Combat.Units
             int actualHeal = Health.Heal(amount);
             
             CombatManager.NotifyUnitHealed(cause, this, actualHeal);
+        }
+        
+        public Affinity GetElementalAffinity(Element element)
+        {
+            // The most recently applied matching override wins.
+            var effects = StatusEffects.Effects;
+            for (int i = effects.Count - 1; i >= 0; i--)
+            {
+                if (effects[i] is IAffinityOverride modifier && modifier.TryGetAffinityOverride(element, out Affinity affinity))
+                    return affinity;
+            }
+
+            return Suit.EquippedClassData.ElementalAffinities[element];
         }
         
         private void OnDeath()

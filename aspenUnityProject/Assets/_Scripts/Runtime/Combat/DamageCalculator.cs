@@ -55,7 +55,7 @@ namespace _Scripts.Runtime.Combat
 
             float defendMultiplier = target.IsDefending ? constants.DefendMultiplier : 1f;
             
-            Affinity targetElementalAffinity = target.Suit.EquippedClassData.ElementalAffinities[element];
+            Affinity targetElementalAffinity = target.GetElementalAffinity(element);
             float affinityMultiplier = affinityMultipliers.Multipliers[targetElementalAffinity];
 
             float randomnessMultiplier = constants.DamageRandomnessMultiplier.GetRandomBetweenComponents();

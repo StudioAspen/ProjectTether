@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da720a986d354714b99e84e4be3964e0, type: 3}
+  m_Name: Rising Tide Ability
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.AbilityAssetSO
+  <Object>k__BackingField:
+    rid: 7774125985409531986
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125985409531986
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Rising Tide
+        _hideCosts: 0
+        <EnergyCost>k__BackingField: 10
+        <CapacityCost>k__BackingField: 1
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125985409531987
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          _tileEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774125985409531988
+            _assetVersion: {fileID: 0}
+          _selfUnitEffects: []
+        <UsesImpacts>k__BackingField: 0
+        _impactEffects: []
+    - rid: 7774125985409531987
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 4
+        _range: 1
+    - rid: 7774125985409531988
+      type: {class: ApplyElementAffinityOverrideEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _overrideEffect:
+          <DisplayName>k__BackingField: Damp
+          _element: 4
+          _affinity: 1

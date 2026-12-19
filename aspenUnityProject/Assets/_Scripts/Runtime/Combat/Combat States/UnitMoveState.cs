@@ -33,14 +33,8 @@ namespace _Scripts.Runtime.Combat.Combat_States
             return unit.Suit.EquippedClassData.MoveTargetingStrategy.IsPathTargetable(unit, path);
         }
 
-        public void CompleteMovePresentation(UnitMoveState unitMoveState)
+        public void CompleteMovePresentation()
         {
-            if (unitMoveState == null)
-                return;
-
-            if (unitMoveState != this)
-                return;
-            
             Unit.MoveToTile(Tile);
             Complete();
         }

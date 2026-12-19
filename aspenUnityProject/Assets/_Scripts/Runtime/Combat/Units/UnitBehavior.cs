@@ -19,7 +19,6 @@ namespace _Scripts.Runtime.Combat.Units
         public TileBehavior TileBehavior { get; private set; }
 
         private bool _subscribedToEvents;
-        private Action _interruptAnimation;
 
         [SerializeField, Required] private AnimancerComponent _animator;
         [SerializeField, Required] private Transform _bodyTransform;
@@ -68,9 +67,6 @@ namespace _Scripts.Runtime.Combat.Units
         {
             UnsubscribeFromUnitEvents();
 
-            Action interrupt = _interruptAnimation;
-            _interruptAnimation = null;
-            interrupt?.Invoke();
             transform.DOKill();
         }
 
@@ -210,8 +206,8 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 ChangeAnimationState(AnimationState.Idle);
                 transform.SetParent(targetTileBehavior.transform);
-                moveState.CompleteMovePresentation(moveState);
-            }).OnKill(() => moveState.CompleteMovePresentation(moveState));
+                moveState.CompleteMovePresentation();
+            }).OnKill(() => moveState.CompleteMovePresentation());
         }
         
         private void PlayAbilityCast(ExecuteAbilityState abilityState)

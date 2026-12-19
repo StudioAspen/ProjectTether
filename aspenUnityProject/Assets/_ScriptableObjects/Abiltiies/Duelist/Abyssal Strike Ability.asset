@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da720a986d354714b99e84e4be3964e0, type: 3}
+  m_Name: Abyssal Strike Ability
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.AbilityAssetSO
+  <Object>k__BackingField:
+    rid: 7774125985409531991
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125985409531991
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Abyssal Strike
+        _hideCosts: 0
+        <EnergyCost>k__BackingField: 15
+        <CapacityCost>k__BackingField: 1
+        <TargetingStrategy>k__BackingField:
+          rid: 7774125985409531992
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          _tileEffects: []
+          _selfUnitEffects: []
+        <UsesImpacts>k__BackingField: 1
+        _impactEffects:
+        - _tileEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774125985409531995
+            _assetVersion: {fileID: 0}
+          _selfUnitEffects: []
+    - rid: 7774125985409531992
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 4
+        _range: 1
+    - rid: 7774125985409531995
+      type: {class: DamageTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect
+        _power: 35
+        _type: 0
+        _element: 4
+        _powerBonuses:
+        - rid: 7774125985409531996
+    - rid: 7774125985409531996
+      type: {class: DampPowerBonus, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        _bonus: 10

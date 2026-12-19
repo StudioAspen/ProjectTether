@@ -156,6 +156,9 @@ namespace _Scripts.Runtime.Combat.Units
             target.TryTakeDamage(damage, cause, type, element, out _);
         }
         
+        /// <summary>
+        /// Applies calculated damage, routing negative final amounts through the normal healing flow.
+        /// </summary>
         public bool TryTakeDamage(
             float rawDamage, 
             CombatCause cause, 
@@ -164,7 +167,7 @@ namespace _Scripts.Runtime.Combat.Units
             out ResolvedDamageResult result)
         {
             CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
-            calculatedResult.Damage = Mathf.Max(0, Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue()));
+            calculatedResult.Damage = Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue());
             result = new ResolvedDamageResult(this, cause, calculatedResult);
 
             if (Health.IsDead)
@@ -173,18 +176,15 @@ namespace _Scripts.Runtime.Combat.Units
                 return false;
             }
 
+            if (calculatedResult.Damage < 0)
+                return TryHeal(-calculatedResult.Damage, cause);
+
             if (calculatedResult.Damage == 0)
             {
                 OnDamageAttempted?.Invoke(result);
                 return true;
             }
 
-            if (calculatedResult.Damage < 0)
-            {
-                TryHeal(-calculatedResult.Damage, cause);
-                return true;
-            }
-            
             TakeDamage(calculatedResult, cause, out result);
             return true;
         }

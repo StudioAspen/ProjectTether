@@ -232,14 +232,12 @@ namespace _Scripts.Runtime.Combat.Units
         {
             if (abilityState.Ability.AbilityPresentationPrefab == null)
             {
-                abilityState.ResolveAllImpacts();
                 abilityState.CompleteAbilityPresentation();
                 return;
             }
 
             if (!CombatManagerBehavior.TileBehaviors.TryGetValue(abilityState.Tile, out TileBehavior tileBehavior))
             {
-                abilityState.ResolveAllImpacts();
                 abilityState.CompleteAbilityPresentation();
                 return;
             }

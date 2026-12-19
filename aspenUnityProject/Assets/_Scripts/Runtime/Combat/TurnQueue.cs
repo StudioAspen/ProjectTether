@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Units;
@@ -13,6 +14,11 @@ namespace _Scripts.Runtime.Combat
         private readonly Dictionary<Unit, float> _nextTurnTimes = new();
         private readonly List<Unit> _unitQueue = new(); // Purposely left as a List instead of Queue so we can index it
         public IReadOnlyList<Unit> UnitQueue => _unitQueue;
+
+        /// <summary>
+        /// Invoked after the predicted turn queue is rebuilt, even if the unit order is unchanged.
+        /// </summary>
+        public event Action OnQueueChanged = delegate { };
         
         public readonly Comparer<Unit> UnitComparer; // Cached once outside to avoid recreating in Calculate loop
 
@@ -82,6 +88,8 @@ namespace _Scripts.Runtime.Combat
                 units.Sort(UnitComparer); // Sort by faction, then by the faction's global unit priority list.
                 _unitQueue.AddRange(units);
             }
+
+            OnQueueChanged?.Invoke();
         }
 
         /// <summary>

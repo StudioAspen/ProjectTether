@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Units;
@@ -18,12 +19,12 @@ namespace _Scripts.Runtime.Combat.Classes
         private List<StatusEffect<Unit>> _innatePassiveEffectInstances = new();
 
         public readonly BuffableFloat MaxAbilityCapacity = null;
-        public int CurrentAbilityCapacity { get; private set; } = 0;
+        public int CurrentAbilityCapacity => _equippedAbilities.Sum(ability => ability.CapacityCost);
         private List<Ability> _equippedAbilities = new();
         public IReadOnlyList<Ability> EquippedAbilities => _equippedAbilities;
         
         public readonly BuffableFloat MaxPassiveCapacity = null;
-        public int CurrentPassiveCapacity { get; private set; } = 0;
+        public int CurrentPassiveCapacity => _equippedPassives.Sum(passive => passive.CapacityCost);
         private List<Passive> _equippedPassives = new();
         public IReadOnlyList<Passive> EquippedPassives => _equippedPassives;
         private Dictionary<Passive, List<StatusEffect<Unit>>> _equippedPassiveEffectInstances = new();
@@ -99,7 +100,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (CurrentAbilityCapacity + ability.CapacityCost > MaxAbilityCapacity.GetIntValue())
                 return false;
             
-            // Can only equip passives from unlocked classes
+            // Can only equip abilities from unlocked classes
             if (!_unlockedClasses.Contains(classData))
                 return false;
 
@@ -112,7 +113,6 @@ namespace _Scripts.Runtime.Combat.Classes
                 return;
             
             _equippedAbilities.Add(ability);
-            CurrentPassiveCapacity += ability.CapacityCost;
         }
 
         public void UnequipAbility(Ability ability)
@@ -120,8 +120,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (ability == null)
                 return;
 
-            if (!_equippedAbilities.Remove(ability))
-                return;
+            _equippedAbilities.Remove(ability);
         }
         
         public bool CanEquipPassive(ClassData classData, Passive passive)
@@ -148,7 +147,6 @@ namespace _Scripts.Runtime.Combat.Classes
                 return;
             
             _equippedPassives.Add(passive);
-            CurrentPassiveCapacity += passive.CapacityCost;
         }
 
         public void UnequipPassive(Passive passive)
@@ -156,8 +154,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (passive == null)
                 return;
 
-            if (!_equippedPassives.Remove(passive))
-                return;
+            _equippedPassives.Remove(passive);
         }
         
         public void ApplyStatsToUnit(Unit unit)

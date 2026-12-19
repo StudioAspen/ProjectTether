@@ -4,10 +4,8 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public class ElementAffinityOverrideEffect : StatusEffect<Unit>, IAffinityOverride
+    public abstract class ElementAffinityOverrideEffect : StatusEffect<Unit>, IAffinityOverride
     {
-        public override bool AllowMultiple => true;
-        
         [SerializeField] private Element _element;
         [SerializeField] private Affinity _affinity;
 

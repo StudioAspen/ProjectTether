@@ -9,7 +9,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
     [System.Serializable]
     public class ApplyElementAffinityOverrideEffect : OneShotStatusEffect<Tile>
     {
-        [SerializeField] private ElementAffinityOverrideEffect _overrideEffect;
+        [SerializeReference] private ElementAffinityOverrideEffect _overrideEffect;
 
         private protected override void Execute()
         {

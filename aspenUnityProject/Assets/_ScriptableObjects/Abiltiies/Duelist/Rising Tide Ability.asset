@@ -46,6 +46,10 @@ MonoBehaviour:
       data:
         <DisplayName>k__BackingField: Effect
         _overrideEffect:
-          <DisplayName>k__BackingField: Damp
-          _element: 4
-          _affinity: 1
+          rid: 7774125985409531990
+    - rid: 7774125985409531990
+      type: {class: DampEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Damp
+        _element: 4
+        _affinity: 1

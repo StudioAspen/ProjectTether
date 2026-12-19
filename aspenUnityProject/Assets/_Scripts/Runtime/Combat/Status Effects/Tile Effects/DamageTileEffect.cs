@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
             {
                 int power = _power;
                 foreach (DamagePowerBonus bonus in _powerBonuses)
-                    power += bonus.GetBonus(target);
+                    power += bonus.GetBonus(target, Cause);
 
                 target.TryTakeDamage(power, Cause, _type, _element, out _);
             }
@@ -32,6 +32,6 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
     [System.Serializable]
     public abstract class DamagePowerBonus
     {
-        public abstract int GetBonus(Unit target);
+        public abstract int GetBonus(Unit target, CombatCause cause);
     }
 }

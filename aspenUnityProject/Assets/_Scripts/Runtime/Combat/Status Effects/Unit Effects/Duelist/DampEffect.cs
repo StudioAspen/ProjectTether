@@ -15,7 +15,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     {
         [SerializeField] private int _bonus = 10;
 
-        public override int GetBonus(Unit target)
+        public override int GetBonus(Unit target, CombatCause cause)
         {
             return target.StatusEffects.HasEffect<DampEffect>() ? _bonus : 0;
         }

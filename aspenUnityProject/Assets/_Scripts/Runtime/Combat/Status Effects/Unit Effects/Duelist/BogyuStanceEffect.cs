@@ -47,9 +47,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             if (!neighboringCoordinates.Contains(attacker.Tile.CubeCoordinates))
                 return;
             
-            ExecuteAbilityState abilityState = new ExecuteAbilityState(Owner.CombatManager.StateMachine,
-                Owner.CombatManager, Owner, attacker.Tile, Owner.Suit.EquippedClassData.BasicAttackAbility.Object);
-            Owner.CombatManager.ProcessReactionsState.QueueReaction(abilityState);
+            AbilityCause cause = new AbilityCause(
+                Owner,
+                attacker.Tile,
+                Owner.Suit.EquippedClassData.BasicAttackAbility.Object,
+                false); // Not an original attack
+            
+            CombatManager manager = Owner.CombatManager;
+            ExecuteAbilityState abilityState = new ExecuteAbilityState(manager.StateMachine, manager, cause);
+            manager.ProcessReactionsState.QueueReaction(abilityState);
             
             _performedCounter = true;
         }

@@ -30,12 +30,16 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private void OnAbilityStartedCasting(ExecuteAbilityState abilityState)
         {
+            if (!abilityState.Cause.IsOriginal)
+                return;
+            
             ChangeStance(Owner.Data.Faction != abilityState.Tile.CurrentFaction ? _assaultStanceEffect : _bogyuStanceEffect);
         }
         
         private void ChangeStance(StatusEffect<Unit> stanceEffect)
         {
-            if (ReferenceEquals(_currentStanceEffectInstance, stanceEffect))
+            // Check by type since param is a template and not runtime instance
+            if (_currentStanceEffectInstance?.GetType() == stanceEffect.GetType())
                 return;
             
             if (_currentStanceEffectInstance != null)

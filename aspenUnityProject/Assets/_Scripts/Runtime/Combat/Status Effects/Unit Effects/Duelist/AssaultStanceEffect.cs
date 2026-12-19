@@ -13,17 +13,27 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         
         private protected override void OnApply()
         {
-            Owner.OnBasicAttack += OnBasicAttack;
+            Owner.CombatManager.OnUnitDamaged += OnUnitDamaged;
         }
 
         public override void OnRemove()
         {
-            Owner.OnBasicAttack -= OnBasicAttack;
+            Owner.CombatManager.OnUnitDamaged -= OnUnitDamaged;
         }
         
-        private void OnBasicAttack(ResolvedDamageResult result)
+        private void OnUnitDamaged(ResolvedDamageResult result)
         {
-            result.Target.StatusEffects.ApplyStatusEffect(_huntEffect, result.Cause);
+            if (result.Cause is not AbilityCause cause)
+                return;
+            
+            if (!ReferenceEquals(cause.Caster, Owner))
+                return;
+            
+            // Replayed attacks don't count
+            if (!cause.IsOriginal)
+                return;
+
+            result.Target.StatusEffects.ApplyStatusEffect(_huntEffect, cause);
         }
     }
 }

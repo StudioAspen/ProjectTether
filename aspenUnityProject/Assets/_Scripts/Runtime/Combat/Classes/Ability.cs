@@ -55,9 +55,9 @@ namespace _Scripts.Runtime.Combat.Classes
         public IReadOnlyList<EffectsGroup> ImpactEffects => _impactEffects;
 
 
-        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability)
+        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability, bool requireFullCost = true)
         {
-            return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability);
+            return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability, requireFullCost);
         }
         
         private static bool CanTargetAbility(Unit unit, Tile tile, Ability ability)
@@ -71,12 +71,12 @@ namespace _Scripts.Runtime.Combat.Classes
             return ability.TargetingStrategy.IsTileTargetable(unit, tile);
         }
 
-        public static bool TryConsumeEnergy(Unit caster, Tile targetTile, Ability ability)
+        public static bool TryConsumeEnergy(Unit caster, Tile targetTile, Ability ability, bool requireFullCost = true)
         {
             if (!CanTargetAbility(caster, targetTile, ability))
                 return false;
 
-            return caster.Suit.TryConsumeAbilityCost(ability);
+            return caster.Suit.TryConsumeAbilityCost(ability, requireFullCost);
         }
     }
 }

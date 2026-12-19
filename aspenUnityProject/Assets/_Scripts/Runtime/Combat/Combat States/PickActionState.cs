@@ -51,7 +51,10 @@ namespace _Scripts.Runtime.Combat.Combat_States
         {
             if (!CanChooseAction() || !Classes.Ability.CanCastAbility(Unit, tile, ability))
                 return false;
-            QueueAction(new ExecuteAbilityState(_stateMachine, _context, Unit, tile, ability));
+            
+            AbilityCause cause = new AbilityCause(Unit, tile, ability, true);
+            QueueAction(new ExecuteAbilityState(_stateMachine, _context, cause));
+            
             return true;
         }
 

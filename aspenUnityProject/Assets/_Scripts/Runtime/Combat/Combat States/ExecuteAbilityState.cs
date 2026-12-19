@@ -10,22 +10,25 @@ namespace _Scripts.Runtime.Combat.Combat_States
 {
     public class ExecuteAbilityState : UnitActionState, ICombatLoggable
     {
-        public readonly Tile Tile;
-        public readonly Ability Ability;
-
+        public readonly AbilityCause Cause;
+        public Tile Tile => Cause.TargetTile;
+        public Ability Ability => Cause.Ability;
+        
         public bool HasCompletedCastPresentation { get; private set; }
         
         public event Action OnCastCompleted = delegate { };
         
-        public ExecuteAbilityState(StateMachine<CombatManager> stateMachine, CombatManager context, Unit unit, Tile tile, Ability ability) : base(stateMachine, context, unit)
+        public ExecuteAbilityState(
+            StateMachine<CombatManager> stateMachine, 
+            CombatManager context, 
+            AbilityCause cause) : base(stateMachine, context, cause.Caster)
         {
-            Tile = tile;
-            Ability = ability;
+            Cause = cause;
         }
 
         public override void Enter()
         {
-            if (!Ability.TryConsumeEnergy(Unit, Tile, Ability))
+            if (!Ability.TryConsumeEnergy(Unit, Tile, Ability, Cause.IsOriginal))
             {
                 Complete();
                 return;
@@ -36,7 +39,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override bool CanPerform()
         {
-            return Ability.CanCastAbility(Unit, Tile, Ability);
+            return Ability.CanCastAbility(Unit, Tile, Ability, false);
         }
         
         public void CompleteCastPresentation()
@@ -59,7 +62,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
                 return;
             
-            effectsGroup.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
+            effectsGroup.ApplyEffectsGroup(Unit, Tile, Cause);
         }
 
         public void ResolveAllImpacts()
@@ -71,7 +74,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             foreach (var impactEffects in Ability.ImpactEffects)
-                impactEffects.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
+                impactEffects.ApplyEffectsGroup(Unit, Tile, Cause);
         }
 
         public void CompleteAbilityPresentation()
@@ -79,7 +82,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!HasCompletedCastPresentation)
                 return;
             
-            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile, new AbilityCause(Unit, Ability));
+            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile, Cause);
             
             _context.PushState(_context.ProcessReactionsState);
             Complete();

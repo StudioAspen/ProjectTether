@@ -1,3 +1,5 @@
+using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -27,7 +29,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             
             if (StackCount >= _maxStacks + 1)
             {
-                ReplayAttacks();
+                ReplayAttack();
                 RemoveSelfFromOwner();
                 return;
             }
@@ -40,9 +42,24 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             Owner.IncomingDamageMultiplier.AddFlatAmount(_additionalDamagePercentPerStack, this);
         }
         
-        private void ReplayAttacks()
+        private void ReplayAttack()
         {
+            if (Cause is not AbilityCause originalCause)
+                return;
+
+            Unit attacker = originalCause.Caster;
+            Tile affectedTile = Owner.Tile;
+            CombatManager manager = attacker.CombatManager;
+
+            AbilityCause replayCause = new AbilityCause(
+                attacker,
+                affectedTile,
+                originalCause.Ability,
+                false); // Not the original attack anymore since its replayed
             
+            ExecuteAbilityState abilityState = new ExecuteAbilityState(manager.StateMachine, manager, replayCause);
+            var deduplicationKey = (typeof(HuntEffect), originalCause, affectedTile);
+            manager.ProcessReactionsState.QueueReactionOnce(deduplicationKey, abilityState);
         }
     }
 }

@@ -14,14 +14,18 @@ namespace _Scripts.Runtime.Combat
     public class AbilityCause : CombatCause
     {
         public readonly Unit Caster;
+        public readonly Tile TargetTile;
         public readonly Ability Ability;
+        public readonly bool IsOriginal;
 
         public override IStatusEffectSource Source => Caster;
 
-        public AbilityCause(Unit caster, Ability ability)
+        public AbilityCause(Unit caster, Tile targetTile, Ability ability, bool isOriginal)
         {
             Caster = caster;
+            TargetTile = targetTile;
             Ability = ability;
+            IsOriginal = isOriginal;
         }
     }
     

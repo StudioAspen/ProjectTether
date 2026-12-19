@@ -8,6 +8,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
     {
         private readonly List<UnitDeathState> _deaths = new();
         private readonly Queue<UnitActionState> _reactions = new();
+        private readonly HashSet<object> _queuedReactionKeys = new();
         
         public ProcessReactionsState(StateMachine<CombatManager> stateMachine, CombatManager context) : base(stateMachine, context)
         {
@@ -34,6 +35,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 _context.PushState(reactionsList[i]);
             
             _reactions.Clear();
+            _queuedReactionKeys.Clear();
             Complete();
         }
 
@@ -49,6 +51,17 @@ namespace _Scripts.Runtime.Combat.Combat_States
             }
             
             _reactions.Enqueue(reaction);
+        }
+
+        public void QueueReactionOnce(object deduplicationKey, UnitActionState reaction)
+        {
+            if (reaction == null)
+                return;
+
+            if (!_queuedReactionKeys.Add(deduplicationKey))
+                return;
+            
+            QueueReaction(reaction);
         }
     }
 }

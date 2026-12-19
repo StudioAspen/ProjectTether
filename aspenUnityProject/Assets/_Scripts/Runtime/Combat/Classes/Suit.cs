@@ -243,7 +243,7 @@ namespace _Scripts.Runtime.Combat.Classes
             CurrentEnergy = Mathf.Clamp(CurrentEnergy + amount, 0, MaxEnergy.GetIntValue());
         }
         
-        public bool CanUseAbility(Ability ability)
+        public bool CanUseAbility(Ability ability, bool requireFullCost = true)
         {
             if (ability == null)
                 return false;
@@ -253,15 +253,18 @@ namespace _Scripts.Runtime.Combat.Classes
             if (!isClassAbility && !_equippedAbilities.Contains(ability))
                 return false;
 
+            if (!requireFullCost)
+                return true;
+            
             if (CurrentEnergy - ability.EnergyCost < 0)
                 return false;
 
             return true;
         }
 
-        public bool TryConsumeAbilityCost(Ability ability)
+        public bool TryConsumeAbilityCost(Ability ability, bool requireFullCost = true)
         {
-            if (!CanUseAbility(ability))
+            if (!CanUseAbility(ability, requireFullCost))
                 return false;
             
             CurrentEnergy = Mathf.Clamp(CurrentEnergy - ability.EnergyCost, 0, MaxEnergy.GetIntValue());

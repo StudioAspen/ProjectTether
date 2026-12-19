@@ -13,7 +13,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         {
             _hasSkippedTurn = false;
             Owner.OnTurnSkipped += OnTurnSkipped;
-            Owner.OnTurnEnd += OnTurnEnd;
+            CombatManager.OnTurnEnd += OnTurnEnd;
         }
 
         private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
@@ -26,8 +26,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             _hasSkippedTurn = true;
         }
 
-        private void OnTurnEnd()
+        private void OnTurnEnd(Unit unit)
         {
+            if (!ReferenceEquals(unit, Owner))
+                return;
+
             if (_hasSkippedTurn)
                 RemoveSelfFromOwner();
         }
@@ -35,7 +38,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         public override void OnRemove()
         {
             Owner.OnTurnSkipped -= OnTurnSkipped;
-            Owner.OnTurnEnd -= OnTurnEnd;
+            CombatManager.OnTurnEnd -= OnTurnEnd;
         }
     }
 }

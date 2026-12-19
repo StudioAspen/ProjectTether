@@ -50,7 +50,7 @@ namespace _Scripts.Runtime.Combat
         public event Action<BattleResult> OnBattleEnded = delegate { };
 
         /// <summary>
-        /// Invoked when a unit starts its turn.
+        /// Invoked when a unit starts its turn after committing its first action or pass.
         /// </summary>
         public event Action<Unit> OnTurnStart = delegate { };
         /// <summary>
@@ -59,17 +59,17 @@ namespace _Scripts.Runtime.Combat
         public event Action<Unit> OnTurnEnd = delegate { };
         
         /// <summary>
-        /// Invoked when a unit is damaged, with the source, damaged unit, and actual damage and hit metadata.
+        /// Invoked when damage is applied, before death notifications, with actual health lost and hit metadata.
         /// </summary>
-        public Action<ResolvedDamageResult> OnUnitDamaged = delegate { };
+        public event Action<ResolvedDamageResult> OnUnitDamaged = delegate { };
         /// <summary>
         /// Invoked when a unit is healed, with the source, healed unit, and actual health restored.
         /// </summary>
-        public Action<(CombatCause cause, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
+        public event Action<(CombatCause cause, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
         /// <summary>
         /// Invoked when a unit dies.
         /// </summary>
-        public Action<Unit> OnUnitDeath = delegate { };
+        public event Action<Unit> OnUnitDeath = delegate { };
 
         public CombatManager(EncounterDataSO encounterData, GlobalConfigSO globalConfig)
         {
@@ -201,6 +201,16 @@ namespace _Scripts.Runtime.Combat
         public void NotifyTurnEnd(Unit unit)
         {
             OnTurnEnd?.Invoke(unit);
+        }
+
+        internal void NotifyUnitDamaged(ResolvedDamageResult result)
+        {
+            OnUnitDamaged?.Invoke(result);
+        }
+
+        internal void NotifyUnitHealed(CombatCause cause, Unit unit, int healAmount)
+        {
+            OnUnitHealed?.Invoke((cause, unit, healAmount));
         }
         
         public void CancelCombat()

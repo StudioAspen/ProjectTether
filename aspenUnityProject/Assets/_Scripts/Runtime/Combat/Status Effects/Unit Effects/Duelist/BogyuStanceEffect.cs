@@ -17,14 +17,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         {
             _performedCounter = false;
             
-            Owner.CombatManager.OnTurnStart += OnTurnStart;
-            Owner.OnDamageTaken += OnDamageTaken;
+            CombatManager.OnTurnStart += OnTurnStart;
+            CombatManager.OnUnitDamaged += OnUnitDamaged;
         }
 
         public override void OnRemove()
         {
-            Owner.CombatManager.OnTurnStart -= OnTurnStart;
-            Owner.OnDamageTaken -= OnDamageTaken;
+            CombatManager.OnTurnStart -= OnTurnStart;
+            CombatManager.OnUnitDamaged -= OnUnitDamaged;
         }
 
         private void OnTurnStart(Unit unit)
@@ -32,8 +32,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             _performedCounter = false;
         }
 
-        private void OnDamageTaken(ResolvedDamageResult result)
+        private void OnUnitDamaged(ResolvedDamageResult result)
         {
+            if (!ReferenceEquals(result.Target, Owner))
+                return;
+
             if (_performedCounter)
                 return;
             
@@ -53,9 +56,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 Owner.Suit.EquippedClassData.BasicAttackAbility.Object,
                 false); // Not an original attack
             
-            CombatManager manager = Owner.CombatManager;
-            ExecuteAbilityState abilityState = new ExecuteAbilityState(manager.StateMachine, manager, cause);
-            manager.ProcessReactionsState.QueueReaction(abilityState);
+            ExecuteAbilityState abilityState = new ExecuteAbilityState(CombatManager.StateMachine, CombatManager, cause);
+            CombatManager.ProcessReactionsState.QueueReaction(abilityState);
             
             _performedCounter = true;
         }

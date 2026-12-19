@@ -9,7 +9,7 @@ namespace _Scripts.Runtime.Combat.Tiles
 {
     public class Tile : IStatusEffectOwner<Tile>, IStatusEffectSource
     {
-        public readonly CombatManager CombatManager;
+        public CombatManager CombatManager { get; }
         public readonly Vector3Int CubeCoordinates;
         
         private List<Unit> _units = new();
@@ -22,7 +22,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// </summary>
         public bool IsUnitAcceptanceBlocked { get; private set; }
         
-        public StatusEffectContainer<Tile> StatusEffects { get; private set; }
+        public StatusEffectContainer<Tile> StatusEffects { get; }
 
         public TerrainSO Terrain { get; private set; }
         private readonly List<StatusEffect<Tile>> _terrainEffectInstances = new();

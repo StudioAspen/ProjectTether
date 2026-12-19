@@ -20,14 +20,14 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             _unit = unit;
             _globalThreatValues = globalThreatValues;
 
-            _unit.OnDamageTaken += OnDamageTaken;
+            _unit.CombatManager.OnUnitDamaged += OnUnitDamaged;
             _unit.CombatManager.OnUnitHealed += OnUnitHealed;
             _unit.CombatManager.OnUnitDeath += OnUnitDeath;
         }
 
         public void Dispose()
         {
-            _unit.OnDamageTaken -= OnDamageTaken;
+            _unit.CombatManager.OnUnitDamaged -= OnUnitDamaged;
             _unit.CombatManager.OnUnitHealed -= OnUnitHealed;
             _unit.CombatManager.OnUnitDeath -= OnUnitDeath;
         }
@@ -92,8 +92,11 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
             return threat;
         }
 
-        private void OnDamageTaken(ResolvedDamageResult damage)
+        private void OnUnitDamaged(ResolvedDamageResult damage)
         {
+            if (!ReferenceEquals(damage.Target, _unit))
+                return;
+
             if (damage.Source is not Unit attacker)
                 return;
 

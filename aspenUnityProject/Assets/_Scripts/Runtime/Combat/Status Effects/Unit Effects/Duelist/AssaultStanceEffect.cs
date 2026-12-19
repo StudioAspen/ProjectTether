@@ -13,12 +13,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         
         private protected override void OnApply()
         {
-            Owner.CombatManager.OnUnitDamaged += OnUnitDamaged;
+            CombatManager.OnUnitDamaged += OnUnitDamaged;
         }
 
         public override void OnRemove()
         {
-            Owner.CombatManager.OnUnitDamaged -= OnUnitDamaged;
+            CombatManager.OnUnitDamaged -= OnUnitDamaged;
         }
         
         private void OnUnitDamaged(ResolvedDamageResult result)

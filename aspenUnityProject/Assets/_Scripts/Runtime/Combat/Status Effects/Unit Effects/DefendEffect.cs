@@ -14,14 +14,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         private protected override void OnApply()
         {
             Owner.OnPrepareForTurn += OnPrepareForTurn;
-            Owner.OnDamageTaken += OnDamageTaken;
-            Owner.CombatManager.TurnQueue.SpeedUpNextTurn(Owner, _speedMultiplier);
+            CombatManager.OnUnitDamaged += OnUnitDamaged;
+            CombatManager.TurnQueue.SpeedUpNextTurn(Owner, _speedMultiplier);
         }
 
         private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
             DefendEffect incoming = (DefendEffect)effect;
-            Owner.CombatManager.TurnQueue.ChangeNextTurnSpeedMultiplier(Owner, _speedMultiplier, incoming._speedMultiplier);
+            CombatManager.TurnQueue.ChangeNextTurnSpeedMultiplier(Owner, _speedMultiplier, incoming._speedMultiplier);
             _speedMultiplier = incoming._speedMultiplier;
             _onHitEnergyRegen = incoming._onHitEnergyRegen;
         }
@@ -31,15 +31,18 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             RemoveSelfFromOwner();
         }
 
-        private void OnDamageTaken(ResolvedDamageResult damage)
+        private void OnUnitDamaged(ResolvedDamageResult damage)
         {
+            if (!ReferenceEquals(damage.Target, Owner))
+                return;
+
             Owner.Suit.RegenerateEnergy(_onHitEnergyRegen);
         }
 
         public override void OnRemove()
         {
             Owner.OnPrepareForTurn -= OnPrepareForTurn;
-            Owner.OnDamageTaken -= OnDamageTaken;
+            CombatManager.OnUnitDamaged -= OnUnitDamaged;
         }
     }
 }

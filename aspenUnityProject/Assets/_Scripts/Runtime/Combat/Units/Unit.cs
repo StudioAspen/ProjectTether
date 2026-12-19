@@ -12,20 +12,20 @@ namespace _Scripts.Runtime.Combat.Units
 {
     public class Unit : IStatusEffectOwner<Unit>, IStatusEffectSource
     {
-        public readonly CombatManager CombatManager;
+        public CombatManager CombatManager { get; }
         public Tile Tile { get; private set; }
         
-        public UnitDataSO Data { get; private set; }
+        public readonly UnitDataSO Data;
         
         private Dictionary<Stat, BuffableFloat> _stats = new();
         public IReadOnlyDictionary<Stat, BuffableFloat> Stats => _stats;
         
-        public Health Health { get; private set; }
+        public readonly Health Health;
         public readonly BuffableFloat IncomingDamageMultiplier = new(1f);
         
-        public StatusEffectContainer<Unit> StatusEffects { get; private set; }
+        public StatusEffectContainer<Unit> StatusEffects { get; }
         
-        public Suit Suit { get; private set; }
+        public readonly Suit Suit;
         
         
         public readonly ThreatTracker ThreatTracker;
@@ -36,34 +36,15 @@ namespace _Scripts.Runtime.Combat.Units
         public event Action OnPrepareForTurn = delegate { };
 
         /// <summary>
-        /// Invoked when the unit starts its turn.
-        /// </summary>
-        public event Action OnTurnStart = delegate { };
-        /// <summary>
         /// Invoked when the unit is forced to skip its action choice.
         /// </summary>
         public event Action OnTurnSkipped = delegate { };
 
-        /// <summary>
-        /// Invoked when the unit ends its turn.
-        /// </summary>
-        public event Action OnTurnEnd = delegate { };
-        
         public bool CanMove { get; private set; }
         public bool IsStunned => StatusEffects.HasEffect<StunEffect>();
-        /// <summary>
-        /// Invoked when the unit moves from its previous tile to a new tile.
-        /// </summary>
-        public event Action<(Tile previousTile, Tile newTile)> OnMove = delegate { };
 
         public bool IsDefending => StatusEffects.HasEffect<DefendEffect>();
 
-        /// <summary>
-        /// Invoked when the unit's basic attack resolves against another unit.
-        /// Includes calculated damage, actual health lost, target, and source.
-        /// </summary>
-        public event Action<ResolvedDamageResult> OnBasicAttack = delegate { };
-        
         public event Action<ExecuteAbilityState> OnAbilityStartedCasting = delegate { };
 
         /// <summary>
@@ -71,17 +52,6 @@ namespace _Scripts.Runtime.Combat.Units
         /// Will still fire when unit is dead
         /// </summary>
         public event Action<ResolvedDamageResult> OnDamageAttempted = delegate { };
-        
-        /// <summary>
-        /// Invoked when damage is applied to the unit, before death notifications.
-        /// Includes actual health lost, hit metadata, and the damage source.
-        /// </summary>
-        public event Action<ResolvedDamageResult> OnDamageTaken = delegate { };
-
-        /// <summary>
-        /// Invoked when healing is applied, with the actual health restored and its source.
-        /// </summary>
-        public event Action<(int healAmount, CombatCause cause)> OnHealed = delegate { };
         
         public Unit(UnitDataSO data, CombatManager combatManager)
         {
@@ -147,19 +117,6 @@ namespace _Scripts.Runtime.Combat.Units
             OnPrepareForTurn?.Invoke();
         }
 
-        /// <summary>
-        /// Starts the turn when the first action or pass is committed.
-        /// </summary>
-        public void StartTurn()
-        {
-            OnTurnStart?.Invoke();
-        }
-
-        public void EndTurn()
-        {
-            OnTurnEnd?.Invoke();
-        }
-
         public void SkipTurn()
         {
             OnTurnSkipped?.Invoke();
@@ -178,14 +135,12 @@ namespace _Scripts.Runtime.Combat.Units
         
         public void MoveToTile(Tile destination)
         {
-            Tile previousTile = Tile;
             if (!CanMoveToTile(destination))
                 return;
             
             Tile.TransferUnit(this, destination);
 
             SetMovePermission(false);
-            OnMove?.Invoke((previousTile, destination));
         }
 
         public void SetMovePermission(bool isEnabled)
@@ -198,8 +153,7 @@ namespace _Scripts.Runtime.Combat.Units
             AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             
-            if (target.TryTakeDamage(damage, cause, type, element, out ResolvedDamageResult result)) 
-                OnBasicAttack?.Invoke(result);
+            target.TryTakeDamage(damage, cause, type, element, out _);
         }
         
         public bool TryTakeDamage(
@@ -247,8 +201,7 @@ namespace _Scripts.Runtime.Combat.Units
                 result.AppliedDamage = actualDamage;
                 
                 OnDamageAttempted?.Invoke(result);
-                OnDamageTaken?.Invoke(result);
-                CombatManager.OnUnitDamaged?.Invoke(result);
+                CombatManager.NotifyUnitDamaged(result);
             });
             resolvedResult = result;
         }
@@ -269,8 +222,7 @@ namespace _Scripts.Runtime.Combat.Units
             
             int actualHeal = Health.Heal(amount);
             
-            OnHealed?.Invoke((actualHeal, cause));
-            CombatManager.OnUnitHealed?.Invoke((cause, this, actualHeal));
+            CombatManager.NotifyUnitHealed(cause, this, actualHeal);
         }
         
         private void OnDeath()

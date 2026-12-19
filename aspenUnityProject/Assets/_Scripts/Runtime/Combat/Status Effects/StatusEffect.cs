@@ -7,6 +7,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
     public abstract class StatusEffect<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
         public TOwner Owner { get; private set; }
+        public CombatManager CombatManager { get; private set; }
         public CombatCause Cause { get; private set; }
 
         public abstract bool AllowMultiple { get; }
@@ -26,6 +27,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         public void Init(TOwner owner, CombatCause cause)
         {
             Owner = owner;
+            CombatManager = owner.CombatManager;
             Cause = cause;
             
             OnInit();

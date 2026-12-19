@@ -49,7 +49,6 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
             Unit attacker = originalCause.Caster;
             Tile affectedTile = Owner.Tile;
-            CombatManager manager = attacker.CombatManager;
 
             AbilityCause replayCause = new AbilityCause(
                 attacker,
@@ -57,9 +56,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 originalCause.Ability,
                 false); // Not the original attack anymore since its replayed
             
-            ExecuteAbilityState abilityState = new ExecuteAbilityState(manager.StateMachine, manager, replayCause);
+            ExecuteAbilityState abilityState = new ExecuteAbilityState(CombatManager.StateMachine, CombatManager, replayCause);
             var deduplicationKey = (typeof(HuntEffect), originalCause, affectedTile);
-            manager.ProcessReactionsState.QueueReactionOnce(deduplicationKey, abilityState);
+            CombatManager.ProcessReactionsState.QueueReactionOnce(deduplicationKey, abilityState);
         }
     }
 }

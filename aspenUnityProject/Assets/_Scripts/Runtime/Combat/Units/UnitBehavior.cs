@@ -82,12 +82,12 @@ namespace _Scripts.Runtime.Combat.Units
             if (Unit == null)
                 return;
             
-            Unit.OnTurnStart += OnTurnStart;
-            Unit.OnTurnEnd += OnTurnEnd;
+            Unit.CombatManager.OnTurnStart += OnTurnStart;
+            Unit.CombatManager.OnTurnEnd += OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged += OnCombatStateChanged;
 
             Unit.OnDamageAttempted += OnDamageAttempted;
-            Unit.OnHealed += OnHealed;
+            Unit.CombatManager.OnUnitHealed += OnUnitHealed;
 
             _subscribedToEvents = true;
         }
@@ -100,12 +100,12 @@ namespace _Scripts.Runtime.Combat.Units
             if (Unit == null)
                 return;
             
-            Unit.OnTurnStart -= OnTurnStart;
-            Unit.OnTurnEnd -= OnTurnEnd;
+            Unit.CombatManager.OnTurnStart -= OnTurnStart;
+            Unit.CombatManager.OnTurnEnd -= OnTurnEnd;
             Unit.CombatManager.StateMachine.OnStateChanged -= OnCombatStateChanged;
             
             Unit.OnDamageAttempted -= OnDamageAttempted;
-            Unit.OnHealed -= OnHealed;
+            Unit.CombatManager.OnUnitHealed -= OnUnitHealed;
             
             _subscribedToEvents = false;
         }
@@ -132,13 +132,19 @@ namespace _Scripts.Runtime.Combat.Units
             events.OnEnd = onCompleteAction;
         }
         
-        private void OnTurnStart()
+        private void OnTurnStart(Unit unit)
         {
+            if (!ReferenceEquals(unit, Unit))
+                return;
+
             ChangeAnimationState(AnimationState.Idle);
         }
 
-        private void OnTurnEnd()
+        private void OnTurnEnd(Unit unit)
         {
+            if (!ReferenceEquals(unit, Unit))
+                return;
+
             ChangeAnimationState(AnimationState.Idle);
         }
 
@@ -252,8 +258,11 @@ namespace _Scripts.Runtime.Combat.Units
             ChangeAnimationState(AnimationState.OnHit, () => ChangeAnimationState(AnimationState.Idle));
         }
 
-        private void OnHealed((int healAmount, CombatCause cause) data)
+        private void OnUnitHealed((CombatCause cause, Unit healedUnit, int healAmount) data)
         {
+            if (!ReferenceEquals(data.healedUnit, Unit))
+                return;
+
             CombatManagerBehavior.ImpactPresentationConfig.PlayHealImpact(data.healAmount, _bodyTransform.position);
             ChangeAnimationState(AnimationState.OnHeal, () => ChangeAnimationState(AnimationState.Idle));
         }

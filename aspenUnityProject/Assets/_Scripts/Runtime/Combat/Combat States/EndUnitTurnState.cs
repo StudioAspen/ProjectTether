@@ -16,7 +16,6 @@ namespace _Scripts.Runtime.Combat.Combat_States
         {
             if (!_unit.Health.IsDead)
             {
-                _unit.EndTurn();
                 _context.NotifyTurnEnd(_unit);
             }
             _context.SetCurrentTurnUnit(null);

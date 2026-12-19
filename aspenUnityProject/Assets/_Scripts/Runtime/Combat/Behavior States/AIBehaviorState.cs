@@ -1,6 +1,6 @@
-using _Scripts.Runtime.Combat.Combat_States;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -48,8 +48,27 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private static void PickAction(CombatManager combatManager, Unit aiUnit)
         {
             Ability basicAttack = aiUnit.Suit.EquippedClassData.BasicAttackAbility.Object;
-            
             PickActionState actions = (PickActionState)combatManager.StateMachine.CurrentState;
+
+            Tile attackTile = FindBestAttackTile(combatManager, aiUnit, basicAttack);
+            if (attackTile != null)
+            {
+                if (CustomUtils.RollChance(0.25f) && actions.TryDefend())
+                    return;
+
+                actions.TryBasicAttack(attackTile);
+                return;
+            }
+
+            Tile moveDestination = FindBestMoveDestination(combatManager, aiUnit, basicAttack);
+            if (moveDestination != null && actions.TryMove(moveDestination))
+                return;
+
+            actions.Pass();
+        }
+
+        private static Tile FindBestAttackTile(CombatManager combatManager, Unit aiUnit, Ability basicAttack)
+        {
             // Basic attacks affect every unit on a tile, so compare their combined threat.
             Tile bestAttackTile = null;
             float bestAttackThreat = float.NegativeInfinity;
@@ -69,61 +88,51 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 }
             }
 
-            if (bestAttackTile != null)
-            {
-                if (CustomUtils.RollChance(0.25f))
-                {
-                    if (actions.TryDefend())
-                        return;
-                }
+            return bestAttackTile;
+        }
 
-                actions.TryBasicAttack(bestAttackTile);
-                return;
-            }
+        private static Tile FindBestMoveDestination(CombatManager combatManager, Unit aiUnit, Ability basicAttack)
+        {
+            if (!aiUnit.CanMove || aiUnit.Suit?.EquippedClassData?.MoveTargetingStrategy == null)
+                return null;
 
-            // Approach the ally with the shortest reachable path to attack range.
+            // Approach the target with the shortest reachable path to attack range.
             // Prefer higher combined tile threat when paths are equally short.
             // Recalculate each turn because units and tile acceptance can change.
-            if (aiUnit.CanMove && aiUnit.Suit?.EquippedClassData?.MoveTargetingStrategy != null)
+            List<Tile> bestPath = null;
+            Tile bestDestination = null;
+            float bestPathThreat = float.NegativeInfinity;
+            List<Unit> potentialTargets =
+                combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
+            foreach (Unit target in potentialTargets)
             {
-                List<Tile> bestPath = null;
-                Tile bestDestination = null;
-                float bestPathThreat = float.NegativeInfinity;
-                List<Unit> potentialTargets =
-                    combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
-                foreach (Unit target in potentialTargets)
+                if (!CombatPathfinder.TryFindPathToAbilityRange(aiUnit, target.Tile, basicAttack, out List<Tile> path) || path.Count < 2)
+                    continue;
+
+                Tile destination = null;
+                for (int i = path.Count - 1; i > 0; i--)
                 {
-                    if (!CombatPathfinder.TryFindPathToAbilityRange(aiUnit, target.Tile, basicAttack, out List<Tile> path) || path.Count < 2)
+                    if (!UnitMoveState.CanMove(aiUnit, path[i]))
                         continue;
 
-                    Tile destination = null;
-                    for (int i = path.Count - 1; i > 0; i--)
-                    {
-                        if (!UnitMoveState.CanMove(aiUnit, path[i]))
-                            continue;
-
-                        destination = path[i];
-                        break;
-                    }
-
-                    if (destination == null)
-                        continue;
-
-                    float threat = ThreatTracker.GetThreatFromTile(target.Tile, aiUnit);
-                    if (bestPath == null || path.Count < bestPath.Count ||
-                        (path.Count == bestPath.Count && threat > bestPathThreat))
-                    {
-                        bestPath = path;
-                        bestDestination = destination;
-                        bestPathThreat = threat;
-                    }
+                    destination = path[i];
+                    break;
                 }
 
-                if (bestDestination != null && actions.TryMove(bestDestination))
-                    return;
+                if (destination == null)
+                    continue;
+
+                float threat = ThreatTracker.GetThreatFromTile(target.Tile, aiUnit);
+                if (bestPath == null || path.Count < bestPath.Count ||
+                    (path.Count == bestPath.Count && threat > bestPathThreat))
+                {
+                    bestPath = path;
+                    bestDestination = destination;
+                    bestPathThreat = threat;
+                }
             }
 
-            actions.Pass();
+            return bestDestination;
         }
     }
 }

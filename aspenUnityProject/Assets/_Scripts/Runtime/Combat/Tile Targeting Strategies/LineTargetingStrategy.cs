@@ -29,6 +29,10 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
         public IReadOnlyDictionary<CubeCoordinateDirections, int> DirectionRanges => _directionRanges;
 
+        public LineTargetingStrategy() : this(UnitTargetType.Any, null)
+        {
+        }
+
         public LineTargetingStrategy(UnitTargetType targetType, IReadOnlyDictionary<CubeCoordinateDirections, int> directionRanges) : base(targetType)
         {
             foreach (CubeCoordinateDirections direction in Enum.GetValues(typeof(CubeCoordinateDirections)))

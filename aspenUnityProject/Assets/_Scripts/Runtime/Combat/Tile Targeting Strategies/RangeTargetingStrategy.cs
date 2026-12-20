@@ -12,6 +12,10 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
     {
         [SerializeField, Min(0), MaxValue(3)] private int _range = 1;
 
+        public RangeTargetingStrategy() : this(UnitTargetType.Any, 1)
+        {
+        }
+
         public RangeTargetingStrategy(UnitTargetType targetType, int range) : base(targetType)
         {
             _range = range;

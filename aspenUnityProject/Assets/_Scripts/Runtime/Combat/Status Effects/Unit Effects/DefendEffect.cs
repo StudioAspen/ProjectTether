@@ -4,31 +4,34 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public class DefendEffect : StatusEffect<Unit>
+    public class DefendEffect : TurnDurationStatusEffect
     {
-        public override bool AllowMultiple => false;
-
         [SerializeField, Min(1f)] private float _speedMultiplier = 1.2f;
         [SerializeField, Min(0)] private int _onHitEnergyRegen = 1;
 
-        private protected override void OnApply()
+        private float _pendingSpeedMultiplier;
+
+        private protected override void ApplyEffect()
         {
-            Owner.OnPrepareForTurn += OnPrepareForTurn;
             CombatManager.OnUnitDamaged += OnUnitDamaged;
             CombatManager.TurnQueue.SpeedUpNextTurn(Owner, _speedMultiplier);
+            _pendingSpeedMultiplier = _speedMultiplier;
         }
 
         private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
+            base.OnStack(effect, cause);
             DefendEffect incoming = (DefendEffect)effect;
-            CombatManager.TurnQueue.ChangeNextTurnSpeedMultiplier(Owner, _speedMultiplier, incoming._speedMultiplier);
+            CombatManager.TurnQueue.ChangeNextTurnSpeedMultiplier(Owner, _pendingSpeedMultiplier, incoming._speedMultiplier);
             _speedMultiplier = incoming._speedMultiplier;
             _onHitEnergyRegen = incoming._onHitEnergyRegen;
+            _pendingSpeedMultiplier = _speedMultiplier;
         }
 
-        private void OnPrepareForTurn()
+        private protected override void OnOwnerTurnPreparing()
         {
-            RemoveSelfFromOwner();
+            // The accelerated turn has been consumed, even if the effect lasts longer.
+            _pendingSpeedMultiplier = 1f;
         }
 
         private void OnUnitDamaged(ResolvedDamageResult damage)
@@ -39,9 +42,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             Owner.Suit.RegenerateEnergy(_onHitEnergyRegen);
         }
 
-        public override void OnRemove()
+        private protected override void RemoveEffect()
         {
-            Owner.OnPrepareForTurn -= OnPrepareForTurn;
             CombatManager.OnUnitDamaged -= OnUnitDamaged;
         }
     }

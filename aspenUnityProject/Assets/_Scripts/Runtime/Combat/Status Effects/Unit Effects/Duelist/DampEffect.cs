@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
+    [System.Serializable]
     public class DampEffect : ElementAffinityOverrideEffect
     {
-        public override bool AllowMultiple => false;
         public override bool IsStackable => false;
     }
     

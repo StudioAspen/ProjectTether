@@ -57,6 +57,8 @@ MonoBehaviour:
       type: {class: DampEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Damp
+        _isInfinite: 1
+        _duration: 1
         _element: 4
         _affinity: 1
     - rid: 7774125985409531999

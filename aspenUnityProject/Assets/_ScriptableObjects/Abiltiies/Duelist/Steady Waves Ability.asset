@@ -21,9 +21,9 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Steady Waves
-        _hideCosts: 0
         <EnergyCost>k__BackingField: 15
         <CapacityCost>k__BackingField: 1
+        <Accuracy>k__BackingField: 0.9
         <TargetingStrategy>k__BackingField:
           rid: 7774125985409532001
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}

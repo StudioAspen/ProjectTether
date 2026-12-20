@@ -11,6 +11,10 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
     {
         [SerializeField, Min(0)] private int _range = 1;
 
+        public MovableRangeTargetingStrategy() : this(UnitTargetType.SameFactionAndNeutral, 1)
+        {
+        }
+
         public MovableRangeTargetingStrategy(UnitTargetType type, int range) : base(type)
         {
             _range = Mathf.Max(0, range);

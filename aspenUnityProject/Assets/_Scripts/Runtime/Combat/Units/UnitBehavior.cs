@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.Units
         {
             Idle,
             Move,
-            Attack,
+            Dodge,
             OnHit,
             OnHeal,
             Death,
@@ -160,6 +160,9 @@ namespace _Scripts.Runtime.Combat.Units
                 case UnitDeathState deathState:
                     PlayDeathAnimation(deathState);
                     break;
+                case UnitDodgeState dodgeState:
+                    PlayDodgeAnimation(dodgeState);
+                    break;
                 case UnitMoveState moveState:
                     PlayMoveAnimation(moveState);
                     break;
@@ -176,6 +179,15 @@ namespace _Scripts.Runtime.Combat.Units
             {
                 deathState.CompleteDeathPresentation();
                 gameObject.SetActive(false);
+            });
+        }
+        
+        private void PlayDodgeAnimation(UnitDodgeState dodgeState)
+        {
+            ChangeAnimationState(AnimationState.Dodge, () =>
+            {
+                ChangeAnimationState(AnimationState.Idle);
+                dodgeState.CompleteDodgePresentation();
             });
         }
         
@@ -224,7 +236,9 @@ namespace _Scripts.Runtime.Combat.Units
                 {
                     ChangeAnimationState(AnimationState.Idle);
                     abilityState.CompleteCastPresentation();
-                    PlayAbilityPresentation(abilityState);
+                    
+                    if (abilityState.Outcome == ExecuteAbilityState.CastOutcome.Hit)
+                        PlayAbilityPresentation(abilityState);
                 });
         }
 

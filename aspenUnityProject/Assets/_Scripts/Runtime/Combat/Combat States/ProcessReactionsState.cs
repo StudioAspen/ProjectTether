@@ -7,6 +7,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
     public class ProcessReactionsState : CombatState
     {
         private readonly List<UnitDeathState> _deaths = new();
+        private readonly List<UnitDodgeState> _dodges = new();
         private readonly List<UnitActionState> _reactions = new();
         private readonly HashSet<object> _queuedReactionKeys = new();
         
@@ -17,12 +18,24 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            // React to the deaths first, then resume processing reactions
+            // React to the deaths first
             if (_deaths.Count > 0)
             {
                 _context.PushState(this);
                 _context.PushState(new CompositeState(_stateMachine, _context, _deaths));
                 _deaths.Clear();
+                Complete();
+                return;
+            }
+            
+            // React to the dodges next
+            // Dead units no longer have a presentation to complete their dodge.
+            _dodges.RemoveAll(dodge => !dodge.CanPerform());
+            if (_dodges.Count > 0)
+            {
+                _context.PushState(this);
+                _context.PushState(new CompositeState(_stateMachine, _context, _dodges));
+                _dodges.Clear();
                 Complete();
                 return;
             }
@@ -50,6 +63,12 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (reaction is UnitDeathState death)
             {
                 _deaths.Add(death);
+                return;
+            }
+
+            if (reaction is UnitDodgeState dodge)
+            {
+                _dodges.Add(dodge);
                 return;
             }
             

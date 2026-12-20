@@ -31,7 +31,7 @@ namespace _Scripts.Runtime.Combat.UI
                 _abilityButtons.Add(button);
                 TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 
-                buttonText.text = $"{ability.DisplayName} ({ability.EnergyCost})";
+                buttonText.text = $"{ability.EnergyCost} - {ability.DisplayName} ({ability.Accuracy * 100}%)";
                 button.onClick.AddListener(() =>
                 {
                     Menu.BackOrCloseIfCurrent(_menu);

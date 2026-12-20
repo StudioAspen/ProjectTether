@@ -72,16 +72,6 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 3a2dc37ee0c568849bb8e2ac843ae742, type: 3}
         _NormalizedStartTime: NaN
-    - Key: 2
-      Value:
-        _FadeDuration: 0.25
-        _Speed: 1
-        _Events:
-          _NormalizedTimes: []
-          _Callbacks: []
-          _Names: []
-        _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
-        _NormalizedStartTime: 0
     - Key: 5
       Value:
         _FadeDuration: 0.25
@@ -111,7 +101,7 @@ MonoBehaviour:
           _Callbacks: []
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: b4a7b9150b36d3a44bcaa6a8164784b1, type: 3}
-        _NormalizedStartTime: NaN
+        _NormalizedStartTime: 0
     - Key: 4
       Value:
         _FadeDuration: 0.25
@@ -132,10 +122,20 @@ MonoBehaviour:
           _Names: []
         _Clip: {fileID: -203655887218126122, guid: 9337607206350a54c9f98871e1ab989f, type: 3}
         _NormalizedStartTime: 0
+    - Key: 2
+      Value:
+        _FadeDuration: 0.25
+        _Speed: 1
+        _Events:
+          _NormalizedTimes: []
+          _Callbacks: []
+          _Names: []
+        _Clip: {fileID: -203655887218126122, guid: 29ef5808d7525fe44971b38635e2c310, type: 3}
+        _NormalizedStartTime: 0
     _enumKeyNames:
     - Idle
     - Move
-    - Attack
+    - Dodge
     - OnHit
     - OnHeal
     - Death

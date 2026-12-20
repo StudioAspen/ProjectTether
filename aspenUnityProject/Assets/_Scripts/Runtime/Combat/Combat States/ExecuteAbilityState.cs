@@ -17,9 +17,17 @@ namespace _Scripts.Runtime.Combat.Combat_States
         public Ability Ability => Cause.Ability;
         
         public bool HasCompletedCastPresentation { get; private set; }
-        
+
+        public enum CastOutcome
+        {
+            Hit,
+            Miss,
+            Cancelled
+        }
+        public CastOutcome Outcome { get; private set; }
         public event Action OnCastCompleted = delegate { };
 
+        private bool CanResolveEffects => HasCompletedCastPresentation && Outcome == CastOutcome.Hit;
         private int _resolvedImpactIndex = -1;
         
         public ExecuteAbilityState(
@@ -32,11 +40,19 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            if (!Ability.TryConsumeEnergy(Unit, Tile, Ability, Cause.IsOriginal))
+            if (!Ability.CanCastAbility(Unit, Tile, Ability, Cause.IsOriginal))
             {
+                Outcome = CastOutcome.Cancelled;
                 Complete();
                 return;
             }
+            
+            if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
+                Outcome = CastOutcome.Hit;
+            else if (CustomUtils.RollChance(Ability.Accuracy))
+                Outcome = CastOutcome.Hit;
+            else
+                Outcome = CastOutcome.Miss;
             
             Unit.NotifyAbilityStartedCasting(this);
         }
@@ -52,44 +68,53 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
 
             HasCompletedCastPresentation = true;
+            
+            if (Outcome == CastOutcome.Hit && !Ability.TryConsumeEnergy(Unit, Tile, Ability, Cause.IsOriginal))
+                Outcome = CastOutcome.Cancelled;
+            
             OnCastCompleted?.Invoke();
+
+            if (Outcome == CastOutcome.Miss)
+            {
+                QueueTargetDodges();
+                CompleteAbilityState();
+            }
+            else if (Outcome == CastOutcome.Cancelled)
+                CompleteAbilityState();
         }
-        
+
         public void ResolveImpact(int index)
         {
-            if (!HasCompletedCastPresentation)
+            if (!CanResolveEffects)
                 return;
             
             if (!Ability.UsesImpacts)
                 return;
 
-            if (_resolvedImpactIndex >= index)
+            int expectedIndex = _resolvedImpactIndex + 1;
+            if (index != expectedIndex)
             {
-                Debug.LogError($"Can't resolve impact {index} more than once");
+                Debug.LogError($"Expected impact {expectedIndex}, received {index}");
                 return;
             }
             
             if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
                 return;
             
+            _resolvedImpactIndex = index;
             effectsGroup.ApplyEffectsGroup(Unit, Tile, Cause);
-            _resolvedImpactIndex++;
         }
 
         private void ResolveRemainingImpacts()
         {
-            if (!HasCompletedCastPresentation)
+            if (!CanResolveEffects)
                 return;
             
             if (!Ability.UsesImpacts)
                 return;
             
-            var impactEffects = Ability.ImpactEffects;
-            for (int i = _resolvedImpactIndex + 1; i < impactEffects.Count; i++)
-            {
-                var effects = impactEffects[i];
-                effects.ApplyEffectsGroup(Unit, Tile, Cause);
-            }
+            for (int i = _resolvedImpactIndex + 1; i < Ability.ImpactEffects.Count; i++)
+                ResolveImpact(i);
         }
 
         /// <summary>
@@ -98,12 +123,23 @@ namespace _Scripts.Runtime.Combat.Combat_States
         /// </summary>
         public void CompleteAbilityPresentation()
         {
-            if (!HasCompletedCastPresentation)
+            if (!CanResolveEffects)
                 return;
             
             ResolveRemainingImpacts();
             Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile, Cause);
-            
+
+            CompleteAbilityState();
+        }
+
+        private void QueueTargetDodges()
+        {
+            foreach (Unit target in Tile.Units)
+                _context.ProcessReactionsState.QueueReaction(new UnitDodgeState(_stateMachine, _context, target));
+        }
+        
+        private void CompleteAbilityState()
+        {
             _context.PushState(_context.ProcessReactionsState);
             Complete();
         }

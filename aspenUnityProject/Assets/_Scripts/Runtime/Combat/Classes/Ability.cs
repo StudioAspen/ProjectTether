@@ -14,15 +14,14 @@ namespace _Scripts.Runtime.Combat.Classes
     public class Ability
     {
         [field: SerializeField, FoldoutGroup("Display")] public string DisplayName { get; private set; } = "New Ability";
-        
-        [SerializeField, HideInInspector] private bool _hideCosts;
-        private bool ShowCosts => !_hideCosts;
 
-        [field: SerializeField, Min(0), FoldoutGroup("Cost", VisibleIf = nameof(ShowCosts))] public int EnergyCost { get; private set; } = 1;
-        [field: SerializeField, Min(0), FoldoutGroup("Cost", VisibleIf = nameof(ShowCosts))] public int CapacityCost { get; private set; } = 1;
+        [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int EnergyCost { get; private set; } = 1;
+        [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int CapacityCost { get; private set; } = 1;
+        
+        [field: SerializeField, Min(0), MaxValue(1f), FoldoutGroup("Accuracy")] public float Accuracy { get; private set; } = 1f;
         
         [field: SerializeReference, FoldoutGroup("Targeting")] public TileTargetingStrategy TargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 1);
-
+        
         [System.Serializable]
         public class EffectsGroup
         {
@@ -53,8 +52,7 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField, FoldoutGroup("Effects")] public bool UsesImpacts { get; private set; }
         [SerializeField, ShowIf("UsesImpacts"), FoldoutGroup("Effects")] private List<EffectsGroup> _impactEffects = new();
         public IReadOnlyList<EffectsGroup> ImpactEffects => _impactEffects;
-
-
+        
         public static bool CanCastAbility(Unit unit, Tile tile, Ability ability, bool requireFullCost = true)
         {
             return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability, requireFullCost);
@@ -73,7 +71,7 @@ namespace _Scripts.Runtime.Combat.Classes
 
         public static bool TryConsumeEnergy(Unit caster, Tile targetTile, Ability ability, bool requireFullCost = true)
         {
-            if (!CanTargetAbility(caster, targetTile, ability))
+            if (!CanCastAbility(caster, targetTile, ability, requireFullCost))
                 return false;
 
             return caster.Suit.TryConsumeAbilityCost(ability, requireFullCost);

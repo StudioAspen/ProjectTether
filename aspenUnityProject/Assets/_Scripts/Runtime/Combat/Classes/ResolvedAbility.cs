@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Presentation;
 using _Scripts.Runtime.Combat.Status_Effects;
+using _Scripts.Runtime.Combat.Status_Effects.Tile_Effects;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
+using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Classes
 {
@@ -17,7 +19,8 @@ namespace _Scripts.Runtime.Combat.Classes
         public Ability Source { get; }
         public Unit Caster { get; }
         public AbilityPresentation AbilityPresentationPrefab => Source.AbilityPresentationPrefab;
-        public float Accuracy { get; }
+        private float _accuracy;
+        public float Accuracy => Mathf.Clamp01(_accuracy);
         public bool UseAccuracy { get; }
 
         public TileTargetingStrategy AimTargetingStrategy { get; private set; }
@@ -38,7 +41,7 @@ namespace _Scripts.Runtime.Combat.Classes
         {
             Source = source;
             Caster = caster;
-            Accuracy = source.Accuracy;
+            _accuracy = source.Accuracy;
             UseAccuracy = source.UseAccuracy;
             AimTargetingStrategy = source.AimTargetingStrategy;
             AreaTargetingStrategy = source.AreaTargetingStrategy;
@@ -67,9 +70,19 @@ namespace _Scripts.Runtime.Combat.Classes
             AimTargetingStrategy = strategy;
         }
 
+        public void AddAccuracy(float amount)
+        {
+            _accuracy += amount;
+        }
+
         public void SetAreaTargetingStrategy(TileTargetingStrategy strategy)
         {
             AreaTargetingStrategy = strategy;
+        }
+
+        public bool IsMovementAbility()
+        {
+            return EffectGroups.SelectMany(group => group.CenterTileEffects).OfType<MoveCasterTileEffect>().Any();
         }
 
         public IReadOnlyList<Tile> GetAimCandidates()
@@ -81,7 +94,10 @@ namespace _Scripts.Runtime.Combat.Classes
 
         public bool CanAimAt(Tile tile)
         {
-            return tile != null && AimTargetingStrategy?.IsTileTargetable(Caster, tile) == true;
+            if (tile == null || AimTargetingStrategy?.IsTileTargetable(Caster, tile) != true)
+                return false;
+
+            return !IsMovementAbility() || MoveCasterTileEffect.CanMove(Caster, tile);
         }
 
         /// <summary>

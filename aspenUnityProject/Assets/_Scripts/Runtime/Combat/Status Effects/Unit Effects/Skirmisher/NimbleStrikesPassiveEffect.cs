@@ -10,7 +10,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher
         public override bool IsStackable => false;
         
         [SerializeField, Min(0)] private int _startingNimbleStacks = 2;
-        [SerializeField] private NimbleEffect _nimbleEffect = new();
+        [SerializeField] private StatusEffectAssetSO<Unit> _nimbleEffect;
         
         private protected override void OnApply()
         {
@@ -28,7 +28,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher
         private void ApplyStartingNimbleStacks()
         {
             for (int i = 0; i < _startingNimbleStacks; i++)
-                Owner.StatusEffects.ApplyStatusEffect(_nimbleEffect, Cause);
+                ApplyNimbleStack();
+        }
+
+        private void ApplyNimbleStack()
+        {
+            if (_nimbleEffect != null && _nimbleEffect.Object is NimbleEffect nimbleEffect)
+                Owner.StatusEffects.ApplyStatusEffect(nimbleEffect, Cause);
         }
         
         private void OnUnitDamaged(ResolvedDamageResult result)
@@ -48,7 +54,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher
             if (!ReferenceEquals(attacker, Owner))
                 return;
             
-            Owner.StatusEffects.ApplyStatusEffect(_nimbleEffect, Cause);
+            ApplyNimbleStack();
         }
 
         private void HandleGettingHit(ResolvedDamageResult result)

@@ -18,10 +18,12 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         }
 
         [SerializeField] private protected UnitTargetType _targetType;
+        [field: SerializeField] public bool IncludeCenter { get; private set; } = true;
         
-        public TileTargetingStrategy(UnitTargetType targetType)
+        public TileTargetingStrategy(UnitTargetType targetType, bool includeCenter = true)
         {
             _targetType = targetType;
+            IncludeCenter = includeCenter;
         }
         
         public List<Tile> GetCandidateTiles(Unit targeter)
@@ -30,7 +32,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         }
 
         /// <summary>
-        /// Returns tiles in the targeting area before faction, occupancy, or action validation.
+        /// Returns tiles in the targeting area before target type, occupancy, or action validation.
         /// </summary>
         public abstract List<Tile> GetCandidateTiles(Unit targeter, Tile origin);
 
@@ -52,8 +54,13 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
             return IsTileTargetable(targeter, path[0], path[path.Count - 1]);
         }
 
-        private protected bool IsFactionTargetable(Faction targeterFaction, Faction targetFaction)
+        private protected bool IsTargetTypeAllowed(Unit targeter, Tile origin, Tile target)
         {
+            if (!IncludeCenter && target == origin)
+                return false;
+
+            Faction targeterFaction = targeter.Data.Faction;
+            Faction targetFaction = target.CurrentFaction;
             bool sameFaction = targeterFaction == targetFaction;
             bool neutralTarget = targetFaction == Faction.Neutral;
             // Neutral units oppose both Ally and Enemy; other factions only oppose each other.

@@ -26,12 +26,13 @@ namespace _Scripts.Runtime.Combat.UI
 
             foreach (Ability ability in currentUnit.Suit.EquippedAbilities)
             {
+                ResolvedAbility resolvedAbility = ResolvedAbility.Resolve(currentUnit, ability);
                 Button button = Instantiate(_buttonPrefab, _abilityButtonsParent);
                 button.interactable = currentUnit.CanUseAbility(ability);
                 _abilityButtons.Add(button);
                 TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 
-                string accuracy = ability.UseAccuracy ? $"{ability.Accuracy * 100}%" : "N/A";
+                string accuracy = resolvedAbility.UseAccuracy ? $"{resolvedAbility.Accuracy * 100f:0.##}%" : "N/A";
                 buttonText.text = $"{ability.EnergyCost} - {ability.DisplayName} ({accuracy})";
                 button.onClick.AddListener(() =>
                 {

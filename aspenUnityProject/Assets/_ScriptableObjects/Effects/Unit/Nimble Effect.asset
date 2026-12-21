@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d5d809e7a5e42f696ba703435cfb1e2, type: 3}
+  m_Name: Nimble Effect
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Status_Effects.Unit_Effects.UnitStatusEffectAssetSO
+  <Object>k__BackingField:
+    rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: NimbleEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Nimble
+        _strengthPercentIncreasePerStack: 0.05
+        _dodgeChancePerStack: 0.075

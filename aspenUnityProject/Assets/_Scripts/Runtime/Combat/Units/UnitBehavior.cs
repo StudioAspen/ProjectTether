@@ -164,7 +164,7 @@ namespace _Scripts.Runtime.Combat.Units
                     PlayDodgeAnimation(dodgeState);
                     break;
                 case UnitMoveState moveState:
-                    PlayMoveAnimation(moveState);
+                    PlayMoveAnimation(moveState.Tile, moveState.CompleteMovePresentation);
                     break;
                 case ExecuteAbilityState abilityState:
                     PlayAbilityCast(abilityState);
@@ -191,11 +191,12 @@ namespace _Scripts.Runtime.Combat.Units
             });
         }
         
-        private void PlayMoveAnimation(UnitMoveState moveState)
+        private void PlayMoveAnimation(Tile tile, Action onComplete)
         {
+            transform.DOKill();
             ChangeAnimationState(AnimationState.Move);
 
-            TileBehavior targetTileBehavior = CombatManagerBehavior.TileBehaviors[moveState.Tile];
+            TileBehavior targetTileBehavior = CombatManagerBehavior.TileBehaviors[tile];
             Transform targetTileSpawnPoint = targetTileBehavior.GetAvailableUnitSpawnPoint();
 
             Vector3 destination = targetTileBehavior.transform.position;
@@ -211,15 +212,25 @@ namespace _Scripts.Runtime.Combat.Units
             float moveDuration = CombatManagerBehavior.UnitMoveDuration;
             float rotateDuration = CombatManagerBehavior.UnitRotateDuration;
 
-            transform.DOKill();
             transform.DORotateQuaternion(
                 Quaternion.LookRotation(destination - transform.position, Vector3.up), rotateDuration);
-            transform.DOMove(destination, moveDuration).OnComplete(() =>
+
+            bool completed = false;
+            void CompleteMovement()
             {
+                if (completed)
+                    return;
+
+                completed = true;
+                transform.position = destination;
                 ChangeAnimationState(AnimationState.Idle);
                 transform.SetParent(targetTileBehavior.transform);
-                moveState.CompleteMovePresentation();
-            }).OnKill(() => moveState.CompleteMovePresentation());
+                onComplete();
+            }
+
+            transform.DOMove(destination, moveDuration)
+                .OnComplete(CompleteMovement)
+                .OnKill(CompleteMovement);
         }
         
         private void PlayAbilityCast(ExecuteAbilityState abilityState)
@@ -237,7 +248,12 @@ namespace _Scripts.Runtime.Combat.Units
                     ChangeAnimationState(AnimationState.Idle);
                     abilityState.CompleteCastPresentation();
                     
-                    if (abilityState.Outcome == ExecuteAbilityState.CastOutcome.Hit)
+                    if (abilityState.Outcome != ExecuteAbilityState.CastOutcome.Hit)
+                        return;
+
+                    if (abilityState.ResolvedAbility.IsMovementAbility())
+                        PlayMoveAnimation(abilityState.Tile, abilityState.CompleteAbilityPresentation);
+                    else
                         PlayAbilityPresentation(abilityState);
                 });
         }

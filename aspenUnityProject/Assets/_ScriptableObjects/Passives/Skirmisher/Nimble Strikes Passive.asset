@@ -32,7 +32,4 @@ MonoBehaviour:
       data:
         <DisplayName>k__BackingField: Nimble Strikes Passive
         _startingNimbleStacks: 2
-        _nimbleEffect:
-          <DisplayName>k__BackingField: Nimble
-          _strengthPercentIncreasePerStack: 0.05
-          _dodgeChancePerStack: 0.075
+        _nimbleEffect: {fileID: 11400000, guid: 6391446bcfbb456d93f2dba3310f3731, type: 2}

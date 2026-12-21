@@ -16,7 +16,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         {
         }
 
-        public RangeTargetingStrategy(UnitTargetType targetType, int range) : base(targetType)
+        public RangeTargetingStrategy(UnitTargetType targetType, int range, bool includeCenter = true) : base(targetType, includeCenter)
         {
             _range = range;
         }
@@ -28,11 +28,8 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
         public override bool IsTileTargetable(Unit targeter, Tile origin, Tile target)
         {
-            if (targeter == null || origin == null || target == null)
-                return false;
-
-            return IsFactionTargetable(targeter.Data.Faction, target.CurrentFaction) &&
-                   GetCandidateTiles(targeter, origin).Contains(target);
+            return GetCandidateTiles(targeter, origin).Contains(target) &&
+                   IsTargetTypeAllowed(targeter, origin, target);
         }
 
         public static List<Tile> GetTilesInRange(Tile center, int range)

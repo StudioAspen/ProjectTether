@@ -15,14 +15,14 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         {
         }
 
-        public MovableRangeTargetingStrategy(UnitTargetType type, int range) : base(type)
+        public MovableRangeTargetingStrategy(UnitTargetType type, int range, bool includeCenter = false) : base(type, includeCenter)
         {
             _range = Mathf.Max(0, range);
         }
         
         public override List<Tile> GetCandidateTiles(Unit targeter, Tile origin)
         {
-            if (targeter == null || origin == null || _range <= 0)
+            if (targeter == null || origin == null || _range < 0)
                 return new();
 
             // Distance is a lower bound on path length; blocked routes are rejected during validation.
@@ -33,14 +33,14 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
         public override bool IsTileTargetable(Unit targeter, Tile origin, Tile target)
         {
-            return _range > 0 && CombatPathfinder.TryFindPathFrom(targeter, origin, target, out var path) &&
+            return _range >= 0 && CombatPathfinder.TryFindPathFrom(targeter, origin, target, out var path) &&
                    IsPathTargetable(targeter, path);
         }
 
         public override bool IsPathTargetable(Unit targeter, IReadOnlyList<Tile> path)
         {
-            return path.Count > 1 && path.Count - 1 <= _range &&
-                   IsFactionTargetable(targeter.Data.Faction, path[path.Count - 1].CurrentFaction);
+            return path.Count > 0 && path.Count - 1 <= _range &&
+                   IsTargetTypeAllowed(targeter, path[0], path[path.Count - 1]);
         }
 
         public static List<Tile> GetTilesInRange(Unit targeter, int range)

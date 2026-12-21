@@ -33,7 +33,8 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
         {
         }
 
-        public LineTargetingStrategy(UnitTargetType targetType, IReadOnlyDictionary<CubeCoordinateDirections, int> directionRanges) : base(targetType)
+        public LineTargetingStrategy(UnitTargetType targetType, IReadOnlyDictionary<CubeCoordinateDirections, int> directionRanges,
+            bool includeCenter = true) : base(targetType, includeCenter)
         {
             foreach (CubeCoordinateDirections direction in Enum.GetValues(typeof(CubeCoordinateDirections)))
                 _directionRanges[direction] = directionRanges != null && directionRanges.TryGetValue(direction, out int range)
@@ -49,7 +50,7 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
             candidates.Add(origin);
 
-            // Include the center once, then extend rays. Occupants and intervening tiles do not block targeting.
+            // Extend rays from the center. Occupants and intervening tiles do not block targeting.
             foreach (Tile tile in origin.CombatManager.Tiles.Values)
             {
                 int distance = CombatHexGrid.GetDistanceBetween(origin.CubeCoordinates, tile.CubeCoordinates);
@@ -75,9 +76,8 @@ namespace _Scripts.Runtime.Combat.Tile_Targeting_Strategies
 
         public override bool IsTileTargetable(Unit targeter, Tile origin, Tile target)
         {
-            return targeter != null && origin != null && target != null &&
-                   IsFactionTargetable(targeter.Data.Faction, target.CurrentFaction) &&
-                   GetCandidateTiles(targeter, origin).Contains(target);
+            return GetCandidateTiles(targeter, origin).Contains(target) &&
+                   IsTargetTypeAllowed(targeter, origin, target);
         }
     }
 }

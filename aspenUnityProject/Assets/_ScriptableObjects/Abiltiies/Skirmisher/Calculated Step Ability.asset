@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da720a986d354714b99e84e4be3964e0, type: 3}
+  m_Name: Calculated Step Ability
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.AbilityAssetSO
+  <Object>k__BackingField:
+    rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1000
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Calculated Step
+        <EnergyCost>k__BackingField: 5
+        <CapacityCost>k__BackingField: 1
+        <UseAccuracy>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
+        <AimTargetingStrategy>k__BackingField:
+          rid: 7774126047365431296
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 1002
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          <ConsiderDodge>k__BackingField: 0
+          _centerTileEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774126047365431457
+            _assetVersion: {fileID: 0}
+          _areaTileEffects: []
+          _selfUnitEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 1003
+            _assetVersion: {fileID: 0}
+          - _isAsset: 1
+            _inlineVersion:
+              rid: -2
+            _assetVersion: {fileID: 11400000, guid: 6391446bcfbb456d93f2dba3310f3731, type: 2}
+        <UsesImpacts>k__BackingField: 0
+        _impactEffects: []
+    - rid: 1002
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        <IncludeCenter>k__BackingField: 1
+        _range: 0
+    - rid: 1003
+      type: {class: FocusedEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Focused
+        _accuracyBonus: 0.15
+    - rid: 7774126047365431296
+      type: {class: LineTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 1
+        <IncludeCenter>k__BackingField: 0
+        _directionRanges:
+          _serializedList:
+          - Key: 0
+            Value: 2
+          - Key: 1
+            Value: 2
+          - Key: 2
+            Value: 2
+          - Key: 3
+            Value: 2
+          - Key: 4
+            Value: 2
+          - Key: 5
+            Value: 2
+          _enumKeyNames:
+          - SE
+          - SW
+          - W
+          - NW
+          - NE
+          - E
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1
+    - rid: 7774126047365431457
+      type: {class: MoveCasterTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Effect

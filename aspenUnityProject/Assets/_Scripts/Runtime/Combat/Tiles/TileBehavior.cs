@@ -75,9 +75,6 @@ namespace _Scripts.Runtime.Combat.Tiles
 
         public void ChangeVisualState(VisualState newState)
         {
-            if (CurrentVisualState == newState)
-                return;
-            
             CurrentVisualState = newState;
 
             if (newState == VisualState.None)
@@ -97,11 +94,12 @@ namespace _Scripts.Runtime.Combat.Tiles
                 color = _selectedAreaOverlayColor;
             
             float pulseSpeed = 0f;
-            if (newState == VisualState.Cursor)
+            if (newState is VisualState.Cursor or VisualState.SelectedArea)
                 pulseSpeed = _defaultOverlayPulseSpeed;
 
             _overlayVfx.SetFloat("PulseSpeed", pulseSpeed);
             _overlayVfx.SetVector4("OuterColor", color);
+            _overlayVfx.Reinit();
         }
     }
 }

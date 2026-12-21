@@ -11,9 +11,4 @@ namespace _Scripts.Runtime.Combat
         Wind,
         Fire
     }
-    
-    public interface IBasicAttackElementOverride
-    {
-        Element GetElementOverride();
-    }
 }

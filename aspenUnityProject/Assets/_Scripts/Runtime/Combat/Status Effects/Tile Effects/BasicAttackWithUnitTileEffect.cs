@@ -20,5 +20,10 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
             foreach (Unit target in targets)
                 attacker.PerformBasicAttack(target, _type, _element, Cause);
         }
+
+        public void SetElement(Element element)
+        {
+            _element = element;
+        }
     }
 }

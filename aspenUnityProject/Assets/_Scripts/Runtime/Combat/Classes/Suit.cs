@@ -245,9 +245,10 @@ namespace _Scripts.Runtime.Combat.Classes
             if (ability == null)
                 return false;
 
-            bool isClassAbility = ReferenceEquals(ability, EquippedClassData?.BasicAttackAbility?.Object) ||
-                                  ReferenceEquals(ability, EquippedClassData?.DefendAbility?.Object);
-            if (!isClassAbility && !_equippedAbilities.Contains(ability))
+            Ability sourceAbility = ability.SourceAbility;
+            bool isClassAbility = ReferenceEquals(sourceAbility, EquippedClassData?.BasicAttackAbility?.Object) ||
+                                  ReferenceEquals(sourceAbility, EquippedClassData?.DefendAbility?.Object);
+            if (!isClassAbility && !_equippedAbilities.Contains(sourceAbility))
                 return false;
 
             if (!requireFullCost)

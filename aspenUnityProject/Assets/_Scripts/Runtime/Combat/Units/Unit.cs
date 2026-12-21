@@ -152,19 +152,7 @@ namespace _Scripts.Runtime.Combat.Units
             AttackStatType attackStat = type;
             float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
             
-            target.TryTakeDamage(damage, cause, type, GetBasicAttackElement(element), out _);
-        }
-
-        public Element GetBasicAttackElement(Element defaultElement)
-        {
-            var effects = StatusEffects.Effects;
-            for (int i = effects.Count - 1; i >= 0; i--)
-            {
-                if (effects[i] is IBasicAttackElementOverride modifier)
-                    return modifier.GetElementOverride();
-            }
-
-            return defaultElement;
+            target.TryTakeDamage(damage, cause, type, element, out _);
         }
         
         /// <summary>

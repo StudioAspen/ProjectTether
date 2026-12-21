@@ -227,7 +227,7 @@ namespace _Scripts.Runtime.Combat.Units
             if (abilityState.Tile != Unit.Tile)
                 RotateTowards(abilityState.Tile);
 
-            AnimationState animation = ReferenceEquals(abilityState.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
+            AnimationState animation = ReferenceEquals(abilityState.Cause.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
                     ? AnimationState.Defend
                     : AnimationState.CastAbility;
 

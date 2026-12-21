@@ -13,6 +13,9 @@ namespace _Scripts.Runtime.Combat.Classes
     [System.Serializable]
     public class Ability
     {
+        private Ability _sourceAbility;
+        public Ability SourceAbility => _sourceAbility ?? this;
+
         [field: SerializeField, FoldoutGroup("Display")] public string DisplayName { get; private set; } = "New Ability";
 
         [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int EnergyCost { get; private set; } = 1;
@@ -26,15 +29,26 @@ namespace _Scripts.Runtime.Combat.Classes
         public class EffectsGroup
         {
             [SerializeField] private List<StatusEffectReference<Tile>> _tileEffects = new();
-            public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference => reference.Object);
+            public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference =>
+                reference?.HasValue == true ? reference.Object : null);
             [SerializeField] private List<StatusEffectReference<Unit>> _selfUnitEffects = new();
-            public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference => reference.Object);
+            public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference =>
+                reference?.HasValue == true ? reference.Object : null);
 
-            public EffectsGroup(List<StatusEffectReference<Tile>> tileEffectReferences,
-                List<StatusEffectReference<Unit>> selfUnitEffectReferences)
+            public EffectsGroup(IEnumerable<StatusEffectReference<Tile>> tileEffectReferences,
+                IEnumerable<StatusEffectReference<Unit>> selfUnitEffectReferences)
             {
                 _tileEffects.AddRange(tileEffectReferences);
                 _selfUnitEffects.AddRange(selfUnitEffectReferences);
+            }
+
+            public EffectsGroup CreateCastInstance()
+            {
+                return new EffectsGroup(
+                    TileEffects.Select(effect => new StatusEffectReference<Tile>(
+                        effect?.GetRuntimeInstance<StatusEffect<Tile>>())),
+                    SelfUnitEffects.Select(effect => new StatusEffectReference<Unit>(
+                        effect?.GetRuntimeInstance<StatusEffect<Unit>>())));
             }
             
             public void ApplyEffectsGroup(Unit caster, Tile targetTile, CombatCause cause)
@@ -52,13 +66,23 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField, FoldoutGroup("Effects")] public bool UsesImpacts { get; private set; }
         [SerializeField, ShowIf("UsesImpacts"), FoldoutGroup("Effects")] private List<EffectsGroup> _impactEffects = new();
         public IReadOnlyList<EffectsGroup> ImpactEffects => _impactEffects;
-        
-        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability, bool requireFullCost = true)
+
+        public IEnumerable<EffectsGroup> EffectGroups => UsesImpacts ? _impactEffects.Append(CompleteEffects) : new[] { CompleteEffects };
+
+        /// <summary>
+        /// Creates a per-cast ability with its own effect groups and effect templates,
+        /// retaining the source ability for equipment validation.
+        /// </summary>
+        internal Ability CreateCastInstance()
         {
-            return CanTargetAbility(unit, tile, ability) && unit.Suit.CanUseAbility(ability, requireFullCost);
+            Ability instance = (Ability)MemberwiseClone();
+            instance._sourceAbility = SourceAbility;
+            instance.CompleteEffects = CompleteEffects?.CreateCastInstance();
+            instance._impactEffects = _impactEffects.Select(group => group?.CreateCastInstance()).ToList();
+            return instance;
         }
         
-        private static bool CanTargetAbility(Unit unit, Tile tile, Ability ability)
+        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability, bool requireFullCost = true)
         {
             if (unit == null || tile == null || ability == null)
                 return false;
@@ -66,7 +90,8 @@ namespace _Scripts.Runtime.Combat.Classes
             if (unit.Health.IsDead || unit.IsStunned)
                 return false;
 
-            return ability.TargetingStrategy.IsTileTargetable(unit, tile);
+            return ability.TargetingStrategy.IsTileTargetable(unit, tile) &&
+                   unit.Suit.CanUseAbility(ability, requireFullCost);
         }
 
         public static bool TryConsumeEnergy(Unit caster, Tile targetTile, Ability ability, bool requireFullCost = true)

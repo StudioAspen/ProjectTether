@@ -1,15 +1,37 @@
+using System.Linq;
+using _Scripts.Runtime.Combat.Combat_States;
+using _Scripts.Runtime.Combat.Status_Effects.Tile_Effects;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 {
     [System.Serializable]
-    public class RippleEffect : StatBuffEffect, IBasicAttackElementOverride
+    public class RippleEffect : StatBuffEffect
     {
         [SerializeField] private Element _basicAttackElement;
         
-        public Element GetElementOverride()
+        private protected override void ApplyEffect()
         {
-            return _basicAttackElement;
+            base.ApplyEffect();
+            Owner.OnAbilityStartedCasting += OnAbilityStartedCasting;
+        }
+
+        private protected override void RemoveEffect()
+        {
+            Owner.OnAbilityStartedCasting -= OnAbilityStartedCasting;
+            base.RemoveEffect();
+        }
+
+        private void OnAbilityStartedCasting(ExecuteAbilityState state)
+        {
+            if (!ReferenceEquals(state.Cause.Ability, Owner.Suit.EquippedClassData.BasicAttackAbility.Object))
+                return;
+
+            var basicAttackEffects = state.Ability.EffectGroups
+                .SelectMany(group => group.TileEffects)
+                .OfType<BasicAttackWithUnitTileEffect>();
+            foreach (var effect in basicAttackEffects)
+                effect.SetElement(_basicAttackElement);
         }
     }
 }

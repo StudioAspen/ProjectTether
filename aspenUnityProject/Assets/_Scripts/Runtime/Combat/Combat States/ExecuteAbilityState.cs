@@ -14,7 +14,11 @@ namespace _Scripts.Runtime.Combat.Combat_States
     {
         public readonly AbilityCause Cause;
         public Tile Tile => Cause.TargetTile;
-        public Ability Ability => Cause.Ability;
+        
+        /// <summary>
+        /// The mutable ability instance for this cast. Cause.Ability identifies the source ability.
+        /// </summary>
+        public Ability Ability { get; }
         
         public bool HasCompletedCastPresentation { get; private set; }
 
@@ -36,6 +40,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             AbilityCause cause) : base(stateMachine, context, cause.Caster)
         {
             Cause = cause;
+            Ability = cause.Ability?.CreateCastInstance();
         }
 
         public override void Enter()
@@ -47,14 +52,14 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             }
             
+            Unit.NotifyAbilityStartedCasting(this);
+
             if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
                 Outcome = CastOutcome.Hit;
             else if (CustomUtils.RollChance(Ability.Accuracy))
                 Outcome = CastOutcome.Hit;
             else
                 Outcome = CastOutcome.Miss;
-            
-            Unit.NotifyAbilityStartedCasting(this);
         }
 
         public override bool CanPerform()

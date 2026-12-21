@@ -37,21 +37,25 @@ namespace _Scripts.Runtime.Combat
 
     public static class DamageCalculator
     {
-        public static CalculatedDamageResult CalculateDamage(CombatManager combatManager, Unit target, float damage, AttackStatType attackStatType, Element element)
+        public static CalculatedDamageResult CalculateDamage(
+            CombatManager combatManager,
+            Unit target,
+            float power,
+            float attackStatValue,
+            AttackStatType attackStatType,
+            Element element)
         {
             GlobalDamageCalculationConstantsSO constants = combatManager.Config.DamageCalculationConstants;
             GlobalAffinityMultipliersSO affinityMultipliers = combatManager.Config.AffinityMultipliers;
             Stat defenseStat = attackStatType.ToDefenseStat();
 
-            float targetDefense = target.Stats[defenseStat].GetFloatValue();
-            float defenseMultiplier =
-                constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense);
+            float attackMultiplier = 1f + attackStatValue / constants.AttackDoubleDamagePoint;
 
-            float criticalChance = constants.DefaultCriticalChance;
-            float criticalMultiplier = 1f;
-            bool isCritical = CustomUtils.RollChance(criticalChance);
-            if (isCritical)
-                criticalMultiplier = constants.CriticalMultiplier;
+            float targetDefense = target.Stats[defenseStat].GetFloatValue();
+            float defenseMultiplier = constants.DefenseHalfDamagePoint / (constants.DefenseHalfDamagePoint + targetDefense);
+            
+            bool isCritical = CustomUtils.RollChance(constants.DefaultCriticalChance);
+            float criticalMultiplier = isCritical ? constants.CriticalMultiplier : 1f;
 
             float defendMultiplier = target.IsDefending ? constants.DefendMultiplier : 1f;
             
@@ -61,7 +65,8 @@ namespace _Scripts.Runtime.Combat
             float randomnessMultiplier = constants.DamageRandomnessMultiplier.GetRandomBetweenComponents();
             
             float finalDamage = 
-                damage *
+                power *
+                attackMultiplier *
                 defenseMultiplier * 
                 criticalMultiplier *
                 defendMultiplier *
@@ -70,7 +75,7 @@ namespace _Scripts.Runtime.Combat
 
             CalculatedDamageResult result = new CalculatedDamageResult()
             {
-                Damage = Mathf.RoundToInt(finalDamage),
+                Damage = Mathf.FloorToInt(finalDamage),
                 Type = attackStatType,
                 Element = element,
                 IsCritical = isCritical

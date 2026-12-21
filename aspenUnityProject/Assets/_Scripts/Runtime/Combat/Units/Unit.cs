@@ -151,29 +151,48 @@ namespace _Scripts.Runtime.Combat.Units
             CanMove = isEnabled;
         }
 
-        public float GetBasicAttackPower(AttackStatType type)
+        public void PerformBasicAttack(
+            Unit target,
+            float power,
+            AttackStatType type,
+            Element element,
+            CombatCause cause)
         {
-            return Stats[type.ToAttackStat()].GetFloatValue();
+            float attackStatValue = _stats[type.ToAttackStat()].GetFloatValue();
+            target.TryTakeDamage(power, attackStatValue, type, element, cause, out _);
         }
-        
-        public void PerformBasicAttack(Unit target, AttackStatType type, Element element, CombatCause cause, float? powerOverride = null)
+
+        public bool TryTakeDamage(
+            float power,
+            AttackStatType attackStatType,
+            Element element,
+            CombatCause cause,
+            out ResolvedDamageResult result)
         {
-            float damage = powerOverride ?? GetBasicAttackPower(type);
-            
-            target.TryTakeDamage(damage, cause, type, element, out _);
+            float attackStatValue = cause.Source is Unit attacker
+                ? attacker.Stats[attackStatType.ToAttackStat()].GetFloatValue()
+                : 0f;
+            return TryTakeDamage(power, attackStatValue, attackStatType, element, cause, out result);
         }
         
         /// <summary>
         /// Applies calculated damage, routing negative final amounts through the normal healing flow.
         /// </summary>
         public bool TryTakeDamage(
-            float rawDamage, 
-            CombatCause cause, 
+            float power,
+            float attackerAttackStatValue,
             AttackStatType attackStatType, 
             Element element, 
+            CombatCause cause,
             out ResolvedDamageResult result)
         {
-            CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(CombatManager, this, rawDamage, attackStatType, element);
+            CalculatedDamageResult calculatedResult = DamageCalculator.CalculateDamage(
+                CombatManager,
+                this,
+                power,
+                attackerAttackStatValue,
+                attackStatType,
+                element);
             calculatedResult.Damage = Mathf.RoundToInt(calculatedResult.Damage * IncomingDamageMultiplier.GetFloatValue());
             result = new ResolvedDamageResult(this, cause, calculatedResult);
 

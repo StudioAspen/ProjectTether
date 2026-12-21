@@ -8,6 +8,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
     [System.Serializable]
     public class BasicAttackWithUnitTileEffect : OneShotStatusEffect<Tile>
     {
+        [SerializeField] private float _power = 10f;
         [SerializeField] private AttackStatType _type;
         [SerializeField] private Element _element;
         // Ability effects are rebuilt for each resolution. A float copies by value and
@@ -26,13 +27,12 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
             
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit target in targets)
-                attacker.PerformBasicAttack(target, _type, _element, Cause, GetPower(attacker));
+                attacker.PerformBasicAttack(target, GetPower(), _type, _element, Cause);
         }
 
-        public float GetPower(Unit attacker)
+        public float GetPower()
         {
-            float power = attacker.GetBasicAttackPower(_type);
-            return power * PowerMultiplier;
+            return _power * PowerMultiplier;
         }
 
         public void SetElement(Element element)

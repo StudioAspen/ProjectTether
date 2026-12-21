@@ -24,7 +24,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
                 foreach (DamagePowerBonus bonus in _powerBonuses)
                     power += bonus.GetBonus(target, Cause);
 
-                target.TryTakeDamage(power, Cause, _type, _element, out _);
+                target.TryTakeDamage(power, _type, _element, Cause, out _);
             }
         }
     }

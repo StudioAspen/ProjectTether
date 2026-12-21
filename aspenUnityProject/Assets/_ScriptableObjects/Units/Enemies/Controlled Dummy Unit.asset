@@ -184,5 +184,6 @@ MonoBehaviour:
       type: {class: BasicAttackWithUnitTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        _power: 10
         _type: 0
         _element: 0

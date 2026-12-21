@@ -18,6 +18,7 @@ namespace _Scripts.Runtime.Combat.Classes
         public Unit Caster { get; }
         public AbilityPresentation AbilityPresentationPrefab => Source.AbilityPresentationPrefab;
         public float Accuracy { get; }
+        public bool UseAccuracy { get; }
 
         public TileTargetingStrategy AimTargetingStrategy { get; private set; }
         public TileTargetingStrategy AreaTargetingStrategy { get; private set; }
@@ -38,6 +39,7 @@ namespace _Scripts.Runtime.Combat.Classes
             Source = source;
             Caster = caster;
             Accuracy = source.Accuracy;
+            UseAccuracy = source.UseAccuracy;
             AimTargetingStrategy = source.AimTargetingStrategy;
             AreaTargetingStrategy = source.AreaTargetingStrategy;
             UsesImpacts = source.UsesImpacts;

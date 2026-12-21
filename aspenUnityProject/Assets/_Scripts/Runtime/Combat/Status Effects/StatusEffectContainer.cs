@@ -12,7 +12,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects
 
         public bool HasEffect<T>() where T : StatusEffect<TOwner>
         {
-            return _effects.Exists(effect => effect is T);
+            return GetEffect<T>() != null;
+        }
+
+        /// <summary>
+        /// Returns the first active runtime effect of the requested type, or null if absent.
+        /// </summary>
+        public T GetEffect<T>() where T : StatusEffect<TOwner>
+        {
+            return _effects.Find(effect => effect is T) as T;
         }
 
         public StatusEffectContainer(TOwner owner)

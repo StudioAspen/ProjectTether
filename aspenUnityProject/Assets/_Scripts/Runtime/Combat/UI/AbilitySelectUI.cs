@@ -31,7 +31,8 @@ namespace _Scripts.Runtime.Combat.UI
                 _abilityButtons.Add(button);
                 TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 
-                buttonText.text = $"{ability.EnergyCost} - {ability.DisplayName} ({ability.Accuracy * 100}%)";
+                string accuracy = ability.UseAccuracy ? $"{ability.Accuracy * 100}%" : "N/A";
+                buttonText.text = $"{ability.EnergyCost} - {ability.DisplayName} ({accuracy})";
                 button.onClick.AddListener(() =>
                 {
                     Menu.BackOrCloseIfCurrent(_menu);

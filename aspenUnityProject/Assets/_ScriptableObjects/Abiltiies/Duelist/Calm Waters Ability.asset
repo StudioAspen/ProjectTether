@@ -23,6 +23,7 @@ MonoBehaviour:
         <DisplayName>k__BackingField: Calm Waters
         <EnergyCost>k__BackingField: 20
         <CapacityCost>k__BackingField: 1
+        <UseAccuracy>k__BackingField: 0
         <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 1001

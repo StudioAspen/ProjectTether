@@ -1,12 +1,10 @@
-using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
 {
     [System.Serializable]
-    public class BasicAttackWithUnitTileEffect : OneShotStatusEffect<Tile>
+    public class BasicAttackWithUnitTileEffect : UnitTargetedTileEffect
     {
         [SerializeField] private float _power = 10f;
         [SerializeField] private AttackStatType _type;
@@ -20,13 +18,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
             PowerMultiplier = multiplier;
         }
         
-        private protected override void Execute()
+        private protected override void ExecuteOnUnit(Unit target)
         {
-            if (Cause.Source is not Unit attacker)
-                return;
-            
-            var targets = new List<Unit>(Owner.Units);
-            foreach (Unit target in targets)
+            if (Cause.Source is Unit attacker)
                 attacker.PerformBasicAttack(target, GetPower(), _type, _element, Cause);
         }
 

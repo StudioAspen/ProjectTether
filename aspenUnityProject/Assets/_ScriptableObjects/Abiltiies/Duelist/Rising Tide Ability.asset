@@ -24,6 +24,7 @@ MonoBehaviour:
         _hideCosts: 0
         <EnergyCost>k__BackingField: 10
         <CapacityCost>k__BackingField: 1
+        <UseAccuracy>k__BackingField: 0
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125985409531987
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}

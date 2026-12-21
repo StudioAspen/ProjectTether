@@ -6,6 +6,7 @@ using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
 using _Scripts.Runtime.Combat.Threat_Tracker;
 using _Scripts.Runtime.Combat.Tiles;
+using _Scripts.Runtime.Utilities;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Units
@@ -22,6 +23,7 @@ namespace _Scripts.Runtime.Combat.Units
         
         public readonly Health Health;
         public readonly BuffableFloat IncomingDamageMultiplier = new(1f);
+        public readonly BuffableFloat DodgeChance = new(0f);
 
         private readonly int _energyPerStatPoint;
         public int MaxEnergy => Mathf.Max(0, Mathf.RoundToInt(_stats[Stat.Energy].GetFloatValue() * _energyPerStatPoint));
@@ -207,6 +209,11 @@ namespace _Scripts.Runtime.Combat.Units
                 : 0f;
             return TryTakeDamage(power, attackStatValue, attackStatType, element, cause, out result);
         }
+
+        public bool TryDodge()
+        {
+            return !Health.IsDead && CustomUtils.RollChance(DodgeChance.GetFloatValue());
+        }
         
         /// <summary>
         /// Applies calculated damage, routing negative final amounts through the normal healing flow.
@@ -257,7 +264,7 @@ namespace _Scripts.Runtime.Combat.Units
 
             Health.TakeDamage(calculatedResult.Damage, actualDamage =>
             {
-                result.AppliedDamage = actualDamage;
+                result.SetAppliedDamage(actualDamage);
                 
                 OnDamageAttempted?.Invoke(result);
                 CombatManager.NotifyUnitDamaged(result);

@@ -16,11 +16,11 @@ namespace _Scripts.Runtime.Combat
 
     public sealed class ResolvedDamageResult
     {
-        public CalculatedDamageResult CalculatedResult;
-        public int AppliedDamage;
+        public readonly CalculatedDamageResult CalculatedResult;
+        public int AppliedDamage { get; private set; }
 
-        public Unit Target { get; }
-        public CombatCause Cause { get; }
+        public readonly Unit Target;
+        public readonly CombatCause Cause;
 
         public IStatusEffectSource Source => Cause.Source;
 
@@ -32,6 +32,11 @@ namespace _Scripts.Runtime.Combat
             Target = target;
             Cause = cause;
             CalculatedResult = calculatedResult;
+        }
+
+        public void SetAppliedDamage(int damage)
+        {
+            AppliedDamage = damage;
         }
     }
 

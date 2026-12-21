@@ -117,10 +117,10 @@ MonoBehaviour:
           _enumKeyValues: 0000000001000000020000000300000004000000050000000600000007000000
           _autoPopulateEnum: 1
         <InnatePassive>k__BackingField:
-          _isAsset: 0
+          _isAsset: 1
           _inlineVersion:
             rid: -2
-          _assetVersion: {fileID: 0}
+          _assetVersion: {fileID: 11400000, guid: 389d8f2dfdff8aa47a16403379760920, type: 2}
         _passives: []
         _abilities: []
     - rid: 7774125868174016625
@@ -132,11 +132,14 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Defend
-        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016747
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126045649436695
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
           _centerTileEffects: []
           _areaTileEffects: []
@@ -152,11 +155,14 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Basic Attack
-        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125951321112687
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126045649436694
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
           _centerTileEffects: []
           _areaTileEffects: []
@@ -190,4 +196,14 @@ MonoBehaviour:
       type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
-        _amount: 1
+        _percent: 0.15
+    - rid: 7774126045649436694
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0
+    - rid: 7774126045649436695
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0

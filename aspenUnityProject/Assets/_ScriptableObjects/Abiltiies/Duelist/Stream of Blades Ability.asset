@@ -23,6 +23,7 @@ MonoBehaviour:
         <DisplayName>k__BackingField: Stream of Blades
         <EnergyCost>k__BackingField: 10
         <CapacityCost>k__BackingField: 1
+        <UseAccuracy>k__BackingField: 0
         <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774126026121019471

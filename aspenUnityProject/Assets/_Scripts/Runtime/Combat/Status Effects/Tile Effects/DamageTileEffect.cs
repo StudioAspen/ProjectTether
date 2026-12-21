@@ -1,13 +1,11 @@
 using System.Collections.Generic;
-using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
-using LBG;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
 {
     [System.Serializable]
-    public class DamageTileEffect : OneShotStatusEffect<Tile>
+    public class DamageTileEffect : UnitTargetedTileEffect
     {
         [SerializeField] private int _power;
         [SerializeField] private AttackStatType _type;
@@ -15,17 +13,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
         
         [SerializeReference] private List<DamagePowerBonus> _powerBonuses = new();
         
-        private protected override void Execute()
+        private protected override void ExecuteOnUnit(Unit target)
         {
-            var targets = new List<Unit>(Owner.Units);
-            foreach (Unit target in targets)
-            {
-                int power = _power;
-                foreach (DamagePowerBonus bonus in _powerBonuses)
-                    power += bonus.GetBonus(target, Cause);
+            int power = _power;
+            foreach (DamagePowerBonus bonus in _powerBonuses)
+                power += bonus.GetBonus(target, Cause);
 
-                target.TryTakeDamage(power, _type, _element, Cause, out _);
-            }
+            target.TryTakeDamage(power, _type, _element, Cause, out _);
         }
     }
     

@@ -16,7 +16,10 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int EnergyCost { get; private set; } = 1;
         [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int CapacityCost { get; private set; } = 1;
         
-        [field: SerializeField, Min(0), MaxValue(1f), FoldoutGroup("Accuracy")] public float Accuracy { get; private set; } = 1f;
+        [field: SerializeField, FoldoutGroup("Accuracy"), Tooltip("Disable for a guaranteed hit that ignores dodge.")]
+        public bool UseAccuracy { get; private set; } = true;
+        [field: SerializeField, Min(0), MaxValue(1f), FoldoutGroup("Accuracy"), ShowIf(nameof(UseAccuracy))]
+        public float Accuracy { get; private set; } = 1f;
         
         /// <summary>
         /// Determines the tiles the caster can aim the ability at.

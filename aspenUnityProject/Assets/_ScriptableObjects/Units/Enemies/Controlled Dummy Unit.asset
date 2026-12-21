@@ -45,10 +45,10 @@ MonoBehaviour:
     _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
     _autoPopulateEnum: 1
   <DefaultClassData>k__BackingField:
-    _isAsset: 0
+    _isAsset: 1
     _inlineVersion:
       rid: 7774125951321112656
-    _assetVersion: {fileID: 0}
+    _assetVersion: {fileID: 11400000, guid: d766fc324440fe94db2eba9d253d2824, type: 2}
   references:
     version: 2
     RefIds:
@@ -162,13 +162,17 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Basic Attack
-        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <UseAccuracy>k__BackingField: 1
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125951321112659
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126045649436833
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
+          <ConsiderDodge>k__BackingField: 1
           _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
@@ -195,3 +199,8 @@ MonoBehaviour:
         _power: 10
         _type: 0
         _element: 0
+    - rid: 7774126045649436833
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0

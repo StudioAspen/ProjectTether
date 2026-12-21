@@ -37,6 +37,8 @@ namespace _Scripts.Runtime.Combat.UI
                 _debugText.text += $"{statName} = {statValue:0.##}\n";
             }
 
+            _debugText.text += $"Dodge Chance = {Mathf.Clamp01(_unit.DodgeChance.GetFloatValue()) * 100f:0.##}%\n";
+
             _debugText.text += $"Turns until: {(_unit.CombatManager.CurrentTurnUnit == _unit ? "Current" : _unit.CombatManager.TurnQueue.GetTurnsUntilUnit(_unit))}\n";
 
             _debugText.text += "Status Effects:\n";

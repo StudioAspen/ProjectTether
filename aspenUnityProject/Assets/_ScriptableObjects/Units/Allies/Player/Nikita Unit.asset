@@ -16,7 +16,7 @@ MonoBehaviour:
   <Description>k__BackingField: Placeholder description
   <DisplayPortrait>k__BackingField: {fileID: 0}
   <Prefab>k__BackingField: {fileID: 7580117971746474209, guid: b9ae1804f32702a488831f15a701f72f, type: 3}
-  <IsPlayerControlled>k__BackingField: 0
+  <IsPlayerControlled>k__BackingField: 1
   <Faction>k__BackingField: 1
   _baseStats:
     _serializedList:
@@ -167,11 +167,14 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Basic Attack
-        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016719
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126045649436684
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
           _centerTileEffects:
           - _isAsset: 0
@@ -202,16 +205,19 @@ MonoBehaviour:
       type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
-        _amount: 1
+        _percent: 0.15
     - rid: 7774125868174016722
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Defend
-        _hideCosts: 1
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016723
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126045649436685
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
           _centerTileEffects: []
           _areaTileEffects: []
@@ -231,5 +237,18 @@ MonoBehaviour:
       type: {class: DefendEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        _isInfinite: 0
+        _duration: 1
+        _expirationTiming: 0
         _speedMultiplier: 1.2
         _onHitEnergyRegen: 1
+    - rid: 7774126045649436684
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0
+    - rid: 7774126045649436685
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 0

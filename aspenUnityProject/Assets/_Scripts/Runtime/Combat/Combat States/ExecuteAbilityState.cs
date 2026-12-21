@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
+using _Scripts.Runtime.Combat.Status_Effects.Tile_Effects;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.UI;
 using _Scripts.Runtime.Combat.Units;
@@ -36,6 +37,9 @@ namespace _Scripts.Runtime.Combat.Combat_States
         private bool CanResolveEffects => HasCompletedCastPresentation && Outcome == CastOutcome.Hit;
         private int _resolvedImpactIndex = -1;
         
+        private readonly HashSet<Unit> _dodgedUnits = new();
+        private bool IsGuaranteedHit => !Cause.IsOriginal || !ResolvedAbility.UseAccuracy;
+        
         public ExecuteAbilityState(
             StateMachine<CombatManager> stateMachine, 
             CombatManager context, 
@@ -46,7 +50,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override void Enter()
         {
-            ResolvedAbility = Classes.ResolvedAbility.Resolve(Unit, Cause.SourceAbility);
+            ResolvedAbility = ResolvedAbility.Resolve(Unit, Cause.SourceAbility);
             if (!Ability.CanCast(ResolvedAbility, Tile, Cause.IsOriginal))
             {
                 Outcome = CastOutcome.Cancelled;
@@ -57,7 +61,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             AreaTiles = ResolvedAbility.GetAreaTiles(Tile);
             Unit.NotifyAbilityStartedCasting(this);
 
-            if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
+            if (IsGuaranteedHit)
                 Outcome = CastOutcome.Hit;
             else if (CustomUtils.RollChance(ResolvedAbility.Accuracy))
                 Outcome = CastOutcome.Hit;
@@ -79,6 +83,9 @@ namespace _Scripts.Runtime.Combat.Combat_States
             
             if (Outcome == CastOutcome.Hit && !Ability.TryConsumeEnergy(ResolvedAbility, Tile, Cause.IsOriginal))
                 Outcome = CastOutcome.Cancelled;
+
+            if (Outcome == CastOutcome.Hit)
+                ResolveTargetDodges();
             
             OnCastCompleted?.Invoke();
 
@@ -110,7 +117,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             _resolvedImpactIndex = index;
-            effectsGroup?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
+            effectsGroup?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause, _dodgedUnits);
         }
 
         private void ResolveRemainingImpacts()
@@ -135,7 +142,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             ResolveRemainingImpacts();
-            ResolvedAbility.CompleteEffects?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
+            ResolvedAbility.CompleteEffects?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause, _dodgedUnits);
 
             CompleteAbilityState();
         }
@@ -145,6 +152,28 @@ namespace _Scripts.Runtime.Combat.Combat_States
             IEnumerable<Tile> targetTiles = ResolvedAbility.HasAreaEffects ? AreaTiles.Prepend(Tile) : new[] { Tile };
             foreach (Unit target in targetTiles.SelectMany(tile => tile.Units).Distinct())
                 _context.ProcessReactionsState.QueueReaction(new UnitDodgeState(_stateMachine, _context, target));
+        }
+
+        private void ResolveTargetDodges()
+        {
+            if (IsGuaranteedHit)
+                return;
+
+            var dodgeableGroups = ResolvedAbility.EffectGroups.Where(group => group.ConsiderDodge).ToList();
+            IEnumerable<Tile> targetTiles = dodgeableGroups.Any(group => group.AreaTileEffects.OfType<UnitTargetedTileEffect>().Any())
+                ? AreaTiles
+                : Array.Empty<Tile>();
+            if (dodgeableGroups.Any(group => group.CenterTileEffects.OfType<UnitTargetedTileEffect>().Any()))
+                targetTiles = targetTiles.Prepend(Tile);
+
+            foreach (Unit target in targetTiles.SelectMany(tile => tile.Units).Distinct())
+            {
+                if (ReferenceEquals(target, Unit) || !target.TryDodge())
+                    continue;
+
+                _dodgedUnits.Add(target);
+                _context.ProcessReactionsState.QueueReaction(new UnitDodgeState(_stateMachine, _context, target));
+            }
         }
         
         private void CompleteAbilityState()

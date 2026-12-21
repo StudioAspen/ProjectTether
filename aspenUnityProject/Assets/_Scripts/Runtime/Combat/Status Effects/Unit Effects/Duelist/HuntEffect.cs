@@ -58,7 +58,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 false); // Not the original attack anymore since its replayed
             
             ExecuteAbilityState abilityState = new ExecuteAbilityState(CombatManager.StateMachine, CombatManager, replayCause);
-            var deduplicationKey = (typeof(HuntEffect), originalCause, affectedTile);
+            var deduplicationKey = (typeof(HuntEffect), originalCause);
             CombatManager.ProcessReactionsState.QueueReactionOnce(deduplicationKey, abilityState);
         }
     }

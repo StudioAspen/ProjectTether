@@ -6,9 +6,9 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 {
     [System.Serializable]
-    public class HuntEffect : StatusEffect<Unit>
+    public class HuntEffect : StatusEffect<Unit>, IHasBuffType
     {
-        public override StatusEffectType Type => StatusEffectType.Debuff;
+        public BuffType BuffType => BuffType.Debuff;
         public override bool AllowMultiple => false;
 
         [SerializeField] private int _maxStacks = 2;

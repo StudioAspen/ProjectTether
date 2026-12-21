@@ -7,9 +7,9 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 {
     [System.Serializable]
-    public class SplashEffect : StatusEffect<Unit>, IAbilityModifier
+    public class SplashEffect : StatusEffect<Unit>, IAbilityModifier, IHasBuffType
     {
-        public override StatusEffectType Type => StatusEffectType.Buff;
+        public BuffType BuffType => BuffType.Buff;
         public override bool AllowMultiple => false;
         public override bool IsStackable => false;
 

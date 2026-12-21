@@ -3,9 +3,9 @@ using _Scripts.Runtime.Combat.Units;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public class StunEffect : StatusEffect<Unit>
+    public class StunEffect : StatusEffect<Unit>, IHasBuffType
     {
-        public override StatusEffectType Type => StatusEffectType.Debuff;
+        public BuffType BuffType => BuffType.Debuff;
         public override bool AllowMultiple => false;
 
         private bool _hasSkippedTurn;

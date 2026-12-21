@@ -8,7 +8,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
     [System.Serializable]
     public class RippleEffect : StatBuffEffect
     {
-        public override StatusEffectType Type => StatusEffectType.Buff;
+        public override BuffType BuffType => BuffType.Buff;
 
         [SerializeField] private Element _basicAttackElement;
         

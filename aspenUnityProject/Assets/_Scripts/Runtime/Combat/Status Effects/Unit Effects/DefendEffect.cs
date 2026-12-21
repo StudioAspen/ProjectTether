@@ -4,9 +4,9 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public class DefendEffect : TurnDurationStatusEffect
+    public class DefendEffect : TurnDurationStatusEffect, IHasBuffType
     {
-        public override StatusEffectType Type => StatusEffectType.Buff;
+        public BuffType BuffType => BuffType.Buff;
 
         [SerializeField, Min(1f)] private float _speedMultiplier = 1.2f;
         [SerializeField, Min(0)] private int _onHitEnergyRegen = 1;

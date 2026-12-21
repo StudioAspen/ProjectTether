@@ -3,13 +3,6 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
-    public enum StatusEffectType
-    {
-        Neutral,
-        Buff,
-        Debuff
-    }
-
     [System.Serializable]
     public abstract class StatusEffect<TOwner> where TOwner : IStatusEffectOwner<TOwner>
     {
@@ -21,7 +14,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual bool IsStackable => !AllowMultiple;
         public int StackCount { get; protected set; } = 1;
         [ShowInInspector, ReadOnly, FoldoutGroup("Display")] public virtual bool ShowStacks => StackCount > 1;
-        [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual StatusEffectType Type => StatusEffectType.Neutral;
+
+        [ShowInInspector, ReadOnly, FoldoutGroup("Internal"), LabelText("Buff Type"), ShowIf("@this is IHasBuffType")]
+        private BuffType InspectorBuffType => (this as IHasBuffType)?.BuffType ?? default;
         
         [field: FoldoutGroup("Display")]
         [field: SerializeField] public string DisplayName { get; private protected set; } = "Effect";

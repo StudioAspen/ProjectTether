@@ -3,8 +3,10 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public abstract class StatBuffEffect : TurnDurationStatusEffect
+    public abstract class StatBuffEffect : TurnDurationStatusEffect, IHasBuffType
     {
+        public abstract BuffType BuffType { get; }
+
         [SerializeField] private Stat _stat;
         [SerializeField] private int _flatIncrease = 0;
         [SerializeField] private float _multiplier = 1f;

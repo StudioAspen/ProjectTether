@@ -5,9 +5,9 @@ using UnityEngine;
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 {
     [System.Serializable]
-    public class DampEffect : ElementAffinityOverrideEffect
+    public class DampEffect : ElementAffinityOverrideEffect, IHasBuffType
     {
-        public override StatusEffectType Type => StatusEffectType.Debuff;
+        public BuffType BuffType => BuffType.Debuff;
         public override bool IsStackable => false;
     }
     

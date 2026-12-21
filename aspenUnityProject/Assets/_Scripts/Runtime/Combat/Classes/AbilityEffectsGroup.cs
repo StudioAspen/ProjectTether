@@ -53,6 +53,16 @@ namespace _Scripts.Runtime.Combat.Classes
         }
 
         /// <summary>
+        /// Redirects the center effects to the area, replacing the existing area effects.
+        /// </summary>
+        public void MoveCenterTileEffectsToArea()
+        {
+            _areaTileEffects.Clear();
+            _areaTileEffects.AddRange(_centerTileEffects);
+            _centerTileEffects.Clear();
+        }
+
+        /// <summary>
         /// Applies center effects, effects on the resolved area tiles (excluding the center), and caster effects.
         /// </summary>
         public void ApplyEffectsGroup(Unit caster, Tile centerTile, IReadOnlyList<Tile> areaTiles, CombatCause cause)

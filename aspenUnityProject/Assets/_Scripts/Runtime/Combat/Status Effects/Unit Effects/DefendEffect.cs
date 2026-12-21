@@ -6,7 +6,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     [System.Serializable]
     public class DefendEffect : TurnDurationStatusEffect
     {
-        public override StatusEffectKind Kind => StatusEffectKind.Buff;
+        public override StatusEffectType Type => StatusEffectType.Buff;
 
         [SerializeField, Min(1f)] private float _speedMultiplier = 1.2f;
         [SerializeField, Min(0)] private int _onHitEnergyRegen = 1;

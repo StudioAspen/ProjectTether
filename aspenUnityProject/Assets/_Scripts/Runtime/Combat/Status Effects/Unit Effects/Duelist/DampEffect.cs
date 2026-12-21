@@ -7,7 +7,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     [System.Serializable]
     public class DampEffect : ElementAffinityOverrideEffect
     {
-        public override StatusEffectKind Kind => StatusEffectKind.Debuff;
+        public override StatusEffectType Type => StatusEffectType.Debuff;
         public override bool IsStackable => false;
     }
     

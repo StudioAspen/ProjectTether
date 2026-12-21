@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
-    public enum StatusEffectKind
+    public enum StatusEffectType
     {
         Neutral,
         Buff,
@@ -21,7 +21,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual bool IsStackable => !AllowMultiple;
         public int StackCount { get; protected set; } = 1;
         [ShowInInspector, ReadOnly, FoldoutGroup("Display")] public virtual bool ShowStacks => StackCount > 1;
-        [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual StatusEffectKind Kind => StatusEffectKind.Neutral;
+        [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual StatusEffectType Type => StatusEffectType.Neutral;
         
         [field: FoldoutGroup("Display")]
         [field: SerializeField] public string DisplayName { get; private protected set; } = "Effect";

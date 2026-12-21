@@ -146,6 +146,10 @@ MonoBehaviour:
           _inlineVersion:
             rid: 7774126027571724370
           _assetVersion: {fileID: 11400000, guid: 447bc67bef40c5d41bdc0414820c9c48, type: 2}
+        - _isAsset: 1
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 11400000, guid: 766555566b3f42a4bdf51da58ffe1d7c, type: 2}
     - rid: 7774125868174016619
       type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:

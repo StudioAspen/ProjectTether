@@ -5,7 +5,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     [System.Serializable]
     public class StunEffect : StatusEffect<Unit>
     {
-        public override StatusEffectKind Kind => StatusEffectKind.Debuff;
+        public override StatusEffectType Type => StatusEffectType.Debuff;
         public override bool AllowMultiple => false;
 
         private bool _hasSkippedTurn;

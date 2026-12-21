@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
@@ -22,7 +23,7 @@ namespace _Scripts.Runtime.Combat.Tiles
         }
 
         /// <summary>
-        /// Finds a shortest path to a tile from which the supplied ability can aim at the target.
+        /// Finds a shortest path to a tile from which the supplied ability can reach the target.
         /// The target may be occupied by an opposing faction if the strategy allows it.
         /// Returns false and an empty path if the ability has no strategy or no route exists.
         /// </summary>
@@ -30,7 +31,28 @@ namespace _Scripts.Runtime.Combat.Tiles
         {
             path = new List<Tile>();
             TileTargetingStrategy strategy = ability?.AimTargetingStrategy;
-            return strategy != null && TryFindPath(ability.Caster, target, strategy, out path);
+            if (strategy == null)
+                return false;
+
+            if (!ability.HasAreaEffects || ability.AreaTargetingStrategy == null)
+                return TryFindPath(ability.Caster, target, strategy, out path);
+
+            return TryFindPath(ability.Caster, target, origin => CanReachWithAbility(ability, origin, target), out path, null);
+        }
+
+        private static bool CanReachWithAbility(ResolvedAbility ability, Tile origin, Tile target)
+        {
+            if (ability.AimTargetingStrategy.IsTileTargetable(ability.Caster, origin, target))
+                return true;
+
+            foreach (Tile center in ability.AimTargetingStrategy.GetCandidateTiles(ability.Caster, origin))
+            {
+                if (center != target && ability.AimTargetingStrategy.IsTileTargetable(ability.Caster, origin, center) &&
+                    ability.AreaTargetingStrategy.IsTileTargetable(ability.Caster, center, target))
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -48,10 +70,11 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// </summary>
         public static bool TryFindPath(Unit unit, Tile target, TileTargetingStrategy strategy, out List<Tile> path)
         {
-            return TryFindPath(unit, target, strategy, out path, null);
+            Func<Tile, bool> canReach = strategy == null ? null : origin => strategy.IsTileTargetable(unit, origin, target);
+            return TryFindPath(unit, target, canReach, out path, null);
         }
 
-        private static bool TryFindPath(Unit unit, Tile target, TileTargetingStrategy strategy, out List<Tile> path,
+        private static bool TryFindPath(Unit unit, Tile target, Func<Tile, bool> canReach, out List<Tile> path,
             Tile origin)
         {
             path = new List<Tile>();
@@ -68,7 +91,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             if (start != unit.Tile && !start.CanAcceptUnit(unit))
                 return false;
 
-            if (strategy == null && target != start && !target.CanAcceptUnit(unit))
+            if (canReach == null && target != start && !target.CanAcceptUnit(unit))
                 return false;
 
             // Every step has the same cost. BFS also supports strategies with no numeric radius.
@@ -80,9 +103,7 @@ namespace _Scripts.Runtime.Combat.Tiles
             while (open.Count > 0)
             {
                 Tile current = open.Dequeue();
-                if (strategy != null
-                    ? strategy.IsTileTargetable(unit, current, target)
-                    : current == target)
+                if (canReach?.Invoke(current) ?? current == target)
                 {
                     path.Add(current);
                     while (cameFrom.TryGetValue(current, out Tile previous))

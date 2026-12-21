@@ -36,7 +36,7 @@ namespace _Scripts.Runtime.Combat.Classes
             _selfUnitEffects.AddRange(selfUnitEffectReferences);
         }
 
-        public AbilityEffectsGroup CreateCastInstance()
+        public AbilityEffectsGroup CreateRuntimeCopy()
         {
             return new AbilityEffectsGroup(
                 CenterTileEffects.Select(effect => new StatusEffectReference<Tile>(
@@ -45,6 +45,11 @@ namespace _Scripts.Runtime.Combat.Classes
                     effect?.GetRuntimeInstance<StatusEffect<Tile>>())),
                 SelfUnitEffects.Select(effect => new StatusEffectReference<Unit>(
                     effect?.GetRuntimeInstance<StatusEffect<Unit>>())));
+        }
+
+        public void AddAreaTileEffect(StatusEffect<Tile> effect)
+        {
+            _areaTileEffects.Add(new StatusEffectReference<Tile>(effect));
         }
 
         /// <summary>

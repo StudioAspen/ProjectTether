@@ -1,4 +1,5 @@
 using _Scripts.Runtime.Combat.Units;
+using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.State_Machine;
 
@@ -47,12 +48,16 @@ namespace _Scripts.Runtime.Combat.Combat_States
             return TryCastAbility(tile, Unit.Suit.EquippedClassData.BasicAttackAbility.Object);
         }
 
-        public bool TryCastAbility(Tile tile, Classes.Ability ability)
+        public bool TryCastAbility(Tile tile, Ability sourceAbility)
         {
-            if (!CanChooseAction() || !Classes.Ability.CanCastAbility(Unit, tile, ability))
+            if (!CanChooseAction())
+                return false;
+
+            ResolvedAbility resolvedAbility = ResolvedAbility.Resolve(Unit, sourceAbility);
+            if (!Ability.CanCast(resolvedAbility, tile))
                 return false;
             
-            AbilityCause cause = new AbilityCause(Unit, tile, ability, true);
+            AbilityCause cause = new AbilityCause(Unit, tile, sourceAbility, true);
             QueueAction(new ExecuteAbilityState(_stateMachine, _context, cause));
             
             return true;

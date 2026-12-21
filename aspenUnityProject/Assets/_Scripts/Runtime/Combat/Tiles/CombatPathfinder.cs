@@ -26,11 +26,11 @@ namespace _Scripts.Runtime.Combat.Tiles
         /// The target may be occupied by an opposing faction if the strategy allows it.
         /// Returns false and an empty path if the ability has no strategy or no route exists.
         /// </summary>
-        public static bool TryFindPathToAbilityRange(Unit unit, Tile target, Ability ability, out List<Tile> path)
+        public static bool TryFindPathToAbilityRange(ResolvedAbility ability, Tile target, out List<Tile> path)
         {
             path = new List<Tile>();
-            var strategy = ability?.AimTargetingStrategy;
-            return strategy != null && TryFindPath(unit, target, strategy, out path);
+            TileTargetingStrategy strategy = ability?.AimTargetingStrategy;
+            return strategy != null && TryFindPath(ability.Caster, target, strategy, out path);
         }
 
         /// <summary>

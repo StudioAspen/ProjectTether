@@ -18,9 +18,9 @@ namespace _Scripts.Runtime.Combat.Combat_States
         public IReadOnlyList<Tile> AreaTiles { get; private set; } = Array.Empty<Tile>();
         
         /// <summary>
-        /// The mutable ability instance for this cast. Cause.Ability identifies the source ability.
+        /// The resolved configuration for this cast, created when execution begins.
         /// </summary>
-        public Ability Ability { get; }
+        public ResolvedAbility ResolvedAbility { get; private set; }
         
         public bool HasCompletedCastPresentation { get; private set; }
 
@@ -42,12 +42,12 @@ namespace _Scripts.Runtime.Combat.Combat_States
             AbilityCause cause) : base(stateMachine, context, cause.Caster)
         {
             Cause = cause;
-            Ability = cause.Ability?.CreateCastInstance();
         }
 
         public override void Enter()
         {
-            if (!Ability.CanCastAbility(Unit, Tile, Ability, Cause.IsOriginal))
+            ResolvedAbility = Classes.ResolvedAbility.Resolve(Unit, Cause.SourceAbility);
+            if (!Ability.CanCast(ResolvedAbility, Tile, Cause.IsOriginal))
             {
                 Outcome = CastOutcome.Cancelled;
                 Complete();
@@ -55,11 +55,11 @@ namespace _Scripts.Runtime.Combat.Combat_States
             }
             
             Unit.NotifyAbilityStartedCasting(this);
-            AreaTiles = Ability.GetAreaTiles(Unit, Tile);
+            AreaTiles = ResolvedAbility.GetAreaTiles(Tile);
 
             if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
                 Outcome = CastOutcome.Hit;
-            else if (CustomUtils.RollChance(Ability.Accuracy))
+            else if (CustomUtils.RollChance(ResolvedAbility.Accuracy))
                 Outcome = CastOutcome.Hit;
             else
                 Outcome = CastOutcome.Miss;
@@ -67,7 +67,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
         public override bool CanPerform()
         {
-            return Ability.CanCastAbility(Unit, Tile, Ability, false);
+            return Outcome != CastOutcome.Cancelled && Ability.CanCast(ResolvedAbility, Tile, false);
         }
         
         public void CompleteCastPresentation()
@@ -77,7 +77,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
 
             HasCompletedCastPresentation = true;
             
-            if (Outcome == CastOutcome.Hit && !Ability.TryConsumeEnergy(Unit, Tile, Ability, Cause.IsOriginal))
+            if (Outcome == CastOutcome.Hit && !Ability.TryConsumeEnergy(ResolvedAbility, Tile, Cause.IsOriginal))
                 Outcome = CastOutcome.Cancelled;
             
             OnCastCompleted?.Invoke();
@@ -96,7 +96,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!CanResolveEffects)
                 return;
             
-            if (!Ability.UsesImpacts)
+            if (!ResolvedAbility.UsesImpacts)
                 return;
 
             int expectedIndex = _resolvedImpactIndex + 1;
@@ -106,7 +106,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             }
             
-            if (!Ability.ImpactEffects.TryGet(index, out AbilityEffectsGroup effectsGroup))
+            if (!ResolvedAbility.ImpactEffects.TryGet(index, out AbilityEffectsGroup effectsGroup))
                 return;
             
             _resolvedImpactIndex = index;
@@ -118,10 +118,10 @@ namespace _Scripts.Runtime.Combat.Combat_States
             if (!CanResolveEffects)
                 return;
             
-            if (!Ability.UsesImpacts)
+            if (!ResolvedAbility.UsesImpacts)
                 return;
             
-            for (int i = _resolvedImpactIndex + 1; i < Ability.ImpactEffects.Count; i++)
+            for (int i = _resolvedImpactIndex + 1; i < ResolvedAbility.ImpactEffects.Count; i++)
                 ResolveImpact(i);
         }
 
@@ -135,15 +135,14 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             ResolveRemainingImpacts();
-            Ability.CompleteEffects?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
+            ResolvedAbility.CompleteEffects?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
 
             CompleteAbilityState();
         }
 
         private void QueueTargetDodges()
         {
-            bool hasAreaEffects = Ability.EffectGroups.Any(group => group?.AreaTileEffects.Any(effect => effect != null) == true);
-            IEnumerable<Tile> targetTiles = hasAreaEffects ? AreaTiles.Prepend(Tile) : new[] { Tile };
+            IEnumerable<Tile> targetTiles = ResolvedAbility.HasAreaEffects ? AreaTiles.Prepend(Tile) : new[] { Tile };
             foreach (Unit target in targetTiles.SelectMany(tile => tile.Units).Distinct())
                 _context.ProcessReactionsState.QueueReaction(new UnitDodgeState(_stateMachine, _context, target));
         }
@@ -161,7 +160,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
         
         public string GetLogMessage()
         {
-            return $"{Unit.Data.DisplayName} used {Ability.DisplayName} on {Tile.GetDisplayName()}";
+            return $"{Unit.Data.DisplayName} used {Cause.SourceAbility?.DisplayName} on {Tile.GetDisplayName()}";
         }
     }
 }

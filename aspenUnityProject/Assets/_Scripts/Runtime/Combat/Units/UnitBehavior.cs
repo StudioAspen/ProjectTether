@@ -227,7 +227,7 @@ namespace _Scripts.Runtime.Combat.Units
             if (abilityState.Tile != Unit.Tile)
                 RotateTowards(abilityState.Tile);
 
-            AnimationState animation = ReferenceEquals(abilityState.Cause.Ability, Unit.Suit.EquippedClassData.DefendAbility.Object)
+            AnimationState animation = ReferenceEquals(abilityState.Cause.SourceAbility, Unit.Suit.EquippedClassData.DefendAbility.Object)
                     ? AnimationState.Defend
                     : AnimationState.CastAbility;
 
@@ -244,7 +244,7 @@ namespace _Scripts.Runtime.Combat.Units
 
         private void PlayAbilityPresentation(ExecuteAbilityState abilityState)
         {
-            if (abilityState.Ability.AbilityPresentationPrefab == null)
+            if (abilityState.ResolvedAbility.AbilityPresentationPrefab == null)
             {
                 abilityState.CompleteAbilityPresentation();
                 return;
@@ -256,7 +256,7 @@ namespace _Scripts.Runtime.Combat.Units
                 return;
             }
 
-            AbilityPresentation spawnedAbility = Instantiate(abilityState.Ability.AbilityPresentationPrefab, tileBehavior.transform.position, Quaternion.identity);
+            AbilityPresentation spawnedAbility = Instantiate(abilityState.ResolvedAbility.AbilityPresentationPrefab, tileBehavior.transform.position, Quaternion.identity);
             spawnedAbility.Init(abilityState);
         }
         

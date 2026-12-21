@@ -10,6 +10,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
     {
         [SerializeField] private AttackStatType _type;
         [SerializeField] private Element _element;
+        // Ability effects are rebuilt for each resolution. A float copies by value and
+        // avoids BuffableFloat's source tracking and deep cloning.
+        public float PowerMultiplier { get; private set; } = 1f;
+
+        internal void SetPowerMultiplier(float multiplier)
+        {
+            PowerMultiplier = multiplier;
+        }
         
         private protected override void Execute()
         {
@@ -18,7 +26,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Tile_Effects
             
             var targets = new List<Unit>(Owner.Units);
             foreach (Unit target in targets)
-                attacker.PerformBasicAttack(target, _type, _element, Cause);
+                attacker.PerformBasicAttack(target, _type, _element, Cause, GetPower(attacker));
+        }
+
+        public float GetPower(Unit attacker)
+        {
+            float power = attacker.GetBasicAttackPower(_type);
+            return power * PowerMultiplier;
         }
 
         public void SetElement(Element element)

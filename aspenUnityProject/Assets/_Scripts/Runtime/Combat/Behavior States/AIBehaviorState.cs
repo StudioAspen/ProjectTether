@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Threat_Tracker;
@@ -47,10 +48,16 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private static void PickAction(CombatManager combatManager, Unit aiUnit)
         {
-            Ability basicAttack = aiUnit.Suit.EquippedClassData.BasicAttackAbility.Object;
+            ResolvedAbility basicAttack = ResolvedAbility.Resolve(aiUnit, aiUnit.Suit.EquippedClassData.BasicAttackAbility.Object);
             PickActionState actions = (PickActionState)combatManager.StateMachine.CurrentState;
 
-            Tile attackTile = FindBestAttackTile(combatManager, aiUnit, basicAttack);
+            if (basicAttack == null)
+            {
+                actions.Pass();
+                return;
+            }
+
+            Tile attackTile = FindBestAttackTile(combatManager, basicAttack);
             if (attackTile != null)
             {
                 if (CustomUtils.RollChance(0.25f) && actions.TryDefend())
@@ -60,27 +67,31 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             }
 
-            Tile moveDestination = FindBestMoveDestination(combatManager, aiUnit, basicAttack);
+            Tile moveDestination = FindBestMoveDestination(combatManager, basicAttack);
             if (moveDestination != null && actions.TryMove(moveDestination))
                 return;
 
             actions.Pass();
         }
 
-        private static Tile FindBestAttackTile(CombatManager combatManager, Unit aiUnit, Ability basicAttack)
+        private static Tile FindBestAttackTile(CombatManager combatManager, ResolvedAbility basicAttack)
         {
-            // Basic attacks affect every unit on a tile, so compare their combined threat.
+            Unit aiUnit = basicAttack.Caster;
+            // Include the resolved area when the ability applies effects to those tiles.
             Tile bestAttackTile = null;
             float bestAttackThreat = float.NegativeInfinity;
+            bool hasAreaEffects = basicAttack.HasAreaEffects;
             foreach (Tile tile in combatManager.Tiles.Values)
             {
-                if (tile.Units.Count == 0 || tile.CurrentFaction == aiUnit.Data.Faction)
+                if (!Ability.CanCast(basicAttack, tile))
                     continue;
 
-                if (!basicAttack.AimTargetingStrategy.IsTileTargetable(aiUnit, tile))
+                IEnumerable<Tile> affectedTiles = hasAreaEffects ? basicAttack.GetAreaTiles(tile).Prepend(tile) : new[] { tile };
+                List<Tile> opposingTiles = affectedTiles.Where(target => target.Units.Count > 0 && target.CurrentFaction != aiUnit.Data.Faction).ToList();
+                if (opposingTiles.Count == 0)
                     continue;
 
-                float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);
+                float threat = opposingTiles.Sum(target => ThreatTracker.GetThreatFromTile(target, aiUnit));
                 if (bestAttackTile == null || threat > bestAttackThreat)
                 {
                     bestAttackTile = tile;
@@ -91,8 +102,9 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             return bestAttackTile;
         }
 
-        private static Tile FindBestMoveDestination(CombatManager combatManager, Unit aiUnit, Ability basicAttack)
+        private static Tile FindBestMoveDestination(CombatManager combatManager, ResolvedAbility basicAttack)
         {
+            Unit aiUnit = basicAttack.Caster;
             if (!aiUnit.CanMove || aiUnit.Suit?.EquippedClassData?.MoveTargetingStrategy == null)
                 return null;
 
@@ -106,7 +118,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 combatManager.GetAllActiveUnits(unit => unit.Data.Faction != aiUnit.Data.Faction);
             foreach (Unit target in potentialTargets)
             {
-                if (!CombatPathfinder.TryFindPathToAbilityRange(aiUnit, target.Tile, basicAttack, out List<Tile> path) || path.Count < 2)
+                if (!CombatPathfinder.TryFindPathToAbilityRange(basicAttack, target.Tile, out List<Tile> path) || path.Count < 2)
                     continue;
 
                 Tile destination = null;

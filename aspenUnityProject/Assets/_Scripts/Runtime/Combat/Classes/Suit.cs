@@ -240,12 +240,11 @@ namespace _Scripts.Runtime.Combat.Classes
             CurrentEnergy = Mathf.Clamp(CurrentEnergy + amount, 0, MaxEnergy.GetIntValue());
         }
         
-        public bool CanUseAbility(Ability ability, bool requireFullCost = true)
+        public bool CanUseAbility(Ability sourceAbility, bool requireFullCost = true)
         {
-            if (ability == null)
+            if (sourceAbility == null)
                 return false;
 
-            Ability sourceAbility = ability.SourceAbility;
             bool isClassAbility = ReferenceEquals(sourceAbility, EquippedClassData?.BasicAttackAbility?.Object) ||
                                   ReferenceEquals(sourceAbility, EquippedClassData?.DefendAbility?.Object);
             if (!isClassAbility && !_equippedAbilities.Contains(sourceAbility))
@@ -254,18 +253,18 @@ namespace _Scripts.Runtime.Combat.Classes
             if (!requireFullCost)
                 return true;
             
-            if (CurrentEnergy - ability.EnergyCost < 0)
+            if (CurrentEnergy - sourceAbility.EnergyCost < 0)
                 return false;
 
             return true;
         }
 
-        public bool TryConsumeAbilityCost(Ability ability, bool requireFullCost = true)
+        public bool TryConsumeAbilityCost(Ability sourceAbility, bool requireFullCost = true)
         {
-            if (!CanUseAbility(ability, requireFullCost))
+            if (!CanUseAbility(sourceAbility, requireFullCost))
                 return false;
             
-            CurrentEnergy = Mathf.Clamp(CurrentEnergy - ability.EnergyCost, 0, MaxEnergy.GetIntValue());
+            CurrentEnergy = Mathf.Clamp(CurrentEnergy - sourceAbility.EnergyCost, 0, MaxEnergy.GetIntValue());
             return true;
         }
     }

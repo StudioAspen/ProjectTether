@@ -150,11 +150,15 @@ namespace _Scripts.Runtime.Combat.Units
         {
             CanMove = isEnabled;
         }
-        
-        public void PerformBasicAttack(Unit target, AttackStatType type, Element element, CombatCause cause)
+
+        public float GetBasicAttackPower(AttackStatType type)
         {
-            AttackStatType attackStat = type;
-            float damage = Stats[attackStat.ToAttackStat()].GetFloatValue();
+            return Stats[type.ToAttackStat()].GetFloatValue();
+        }
+        
+        public void PerformBasicAttack(Unit target, AttackStatType type, Element element, CombatCause cause, float? powerOverride = null)
+        {
+            float damage = powerOverride ?? GetBasicAttackPower(type);
             
             target.TryTakeDamage(damage, cause, type, element, out _);
         }

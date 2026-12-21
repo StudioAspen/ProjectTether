@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ca2f8c7f80344128b5e7090feaf992d, type: 3}
+  m_Name: Wide Coverage Passive
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.PassiveSO
+  <Object>k__BackingField:
+    rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: Passive, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Wide Coverage
+        <CapacityCost>k__BackingField: 1
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 1001
+          _assetVersion: {fileID: 0}
+    - rid: 1001
+      type: {class: WideCoveragePassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Wide Coverage
+        _areaPowerMultiplier: 0.5
+        _energyRegenMultiplier: 1.5
+        _areaTargetingStrategy:
+          rid: 1002
+    - rid: 1002
+      type: {class: LineTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _directionRanges:
+          _serializedList:
+          - Key: 0
+            Value: 1
+          - Key: 1
+            Value: 1
+          - Key: 2
+            Value: 0
+          - Key: 3
+            Value: 0
+          - Key: 4
+            Value: 0
+          - Key: 5
+            Value: 0
+          _enumKeyNames:
+          - SE
+          - SW
+          - W
+          - NW
+          - NE
+          - E
+          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          _autoPopulateEnum: 1

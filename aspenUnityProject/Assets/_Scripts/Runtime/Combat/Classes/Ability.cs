@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using _Scripts.Runtime.Combat.Presentation;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Tiles;
@@ -12,9 +11,6 @@ namespace _Scripts.Runtime.Combat.Classes
     [System.Serializable]
     public class Ability
     {
-        private Ability _sourceAbility;
-        public Ability SourceAbility => _sourceAbility ?? this;
-
         [field: SerializeField, FoldoutGroup("Display")] public string DisplayName { get; private set; } = "New Ability";
 
         [field: SerializeField, Min(0), FoldoutGroup("Cost")] public int EnergyCost { get; private set; } = 1;
@@ -33,60 +29,29 @@ namespace _Scripts.Runtime.Combat.Classes
         /// </summary>
         [field: SerializeReference, FoldoutGroup("Targeting")]
         public TileTargetingStrategy AreaTargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 0);
-        
-        /// <summary>
-        /// Resolves tiles in the selected area, excluding the center tile.
-        /// </summary>
-        public IReadOnlyList<Tile> GetAreaTiles(Unit caster, Tile centerTile)
-        {
-            if (caster == null || centerTile == null || AreaTargetingStrategy == null)
-                return System.Array.Empty<Tile>();
 
-            return AreaTargetingStrategy.GetCandidateTiles(caster, centerTile)
-                .Where(tile => tile != null && tile != centerTile && AreaTargetingStrategy.IsTileTargetable(caster, centerTile, tile))
-                .Distinct()
-                .ToList();
-        }
-        
         [field: SerializeField, FoldoutGroup("Effects")] public AbilityPresentation AbilityPresentationPrefab { get; private set; }
         [field: SerializeField, FoldoutGroup("Effects")] public AbilityEffectsGroup CompleteEffects { get; private set; } = new();
         [field: SerializeField, FoldoutGroup("Effects")] public bool UsesImpacts { get; private set; }
         [SerializeField, ShowIf("UsesImpacts"), FoldoutGroup("Effects")] private List<AbilityEffectsGroup> _impactEffects = new();
         public IReadOnlyList<AbilityEffectsGroup> ImpactEffects => _impactEffects;
 
-        public IEnumerable<AbilityEffectsGroup> EffectGroups => UsesImpacts ? _impactEffects.Append(CompleteEffects) : new[] { CompleteEffects };
-
-        /// <summary>
-        /// Creates a per-cast ability with its own effect groups and effect templates,
-        /// retaining the source ability for equipment validation.
-        /// </summary>
-        internal Ability CreateCastInstance()
+        public static bool CanCast(ResolvedAbility ability, Tile targetTile, bool requireFullCost = true)
         {
-            Ability instance = (Ability)MemberwiseClone();
-            instance._sourceAbility = SourceAbility;
-            instance.CompleteEffects = CompleteEffects?.CreateCastInstance();
-            instance._impactEffects = _impactEffects.Select(group => group?.CreateCastInstance()).ToList();
-            return instance;
-        }
-        
-        public static bool CanCastAbility(Unit unit, Tile tile, Ability ability, bool requireFullCost = true)
-        {
-            if (unit == null || tile == null || ability == null)
+            if (ability == null || targetTile == null)
                 return false;
 
-            if (unit.Health.IsDead || unit.IsStunned)
-                return false;
-
-            return ability.AimTargetingStrategy.IsTileTargetable(unit, tile) &&
-                   unit.Suit.CanUseAbility(ability, requireFullCost);
+            Unit caster = ability.Caster;
+            return !caster.Health.IsDead && !caster.IsStunned && ability.CanAimAt(targetTile) &&
+                   caster.Suit.CanUseAbility(ability.Source, requireFullCost);
         }
 
-        public static bool TryConsumeEnergy(Unit caster, Tile targetTile, Ability ability, bool requireFullCost = true)
+        public static bool TryConsumeEnergy(ResolvedAbility ability, Tile targetTile, bool requireFullCost = true)
         {
-            if (!CanCastAbility(caster, targetTile, ability, requireFullCost))
+            if (!CanCast(ability, targetTile, requireFullCost))
                 return false;
 
-            return caster.Suit.TryConsumeAbilityCost(ability, requireFullCost);
+            return ability.Caster.Suit.TryConsumeAbilityCost(ability.Source, requireFullCost);
         }
     }
 }

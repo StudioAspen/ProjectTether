@@ -26,11 +26,10 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private void OnAbilityStartedCasting(ExecuteAbilityState state)
         {
-            if (!ReferenceEquals(state.Cause.Ability, Owner.Suit.EquippedClassData.BasicAttackAbility.Object))
+            if (!ReferenceEquals(state.Cause.SourceAbility, Owner.Suit.EquippedClassData.BasicAttackAbility.Object))
                 return;
 
-            var basicAttackEffects = state.Ability.EffectGroups
-                .Where(group => group != null)
+            var basicAttackEffects = state.ResolvedAbility.EffectGroups
                 .SelectMany(group => group.AllTileEffects)
                 .OfType<BasicAttackWithUnitTileEffect>();
             foreach (var effect in basicAttackEffects)

@@ -62,6 +62,7 @@ MonoBehaviour:
         <DisplayName>k__BackingField: Ripple
         _isInfinite: 0
         _duration: 1
+        _expirationTiming: 1
         _stat: 1
         _flatIncrease: 0
         _multiplier: 1.1

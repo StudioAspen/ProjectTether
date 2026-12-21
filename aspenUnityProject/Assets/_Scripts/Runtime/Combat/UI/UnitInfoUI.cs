@@ -1,5 +1,6 @@
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
+using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -43,6 +44,8 @@ namespace _Scripts.Runtime.Combat.UI
                     _debugText.text += statusEffect.DisplayName;
                     if (statusEffect.StackCount > 1)
                         _debugText.text += $" x{statusEffect.StackCount}";
+                    if (statusEffect is TurnDurationStatusEffect turnEffect && !turnEffect.IsInfinite)
+                        _debugText.text += $" ({turnEffect.RemainingTurns} {(turnEffect.RemainingTurns == 1 ? "turn" : "turns")})";
                     if (i != _unit.StatusEffects.Effects.Count - 1)
                         _debugText.text += ", ";
                 }

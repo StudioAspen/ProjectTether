@@ -134,8 +134,32 @@ MonoBehaviour:
           _inlineVersion:
             rid: -2
           _assetVersion: {fileID: 11400000, guid: e7b516e3ee2c6ce4b80a4a6030f0abfe, type: 2}
+        - _isAsset: 1
+          _inlineVersion:
+            rid: 7774126027571724370
+          _assetVersion: {fileID: 11400000, guid: 447bc67bef40c5d41bdc0414820c9c48, type: 2}
     - rid: 7774125868174016619
       type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        _range: 1
+    - rid: 7774126027571724370
+      type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: New Ability
+        <EnergyCost>k__BackingField: 1
+        <CapacityCost>k__BackingField: 1
+        <Accuracy>k__BackingField: 1
+        <TargetingStrategy>k__BackingField:
+          rid: 7774126027571724371
+        <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          _tileEffects: []
+          _selfUnitEffects: []
+        <UsesImpacts>k__BackingField: 0
+        _impactEffects: []
+    - rid: 7774126027571724371
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 0
         _range: 1

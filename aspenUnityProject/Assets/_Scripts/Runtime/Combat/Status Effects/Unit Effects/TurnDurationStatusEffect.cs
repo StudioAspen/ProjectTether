@@ -7,14 +7,23 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     [System.Serializable]
     public abstract class TurnDurationStatusEffect : StatusEffect<Unit>
     {
+        private enum ExpirationTiming
+        {
+            StartOfTurn = 0,
+            EndOfTurn = 1
+        }
+
         public override bool AllowMultiple => false;
         
         [SerializeField] private bool _isInfinite;
 
         [SerializeField, Min(1), HideIf(nameof(_isInfinite))] private int _duration = 1;
+        [SerializeField, HideIf(nameof(_isInfinite))] private ExpirationTiming _expirationTiming = ExpirationTiming.StartOfTurn;
 
         public bool IsInfinite => _isInfinite;
         public int RemainingTurns { get; private set; }
+
+        private bool _countCurrentTurnAtEnd;
 
         private protected TurnDurationStatusEffect(bool isInfinite = false)
         {
@@ -23,8 +32,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
         private protected sealed override void OnApply()
         {
-            RemainingTurns = _isInfinite ? 0 : Mathf.Max(1, _duration);
+            ResetDuration();
             Owner.OnPrepareForTurn += OnPrepareForTurn;
+            CombatManager.OnTurnEnd += OnTurnEnd;
 
             ApplyEffect();
         }
@@ -32,6 +42,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         public sealed override void OnRemove()
         {
             Owner.OnPrepareForTurn -= OnPrepareForTurn;
+            CombatManager.OnTurnEnd -= OnTurnEnd;
 
             RemoveEffect();
         }
@@ -43,6 +54,23 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             if (_isInfinite)
                 return;
 
+            if (_expirationTiming == ExpirationTiming.EndOfTurn)
+                _countCurrentTurnAtEnd = true;
+            else
+                DecrementDuration();
+        }
+
+        private void OnTurnEnd(Unit unit)
+        {
+            if (!ReferenceEquals(unit, Owner) || !_countCurrentTurnAtEnd)
+                return;
+
+            _countCurrentTurnAtEnd = false;
+            DecrementDuration();
+        }
+
+        private void DecrementDuration()
+        {
             RemainingTurns--;
 
             if (RemainingTurns <= 0)
@@ -55,7 +83,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
             _isInfinite = incoming._isInfinite;
             _duration = incoming._duration;
+            _expirationTiming = incoming._expirationTiming;
+            ResetDuration();
+        }
+
+        private void ResetDuration()
+        {
             RemainingTurns = _isInfinite ? 0 : Mathf.Max(1, _duration);
+            // An effect applied or refreshed during its owner's turn starts counting on the next turn.
+            _countCurrentTurnAtEnd = false;
         }
 
         private protected virtual void ApplyEffect() { }

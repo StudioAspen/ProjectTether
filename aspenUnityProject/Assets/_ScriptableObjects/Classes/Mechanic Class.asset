@@ -133,7 +133,8 @@ MonoBehaviour:
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016747
         <CompleteEffects>k__BackingField:
-          _tileEffects: []
+          _centerTileEffects: []
+          _areaTileEffects: []
           _selfUnitEffects: []
         <UsesImpacts>k__BackingField: 0
         _impactEffects: []
@@ -152,15 +153,17 @@ MonoBehaviour:
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125951321112695
         <CompleteEffects>k__BackingField:
-          _tileEffects: []
+          _centerTileEffects: []
+          _areaTileEffects: []
           _selfUnitEffects: []
         <UsesImpacts>k__BackingField: 1
         _impactEffects:
-        - _tileEffects:
+        - _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774125951321112696
             _assetVersion: {fileID: 0}
+          _areaTileEffects: []
           _selfUnitEffects:
           - _isAsset: 0
             _inlineVersion:

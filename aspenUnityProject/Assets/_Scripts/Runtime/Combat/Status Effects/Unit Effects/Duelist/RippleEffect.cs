@@ -30,7 +30,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 return;
 
             var basicAttackEffects = state.Ability.EffectGroups
-                .SelectMany(group => group.TileEffects)
+                .Where(group => group != null)
+                .SelectMany(group => group.AllTileEffects)
                 .OfType<BasicAttackWithUnitTileEffect>();
             foreach (var effect in basicAttackEffects)
                 effect.SetElement(_basicAttackElement);

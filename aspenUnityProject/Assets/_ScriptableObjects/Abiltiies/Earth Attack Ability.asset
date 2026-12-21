@@ -28,7 +28,8 @@ MonoBehaviour:
           rid: 7774125959935426639
         <AbilityPresentationPrefab>k__BackingField: {fileID: 1388545807009724231, guid: 0c50dc218359dbe40a01c7355c234c47, type: 3}
         <CompleteEffects>k__BackingField:
-          _tileEffects: []
+          _centerTileEffects: []
+          _areaTileEffects: []
           _selfUnitEffects:
           - _isAsset: 0
             _inlineVersion:
@@ -36,17 +37,19 @@ MonoBehaviour:
             _assetVersion: {fileID: 0}
         <UsesImpacts>k__BackingField: 1
         _impactEffects:
-        - _tileEffects:
+        - _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774125959935426641
             _assetVersion: {fileID: 0}
+          _areaTileEffects: []
           _selfUnitEffects: []
-        - _tileEffects:
+        - _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774125959935426642
             _assetVersion: {fileID: 0}
+          _areaTileEffects: []
           _selfUnitEffects: []
     - rid: 7774125959935426639
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}

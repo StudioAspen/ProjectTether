@@ -1,8 +1,6 @@
 using _Scripts.Runtime.Combat.Combat_States;
 using System.Collections.Generic;
-using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
-using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using _Scripts.Runtime.State_Machine;
@@ -44,13 +42,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
 
         private protected override IEnumerable<Tile> GetSelectedAreaTiles(Tile center)
         {
-            TileTargetingStrategy strategy = SelectedAbility?.AreaTargetingStrategy;
-            if (strategy == null)
-                return base.GetSelectedAreaTiles(center);
-
             Unit unit = _context.CombatManager.CurrentTurnUnit;
-            return strategy.GetCandidateTiles(unit, center)
-                .Where(tile => strategy.IsTileTargetable(unit, center, tile));
+            return SelectedAbility?.GetAreaTiles(unit, center) ?? base.GetSelectedAreaTiles(center);
         }
     }
 }

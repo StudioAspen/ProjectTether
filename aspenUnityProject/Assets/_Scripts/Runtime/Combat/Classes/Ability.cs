@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Presentation;
-using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Tile_Targeting_Strategies;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -35,49 +34,27 @@ namespace _Scripts.Runtime.Combat.Classes
         [field: SerializeReference, FoldoutGroup("Targeting")]
         public TileTargetingStrategy AreaTargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 0);
         
-        [System.Serializable]
-        public class EffectsGroup
+        /// <summary>
+        /// Resolves tiles in the selected area, excluding the center tile.
+        /// </summary>
+        public IReadOnlyList<Tile> GetAreaTiles(Unit caster, Tile centerTile)
         {
-            [SerializeField] private List<StatusEffectReference<Tile>> _tileEffects = new();
-            public IEnumerable<StatusEffect<Tile>> TileEffects => _tileEffects.Select(reference =>
-                reference?.HasValue == true ? reference.Object : null);
-            [SerializeField] private List<StatusEffectReference<Unit>> _selfUnitEffects = new();
-            public IEnumerable<StatusEffect<Unit>> SelfUnitEffects => _selfUnitEffects.Select(reference =>
-                reference?.HasValue == true ? reference.Object : null);
+            if (caster == null || centerTile == null || AreaTargetingStrategy == null)
+                return System.Array.Empty<Tile>();
 
-            public EffectsGroup(IEnumerable<StatusEffectReference<Tile>> tileEffectReferences,
-                IEnumerable<StatusEffectReference<Unit>> selfUnitEffectReferences)
-            {
-                _tileEffects.AddRange(tileEffectReferences);
-                _selfUnitEffects.AddRange(selfUnitEffectReferences);
-            }
-
-            public EffectsGroup CreateCastInstance()
-            {
-                return new EffectsGroup(
-                    TileEffects.Select(effect => new StatusEffectReference<Tile>(
-                        effect?.GetRuntimeInstance<StatusEffect<Tile>>())),
-                    SelfUnitEffects.Select(effect => new StatusEffectReference<Unit>(
-                        effect?.GetRuntimeInstance<StatusEffect<Unit>>())));
-            }
-            
-            public void ApplyEffectsGroup(Unit caster, Tile targetTile, CombatCause cause)
-            {
-                foreach (var effect in TileEffects)
-                    targetTile.StatusEffects.ApplyStatusEffect(effect, cause);
-
-                foreach (var effect in SelfUnitEffects)
-                    caster.StatusEffects.ApplyStatusEffect(effect, cause);
-            }
+            return AreaTargetingStrategy.GetCandidateTiles(caster, centerTile)
+                .Where(tile => tile != null && tile != centerTile && AreaTargetingStrategy.IsTileTargetable(caster, centerTile, tile))
+                .Distinct()
+                .ToList();
         }
         
         [field: SerializeField, FoldoutGroup("Effects")] public AbilityPresentation AbilityPresentationPrefab { get; private set; }
-        [field: SerializeField, FoldoutGroup("Effects")] public EffectsGroup CompleteEffects { get; private set; }
+        [field: SerializeField, FoldoutGroup("Effects")] public AbilityEffectsGroup CompleteEffects { get; private set; } = new();
         [field: SerializeField, FoldoutGroup("Effects")] public bool UsesImpacts { get; private set; }
-        [SerializeField, ShowIf("UsesImpacts"), FoldoutGroup("Effects")] private List<EffectsGroup> _impactEffects = new();
-        public IReadOnlyList<EffectsGroup> ImpactEffects => _impactEffects;
+        [SerializeField, ShowIf("UsesImpacts"), FoldoutGroup("Effects")] private List<AbilityEffectsGroup> _impactEffects = new();
+        public IReadOnlyList<AbilityEffectsGroup> ImpactEffects => _impactEffects;
 
-        public IEnumerable<EffectsGroup> EffectGroups => UsesImpacts ? _impactEffects.Append(CompleteEffects) : new[] { CompleteEffects };
+        public IEnumerable<AbilityEffectsGroup> EffectGroups => UsesImpacts ? _impactEffects.Append(CompleteEffects) : new[] { CompleteEffects };
 
         /// <summary>
         /// Creates a per-cast ability with its own effect groups and effect templates,

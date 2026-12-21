@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.UI;
@@ -14,6 +15,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
     {
         public readonly AbilityCause Cause;
         public Tile Tile => Cause.TargetTile;
+        public IReadOnlyList<Tile> AreaTiles { get; private set; } = Array.Empty<Tile>();
         
         /// <summary>
         /// The mutable ability instance for this cast. Cause.Ability identifies the source ability.
@@ -53,6 +55,7 @@ namespace _Scripts.Runtime.Combat.Combat_States
             }
             
             Unit.NotifyAbilityStartedCasting(this);
+            AreaTiles = Ability.GetAreaTiles(Unit, Tile);
 
             if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
                 Outcome = CastOutcome.Hit;
@@ -103,11 +106,11 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             }
             
-            if (!Ability.ImpactEffects.TryGet(index, out Ability.EffectsGroup effectsGroup))
+            if (!Ability.ImpactEffects.TryGet(index, out AbilityEffectsGroup effectsGroup))
                 return;
             
             _resolvedImpactIndex = index;
-            effectsGroup.ApplyEffectsGroup(Unit, Tile, Cause);
+            effectsGroup?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
         }
 
         private void ResolveRemainingImpacts()
@@ -132,14 +135,16 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             
             ResolveRemainingImpacts();
-            Ability.CompleteEffects.ApplyEffectsGroup(Unit, Tile, Cause);
+            Ability.CompleteEffects?.ApplyEffectsGroup(Unit, Tile, AreaTiles, Cause);
 
             CompleteAbilityState();
         }
 
         private void QueueTargetDodges()
         {
-            foreach (Unit target in Tile.Units)
+            bool hasAreaEffects = Ability.EffectGroups.Any(group => group?.AreaTileEffects.Any(effect => effect != null) == true);
+            IEnumerable<Tile> targetTiles = hasAreaEffects ? AreaTiles.Prepend(Tile) : new[] { Tile };
+            foreach (Unit target in targetTiles.SelectMany(tile => tile.Units).Distinct())
                 _context.ProcessReactionsState.QueueReaction(new UnitDodgeState(_stateMachine, _context, target));
         }
         

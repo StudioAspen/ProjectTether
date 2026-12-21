@@ -161,11 +161,12 @@ MonoBehaviour:
           rid: 7774125951321112659
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
-          _tileEffects:
+          _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774125959935426648
             _assetVersion: {fileID: 0}
+          _areaTileEffects: []
           _selfUnitEffects: []
         <UsesImpacts>k__BackingField: 0
         _impactEffects: []

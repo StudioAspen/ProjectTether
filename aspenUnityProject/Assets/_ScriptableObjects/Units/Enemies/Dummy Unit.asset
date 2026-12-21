@@ -161,7 +161,8 @@ MonoBehaviour:
           rid: 7774125951321112659
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
-          _tileEffects: []
+          _centerTileEffects: []
+          _areaTileEffects: []
           _selfUnitEffects: []
         <UsesImpacts>k__BackingField: 0
         _impactEffects: []

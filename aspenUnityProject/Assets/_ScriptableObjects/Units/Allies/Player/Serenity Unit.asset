@@ -164,16 +164,20 @@ MonoBehaviour:
         <CapacityCost>k__BackingField: 0
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016727
-        _tileEffects:
-        - _isAsset: 0
-          _inlineVersion:
-            rid: 7774125868174016728
-          _assetVersion: {fileID: 0}
-        _selfUnitEffects:
-        - _isAsset: 0
-          _inlineVersion:
-            rid: 7774125868174016729
-          _assetVersion: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          _centerTileEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774125868174016728
+            _assetVersion: {fileID: 0}
+          _areaTileEffects: []
+          _selfUnitEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774125868174016729
+            _assetVersion: {fileID: 0}
+        <UsesImpacts>k__BackingField: 0
+        _impactEffects: []
     - rid: 7774125868174016727
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
@@ -199,12 +203,16 @@ MonoBehaviour:
         <CapacityCost>k__BackingField: 0
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125868174016731
-        _tileEffects: []
-        _selfUnitEffects:
-        - _isAsset: 0
-          _inlineVersion:
-            rid: 7774125868174016732
-          _assetVersion: {fileID: 0}
+        <CompleteEffects>k__BackingField:
+          _centerTileEffects: []
+          _areaTileEffects: []
+          _selfUnitEffects:
+          - _isAsset: 0
+            _inlineVersion:
+              rid: 7774125868174016732
+            _assetVersion: {fileID: 0}
+        <UsesImpacts>k__BackingField: 0
+        _impactEffects: []
     - rid: 7774125868174016731
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:

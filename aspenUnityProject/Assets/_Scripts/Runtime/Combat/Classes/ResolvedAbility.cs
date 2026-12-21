@@ -30,6 +30,7 @@ namespace _Scripts.Runtime.Combat.Classes
             (UsesImpacts ? ImpactEffects.Append(CompleteEffects) : new[] { CompleteEffects })
             .Where(group => group != null);
 
+        public bool HasCenterEffects => EffectGroups.Any(group => group.CenterTileEffects.Any(effect => effect != null));
         public bool HasAreaEffects => EffectGroups.Any(group => group.AreaTileEffects.Any(effect => effect != null));
 
         private ResolvedAbility(Unit caster, Ability source)

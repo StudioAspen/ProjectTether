@@ -54,8 +54,8 @@ namespace _Scripts.Runtime.Combat.Combat_States
                 return;
             }
             
-            Unit.NotifyAbilityStartedCasting(this);
             AreaTiles = ResolvedAbility.GetAreaTiles(Tile);
+            Unit.NotifyAbilityStartedCasting(this);
 
             if (!Cause.IsOriginal) // Non-original abilities are guaranteed to hit
                 Outcome = CastOutcome.Hit;

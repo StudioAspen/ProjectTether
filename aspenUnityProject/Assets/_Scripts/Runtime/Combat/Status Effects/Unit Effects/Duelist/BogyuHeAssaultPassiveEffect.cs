@@ -1,6 +1,6 @@
+using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Combat_States;
-using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -33,7 +33,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             if (!abilityState.Cause.IsOriginal)
                 return;
             
-            ChangeStance(Owner.Data.Faction != abilityState.Tile.CurrentFaction ? _assaultStanceEffect : _bogyuStanceEffect);
+            ResolvedAbility ability = abilityState.ResolvedAbility;
+            Faction faction = Owner.Data.Faction;
+
+            // An area-only cast can use a friendly tile as its targeting center.
+            bool targetsCenter = ability.HasCenterEffects || !ability.HasAreaEffects;
+            bool isAssault = (targetsCenter && abilityState.Tile.CurrentFaction != faction) ||
+                             (ability.HasAreaEffects && abilityState.AreaTiles.Any(tile => tile.CurrentFaction != faction));
+
+            ChangeStance(isAssault ? _assaultStanceEffect : _bogyuStanceEffect);
         }
         
         private void ChangeStance(StatusEffect<Unit> stanceEffect)

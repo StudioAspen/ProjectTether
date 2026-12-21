@@ -24,7 +24,7 @@ MonoBehaviour:
         _hideCosts: 0
         <EnergyCost>k__BackingField: 2
         <CapacityCost>k__BackingField: 1
-        <TargetingStrategy>k__BackingField:
+        <AimTargetingStrategy>k__BackingField:
           rid: 7774125886610866177
         _tileEffects:
         - _isAsset: 0

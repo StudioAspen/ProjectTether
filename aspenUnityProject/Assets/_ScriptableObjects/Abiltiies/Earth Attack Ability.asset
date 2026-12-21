@@ -24,7 +24,7 @@ MonoBehaviour:
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
         <Accuracy>k__BackingField: 1
-        <TargetingStrategy>k__BackingField:
+        <AimTargetingStrategy>k__BackingField:
           rid: 7774125959935426639
         <AbilityPresentationPrefab>k__BackingField: {fileID: 1388545807009724231, guid: 0c50dc218359dbe40a01c7355c234c47, type: 3}
         <CompleteEffects>k__BackingField:

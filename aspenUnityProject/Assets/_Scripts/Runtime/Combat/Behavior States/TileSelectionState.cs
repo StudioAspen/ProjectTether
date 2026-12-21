@@ -32,14 +32,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
             _selectedTileBehavior = _context.TileBehaviors[_context.CombatManager.CurrentTurnUnit.Tile];
             
             HashSet<Tile> candidates = GetCandidateTiles().ToHashSet();
-            HashSet<Tile> selectableTiles = GetSelectableTiles(candidates);
-            foreach (Tile candidate in candidates)
-            {
-                TileBehavior tileBehavior = _context.TileBehaviors[candidate];
-                tileBehavior.ChangeVisualState(selectableTiles.Contains(candidate) ? TileBehavior.VisualState.Valid : TileBehavior.VisualState.Invalid);
-            }
-            
-            _selectedTileBehavior.ChangeVisualState(TileBehavior.VisualState.Cursor);
+            RefreshTileVisuals(candidates, GetSelectableTiles(candidates));
             
             InputManager.Instance.Actions.TileSelect.Move.performed += OnMove;
             InputManager.Instance.Actions.TileSelect.Confirm.performed += OnConfirm;
@@ -74,9 +67,8 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 return;
             Tile targetTile = _context.CombatManager.Tiles[closestCoordinate];
             
-            _selectedTileBehavior.ChangeVisualState(selectableTiles.Contains(_selectedTileBehavior.Tile) ? TileBehavior.VisualState.Valid : TileBehavior.VisualState.Invalid);
             _selectedTileBehavior = _context.TileBehaviors[targetTile];
-            _selectedTileBehavior.ChangeVisualState(TileBehavior.VisualState.Cursor);
+            RefreshTileVisuals(candidates, selectableTiles);
             
             OnTileSelected?.Invoke(targetTile);
         }
@@ -99,6 +91,36 @@ namespace _Scripts.Runtime.Combat.Behavior_States
         private protected abstract IEnumerable<Tile> GetCandidateTiles();
         
         private protected abstract bool IsTileSelectable(Tile tile);
+
+        private protected virtual IEnumerable<Tile> GetSelectedAreaTiles(Tile center)
+        {
+            return new[] { center };
+        }
+
+        private void RefreshTileVisuals(HashSet<Tile> candidates, HashSet<Tile> selectableTiles)
+        {
+            HashSet<Tile> selectedArea = selectableTiles.Contains(SelectedTile)
+                ? GetSelectedAreaTiles(SelectedTile).ToHashSet()
+                : new HashSet<Tile>();
+
+            foreach (TileBehavior tileBehavior in _context.TileBehaviors.Values)
+            {
+                Tile tile = tileBehavior.Tile;
+                TileBehavior.VisualState visualState;
+                if (tile == SelectedTile)
+                    visualState = TileBehavior.VisualState.Cursor;
+                else if (selectedArea.Contains(tile))
+                    visualState = TileBehavior.VisualState.SelectedArea;
+                else if (selectableTiles.Contains(tile))
+                    visualState = TileBehavior.VisualState.Valid;
+                else if (candidates.Contains(tile))
+                    visualState = TileBehavior.VisualState.Invalid;
+                else
+                    visualState = TileBehavior.VisualState.None;
+
+                tileBehavior.ChangeVisualState(visualState);
+            }
+        }
 
         private HashSet<Tile> GetSelectableTiles(IEnumerable<Tile> tiles)
         {

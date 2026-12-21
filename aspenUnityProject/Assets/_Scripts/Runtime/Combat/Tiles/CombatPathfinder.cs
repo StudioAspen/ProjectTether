@@ -22,14 +22,14 @@ namespace _Scripts.Runtime.Combat.Tiles
         }
 
         /// <summary>
-        /// Finds a shortest path to a tile from which the supplied ability's targeting strategy can target the tile.
+        /// Finds a shortest path to a tile from which the supplied ability can aim at the target.
         /// The target may be occupied by an opposing faction if the strategy allows it.
         /// Returns false and an empty path if the ability has no strategy or no route exists.
         /// </summary>
         public static bool TryFindPathToAbilityRange(Unit unit, Tile target, Ability ability, out List<Tile> path)
         {
             path = new List<Tile>();
-            var strategy = ability?.TargetingStrategy;
+            var strategy = ability?.AimTargetingStrategy;
             return strategy != null && TryFindPath(unit, target, strategy, out path);
         }
 

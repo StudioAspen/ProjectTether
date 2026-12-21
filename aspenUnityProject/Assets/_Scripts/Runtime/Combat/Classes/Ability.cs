@@ -23,7 +23,17 @@ namespace _Scripts.Runtime.Combat.Classes
         
         [field: SerializeField, Min(0), MaxValue(1f), FoldoutGroup("Accuracy")] public float Accuracy { get; private set; } = 1f;
         
-        [field: SerializeReference, FoldoutGroup("Targeting")] public TileTargetingStrategy TargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 1);
+        /// <summary>
+        /// Determines the tiles the caster can aim the ability at.
+        /// </summary>
+        [field: SerializeReference, FoldoutGroup("Targeting")]
+        public TileTargetingStrategy AimTargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 1);
+
+        /// <summary>
+        /// Determines the area with the aimed tile as its origin.
+        /// </summary>
+        [field: SerializeReference, FoldoutGroup("Targeting")]
+        public TileTargetingStrategy AreaTargetingStrategy { get; private set; } = new RangeTargetingStrategy(TileTargetingStrategy.UnitTargetType.Any, 0);
         
         [System.Serializable]
         public class EffectsGroup
@@ -90,7 +100,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (unit.Health.IsDead || unit.IsStunned)
                 return false;
 
-            return ability.TargetingStrategy.IsTileTargetable(unit, tile) &&
+            return ability.AimTargetingStrategy.IsTileTargetable(unit, tile) &&
                    unit.Suit.CanUseAbility(ability, requireFullCost);
         }
 

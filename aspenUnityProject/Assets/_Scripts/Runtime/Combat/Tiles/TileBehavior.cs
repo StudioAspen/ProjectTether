@@ -20,13 +20,15 @@ namespace _Scripts.Runtime.Combat.Tiles
             None,
             Cursor,
             Valid,
-            Invalid
+            Invalid,
+            SelectedArea
         }
         [field: SerializeField, ReadOnly] public VisualState CurrentVisualState { get; private set; } = VisualState.None;
         [SerializeField, Required] private VisualEffect _overlayVfx;
         [SerializeField, ColorUsage(true, true)] private Color _cursorOverlayColor = new Color(0.175f, 0.175f, 1.0f, 1.0f);
         [SerializeField, ColorUsage(true, true)] private Color _validOverlayColor = new Color(0.137f, 1.0f, 0.149f, 1.0f);
         [SerializeField, ColorUsage(true, true)] private Color _invalidOverlayColor = Color.softRed;
+        [SerializeField, ColorUsage(true, true)] private Color _selectedAreaOverlayColor = Color.cornflowerBlue;
         private float _defaultOverlayPulseSpeed;
 
         public void Init(Tile tile, CombatManagerBehavior combatManagerBehavior)
@@ -91,6 +93,8 @@ namespace _Scripts.Runtime.Combat.Tiles
                 color = _validOverlayColor;
             else if (newState == VisualState.Invalid)
                 color = _invalidOverlayColor;
+            else if (newState == VisualState.SelectedArea)
+                color = _selectedAreaOverlayColor;
             
             float pulseSpeed = 0f;
             if (newState == VisualState.Cursor)

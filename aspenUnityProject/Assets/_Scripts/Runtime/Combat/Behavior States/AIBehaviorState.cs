@@ -77,7 +77,7 @@ namespace _Scripts.Runtime.Combat.Behavior_States
                 if (tile.Units.Count == 0 || tile.CurrentFaction == aiUnit.Data.Faction)
                     continue;
 
-                if (!basicAttack.TargetingStrategy.IsTileTargetable(aiUnit, tile))
+                if (!basicAttack.AimTargetingStrategy.IsTileTargetable(aiUnit, tile))
                     continue;
 
                 float threat = ThreatTracker.GetThreatFromTile(tile, aiUnit);

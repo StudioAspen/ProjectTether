@@ -74,6 +74,8 @@ namespace _Scripts.Runtime.Combat.Units
                 Suit.EquipClass(Data.DefaultClassData.Object);
                 foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
                     Suit.EquipAbility(Data.DefaultClassData.Object, ability);
+                foreach (Passive passive in Data.DefaultClassData.Object.Passives)
+                    Suit.EquipPassive(Data.DefaultClassData.Object, passive);
             }
             else
             {
@@ -82,6 +84,8 @@ namespace _Scripts.Runtime.Combat.Units
                 Suit.EquipClass(Data.DefaultClassData.Object);
                 foreach (Ability ability in Data.DefaultClassData.Object.Abilities)
                     Suit.EquipAbility(Data.DefaultClassData.Object, ability);
+                foreach (Passive passive in Data.DefaultClassData.Object.Passives)
+                    Suit.EquipPassive(Data.DefaultClassData.Object, passive);
             }
             Suit.RefillEnergyToMax();
             Suit.ApplyStatsToUnit(this);

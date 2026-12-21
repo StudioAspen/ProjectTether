@@ -63,6 +63,10 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         public event Action<ResolvedDamageResult> OnUnitDamaged = delegate { };
         /// <summary>
+        /// Invoked after lethal damage is applied, with the damage source and defeated unit.
+        /// </summary>
+        public event Action<ResolvedDamageResult> OnUnitKilled = delegate { };
+        /// <summary>
         /// Invoked when a unit is healed, with the source, healed unit, and actual health restored.
         /// </summary>
         public event Action<(CombatCause cause, Unit healedUnit, int healAmount)> OnUnitHealed = delegate { };
@@ -205,7 +209,11 @@ namespace _Scripts.Runtime.Combat
 
         internal void NotifyUnitDamaged(ResolvedDamageResult result)
         {
+            bool killed = result.AppliedDamage > 0 && result.Target.Health.IsDead;
             OnUnitDamaged?.Invoke(result);
+
+            if (killed)
+                OnUnitKilled?.Invoke(result);
         }
 
         internal void NotifyUnitHealed(CombatCause cause, Unit unit, int healAmount)

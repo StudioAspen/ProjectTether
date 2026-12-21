@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ca2f8c7f80344128b5e7090feaf992d, type: 3}
+  m_Name: Streetwise Gambit Passive
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Classes.PassiveSO
+  <Object>k__BackingField:
+    rid: 7774125951321112576
+  references:
+    version: 2
+    RefIds:
+    - rid: 7774125951321112576
+      type: {class: Passive, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Streetwise Gambit
+        <CapacityCost>k__BackingField: 1
+        _selfUnitEffects:
+        - _isAsset: 0
+          _inlineVersion:
+            rid: 7774125951321112663
+          _assetVersion: {fileID: 0}
+    - rid: 7774125951321112663
+      type: {class: StreetwiseGambitPassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
+      data:
+        <DisplayName>k__BackingField: Streetwise Gambit
+        _strengthIncreasePerKill: 0.3

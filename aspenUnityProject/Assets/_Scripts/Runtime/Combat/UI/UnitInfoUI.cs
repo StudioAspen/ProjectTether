@@ -42,7 +42,7 @@ namespace _Scripts.Runtime.Combat.UI
                 {
                     StatusEffect<Unit> statusEffect = _unit.StatusEffects.Effects[i];
                     _debugText.text += statusEffect.DisplayName;
-                    if (statusEffect.StackCount > 1)
+                    if (statusEffect.ShowStacks)
                         _debugText.text += $" x{statusEffect.StackCount}";
                     if (statusEffect is TurnDurationStatusEffect turnEffect && !turnEffect.IsInfinite)
                         _debugText.text += $" ({turnEffect.RemainingTurns} {(turnEffect.RemainingTurns == 1 ? "turn" : "turns")})";

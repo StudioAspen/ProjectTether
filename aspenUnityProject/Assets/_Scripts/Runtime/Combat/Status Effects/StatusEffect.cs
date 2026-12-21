@@ -20,6 +20,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public abstract bool AllowMultiple { get; }
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual bool IsStackable => !AllowMultiple;
         public int StackCount { get; protected set; } = 1;
+        [ShowInInspector, ReadOnly, FoldoutGroup("Display")] public virtual bool ShowStacks => StackCount > 1;
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual StatusEffectKind Kind => StatusEffectKind.Neutral;
         
         [field: FoldoutGroup("Display")]

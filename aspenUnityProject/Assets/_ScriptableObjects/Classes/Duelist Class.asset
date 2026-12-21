@@ -116,7 +116,11 @@ MonoBehaviour:
           _inlineVersion:
             rid: -2
           _assetVersion: {fileID: 11400000, guid: 0d8f805291feabd4ba2ded23979522a0, type: 2}
-        _passives: []
+        _passives:
+        - _isAsset: 1
+          _inlineVersion:
+            rid: -2
+          _assetVersion: {fileID: 11400000, guid: 00cbdb18d6069ca0c89680a83bbc36bc, type: 2}
         _abilities:
         - _isAsset: 1
           _inlineVersion:

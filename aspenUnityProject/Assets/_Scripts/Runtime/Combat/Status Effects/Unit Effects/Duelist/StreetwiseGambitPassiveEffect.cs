@@ -47,7 +47,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             StackCount++;
             BuffableFloat strength = Owner.Stats[Stat.STR];
             // Apply after the class's flat stat bonuses.
-            strength.AddMultiplier(1f + _strengthIncreasePerKill, this, 1);
+            strength.ClearBuffsFromSource(this);
+            strength.AddMultiplier(1f + _strengthIncreasePerKill * StackCount, this, 1);
         }
     }
 }

@@ -14,7 +14,7 @@ namespace _Scripts.Runtime.Combat.UI
     {
         private bool _canAct => _combatManager?.CurrentTurnUnit != null && !_combatManager.CurrentTurnUnit.IsStunned;
         private bool _canMove => _canAct && _combatManager.CurrentTurnUnit.CanMove;
-        private bool _canDefend => _canAct && _combatManager.CurrentTurnUnit.Suit.CanUseAbility(
+        private bool _canDefend => _canAct && _combatManager.CurrentTurnUnit.CanUseAbility(
             _combatManager.CurrentTurnUnit.Suit.EquippedClassData.DefendAbility.Object);
 
         [SerializeField, Required] private Menu _menu;

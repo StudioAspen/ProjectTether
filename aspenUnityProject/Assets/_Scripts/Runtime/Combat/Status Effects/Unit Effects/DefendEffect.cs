@@ -41,7 +41,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
             if (!ReferenceEquals(damage.Target, Owner))
                 return;
 
-            Owner.Suit.RegenerateEnergy(_onHitEnergyRegen);
+            Owner.RegenerateEnergy(_onHitEnergyRegen);
         }
 
         private protected override void RemoveEffect()

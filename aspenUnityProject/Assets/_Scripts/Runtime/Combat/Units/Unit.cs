@@ -22,6 +22,10 @@ namespace _Scripts.Runtime.Combat.Units
         
         public readonly Health Health;
         public readonly BuffableFloat IncomingDamageMultiplier = new(1f);
+
+        private readonly int _energyPerStatPoint;
+        public int MaxEnergy => Mathf.Max(0, Mathf.RoundToInt(_stats[Stat.Energy].GetFloatValue() * _energyPerStatPoint));
+        public int CurrentEnergy { get; private set; }
         
         public StatusEffectContainer<Unit> StatusEffects { get; }
         
@@ -56,6 +60,7 @@ namespace _Scripts.Runtime.Combat.Units
         {
             Data = data;
             CombatManager = combatManager;
+            _energyPerStatPoint = combatManager.Config.EnergyPerStatPoint;
             
             // Create runtime buffable stats copy from the data
             foreach (Stat stat in data.BaseStats.Keys)
@@ -87,12 +92,12 @@ namespace _Scripts.Runtime.Combat.Units
                 foreach (Passive passive in Data.DefaultClassData.Object.Passives)
                     Suit.EquipPassive(Data.DefaultClassData.Object, passive);
             }
-            Suit.RefillEnergyToMax();
             Suit.ApplyStatsToUnit(this);
 
-            // Initialize health after the suit has applied its max HP modifiers.
-            Health = new Health(_stats[Stat.HP]);
+            // Initialize resources after the suit has applied its stat modifiers.
+            Health = new Health(_stats[Stat.HP], combatManager.Config.HealthPerStatPoint);
             Health.OnDeath += OnDeath;
+            RefillEnergyToMax();
             
             ThreatTracker = new ThreatTracker(this, CombatManager.Config.ThreatValues);
         }
@@ -149,6 +154,34 @@ namespace _Scripts.Runtime.Combat.Units
         public void SetMovePermission(bool isEnabled)
         {
             CanMove = isEnabled;
+        }
+
+        public void RefillEnergyToMax()
+        {
+            CurrentEnergy = MaxEnergy;
+        }
+
+        public void RegenerateEnergy(int amount)
+        {
+            if (amount <= 0)
+                return;
+
+            CurrentEnergy += Mathf.Min(amount, MaxEnergy - CurrentEnergy);
+        }
+
+        public bool CanUseAbility(Ability sourceAbility, bool requireFullCost = true)
+        {
+            return Suit.HasAbilityEquipped(sourceAbility) &&
+                   (!requireFullCost || CurrentEnergy >= sourceAbility.EnergyCost);
+        }
+
+        public bool TryConsumeAbilityCost(Ability sourceAbility, bool requireFullCost = true)
+        {
+            if (!CanUseAbility(sourceAbility, requireFullCost))
+                return false;
+
+            CurrentEnergy = Mathf.Clamp(CurrentEnergy - sourceAbility.EnergyCost, 0, MaxEnergy);
+            return true;
         }
 
         public void PerformBasicAttack(

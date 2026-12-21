@@ -7,6 +7,5 @@ namespace _Scripts.Runtime.Combat.Global_Config
     {
         [field: SerializeField, Min(0)] public int BaseMaxAbilityCapacity { get; private set; } = 6;
         [field: SerializeField, Min(0)] public int BaseMaxPassiveCapacity { get; private set; } = 2;
-        [field: SerializeField, Min(0)] public int BaseEnergyValue { get; private set; } = 50;
     }
 }

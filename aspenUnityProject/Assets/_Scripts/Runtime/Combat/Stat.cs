@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace _Scripts.Runtime.Combat
 {
     public enum Stat
@@ -25,6 +27,7 @@ namespace _Scripts.Runtime.Combat
         /// <summary>
         /// Speed: Determines turn order
         /// </summary>
-        SPE
+        SPE,
+        Energy
     }
 }

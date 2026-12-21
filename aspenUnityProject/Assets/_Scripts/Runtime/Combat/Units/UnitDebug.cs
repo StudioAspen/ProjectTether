@@ -49,9 +49,9 @@ namespace _Scripts.Runtime.Combat.Units
             CombatHexGrid.TryGetTileIndex(_unitBehavior.TileBehavior.Tile.CubeCoordinates, out int tileIndex);
             
             int currentHealth = _unit.Health.CurrentValue;
-            int maxHealth = _unit.Health.MaxValue.GetIntValue();
-            int currentEnergy = _unit.Suit.CurrentEnergy;
-            int maxEnergy = _unit.Suit.MaxEnergy.GetIntValue();
+            int maxHealth = _unit.Health.MaxValue;
+            int currentEnergy = _unit.CurrentEnergy;
+            int maxEnergy = _unit.MaxEnergy;
 
             string defendText = _unit.IsDefending ? "[DEFENDING]" : "";
             string stunnedText = _unit.IsStunned ? "[STUNNED]" : "";

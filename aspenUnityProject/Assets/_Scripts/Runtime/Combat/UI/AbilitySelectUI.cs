@@ -27,7 +27,7 @@ namespace _Scripts.Runtime.Combat.UI
             foreach (Ability ability in currentUnit.Suit.EquippedAbilities)
             {
                 Button button = Instantiate(_buttonPrefab, _abilityButtonsParent);
-                button.interactable = currentUnit.Suit.CanUseAbility(ability);
+                button.interactable = currentUnit.CanUseAbility(ability);
                 _abilityButtons.Add(button);
                 TMP_Text buttonText = button.GetComponentInChildren<TMP_Text>();
 

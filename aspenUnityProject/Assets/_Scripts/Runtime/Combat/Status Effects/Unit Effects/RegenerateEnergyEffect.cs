@@ -20,8 +20,8 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         private protected override void Execute()
         {
             float finalPercent = _percent * PercentMultiplier;
-            int amount = Mathf.FloorToInt(finalPercent * Owner.Suit.MaxEnergy.GetIntValue());
-            Owner.Suit.RegenerateEnergy(amount);
+            int amount = Mathf.FloorToInt(finalPercent * Owner.MaxEnergy);
+            Owner.RegenerateEnergy(amount);
         }
     }
 }

@@ -18,6 +18,8 @@ MonoBehaviour:
   <UnitTurnPriority>k__BackingField: {fileID: 11400000, guid: 2567ea9d2a45310438e766b7740e179d, type: 2}
   <ThreatValues>k__BackingField: {fileID: 11400000, guid: 3aec04e5099c3f84b9ae10a3ac6fc6e7, type: 2}
   <SuitConstants>k__BackingField: {fileID: 11400000, guid: 710612d04ba388340bb133cac072b3a6, type: 2}
+  <HealthPerStatPoint>k__BackingField: 10
+  <EnergyPerStatPoint>k__BackingField: 10
   <PredictedTurnsPerUnit>k__BackingField: 10
   <FallbackEncounterData>k__BackingField: {fileID: 11400000, guid: 495f30770bcb0dd4ea0f1235d990a457, type: 2}
   <DefaultBasicAttackAbility>k__BackingField: {fileID: 11400000, guid: 4fb21e3e777f40639c79a2727ad750f2, type: 2}

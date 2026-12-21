@@ -49,6 +49,8 @@ MonoBehaviour:
             Value: 2
           - Key: 5
             Value: 2
+          - Key: 6
+            Value: 0
           _enumKeyNames:
           - HP
           - STR
@@ -56,7 +58,8 @@ MonoBehaviour:
           - DEF
           - RES
           - SPE
-          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          - Energy
+          _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
           _autoPopulateEnum: 1
         _bonusStats:
           _serializedList:
@@ -72,6 +75,8 @@ MonoBehaviour:
             Value: 15
           - Key: 5
             Value: 10
+          - Key: 6
+            Value: 0
           _enumKeyNames:
           - HP
           - STR
@@ -79,9 +84,9 @@ MonoBehaviour:
           - DEF
           - RES
           - SPE
-          _enumKeyValues: 000000000100000002000000030000000400000005000000
+          - Energy
+          _enumKeyValues: 00000000010000000200000003000000040000000500000006000000
           _autoPopulateEnum: 1
-        <BonusEnergy>k__BackingField: 0
         _elementalAffinities:
           _serializedList:
           - Key: 0

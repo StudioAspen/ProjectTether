@@ -44,7 +44,7 @@ namespace _Scripts.Runtime.Combat.Threat_Tracker
                 totalStatValue += statValue.GetIntValue();
             float statThreat = totalStatValue * _globalThreatValues.StatThreatValue;
             
-            int maxHealth = unit.Health.MaxValue.GetIntValue();
+            int maxHealth = unit.Health.MaxValue;
             int currentHealth = unit.Health.CurrentValue;
             int missingHealth = Mathf.Max(0, maxHealth - currentHealth);
             float missingHealthThreat = missingHealth * _globalThreatValues.MissingHealthThreatValue;

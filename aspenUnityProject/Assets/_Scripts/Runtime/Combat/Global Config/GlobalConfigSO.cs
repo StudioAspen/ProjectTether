@@ -25,6 +25,12 @@ namespace _Scripts.Runtime.Combat.Global_Config
         
         [field: SerializeField, Required, InlineEditor(InlineEditorObjectFieldModes.Foldout), FoldoutGroup("Configs")] 
         public GlobalSuitConstantsSO SuitConstants { get; private set; }
+
+        [field: SerializeField, Min(1), FoldoutGroup("Configs"), Tooltip("Max HP gained per Health stat point.")]
+        public int HealthPerStatPoint { get; private set; } = 10;
+
+        [field: SerializeField, Min(1), FoldoutGroup("Configs"), Tooltip("Max Energy gained per Energy stat point.")]
+        public int EnergyPerStatPoint { get; private set; } = 10;
         
         [field: SerializeField, Min(5), InfoBox("Must be greater than the intended display queue size"), FoldoutGroup("Configs")] 
         public int PredictedTurnsPerUnit { get; private set; } = 10;

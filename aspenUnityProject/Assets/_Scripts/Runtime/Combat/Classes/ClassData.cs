@@ -44,8 +44,6 @@ namespace _Scripts.Runtime.Combat.Classes
         private SerializedDictionary<Stat, int> _bonusStats = new();
         public IReadOnlyDictionary<Stat, int> BonusStats => _bonusStats;
         
-        [field: FoldoutGroup("Stats"), SerializeField, Min(0)] public int BonusEnergy { get; private set; }
-        
         [FoldoutGroup("Elemental Affinities"), SerializeField, SerializedDictionary("Element", "Affinity",
              AllowAdd = false,
              AllowRemove = false,

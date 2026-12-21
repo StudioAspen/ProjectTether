@@ -5,7 +5,9 @@ namespace _Scripts.Runtime.Combat
 {
     public class Health
     {
-        public readonly BuffableFloat MaxValue;
+        private readonly BuffableFloat _healthStat;
+        private readonly int _healthPerStatPoint;
+        public int MaxValue => Mathf.Max(0, Mathf.RoundToInt(_healthStat.GetFloatValue() * _healthPerStatPoint));
         public int CurrentValue { get; private set; }
         
         public bool IsDead { get; private set; }
@@ -23,10 +25,11 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         public event Action<int> OnHeal = delegate { };
 
-        public Health(BuffableFloat maxValue)
+        public Health(BuffableFloat healthStat, int healthPerStatPoint)
         {
-            MaxValue = maxValue;
-            CurrentValue = MaxValue.GetIntValue();
+            _healthStat = healthStat;
+            _healthPerStatPoint = healthPerStatPoint;
+            CurrentValue = MaxValue;
         }
 
         /// <summary>
@@ -48,7 +51,7 @@ namespace _Scripts.Runtime.Combat
                 return;
             
             int previousHealth = CurrentValue;
-            CurrentValue = Mathf.Clamp(CurrentValue - damage, 0, MaxValue.GetIntValue());
+            CurrentValue = Mathf.Clamp(CurrentValue - damage, 0, MaxValue);
             int actualDamage = Mathf.Max(0, previousHealth - CurrentValue);
             bool died = CurrentValue <= 0;
             IsDead = died;
@@ -77,7 +80,7 @@ namespace _Scripts.Runtime.Combat
                 return 0;
             
             int previousHealth = CurrentValue;
-            CurrentValue = Mathf.Clamp(CurrentValue + amount, 0, MaxValue.GetIntValue());
+            CurrentValue = Mathf.Clamp(CurrentValue + amount, 0, MaxValue);
             int actualHeal = Mathf.Max(0, CurrentValue - previousHealth);
             OnHeal?.Invoke(amount);
             return actualHeal;

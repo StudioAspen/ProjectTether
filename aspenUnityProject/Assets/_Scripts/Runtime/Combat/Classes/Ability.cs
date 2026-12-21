@@ -43,7 +43,7 @@ namespace _Scripts.Runtime.Combat.Classes
 
             Unit caster = ability.Caster;
             return !caster.Health.IsDead && !caster.IsStunned && ability.CanAimAt(targetTile) &&
-                   caster.Suit.CanUseAbility(ability.Source, requireFullCost);
+                   caster.CanUseAbility(ability.Source, requireFullCost);
         }
 
         public static bool TryConsumeEnergy(ResolvedAbility ability, Tile targetTile, bool requireFullCost = true)
@@ -51,7 +51,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (!CanCast(ability, targetTile, requireFullCost))
                 return false;
 
-            return ability.Caster.Suit.TryConsumeAbilityCost(ability.Source, requireFullCost);
+            return ability.Caster.TryConsumeAbilityCost(ability.Source, requireFullCost);
         }
     }
 }

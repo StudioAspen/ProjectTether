@@ -20,8 +20,8 @@ namespace _Scripts.Runtime.Combat.UI
 
             Ability basicAttack = _unit.Suit.EquippedClassData.BasicAttackAbility.Object;
             _debugText.text = $"Name: {_unit.Data.DisplayName}\n" +
-                              $"HP: {_unit.Health.CurrentValue}/{_unit.Health.MaxValue.GetIntValue()}\n" +
-                              $"Energy: {_unit.Suit.CurrentEnergy}/{_unit.Suit.MaxEnergy.GetIntValue()}\n" +
+                              $"HP: {_unit.Health.CurrentValue}/{_unit.Health.MaxValue}\n" +
+                              $"Energy: {_unit.CurrentEnergy}/{_unit.MaxEnergy}\n" +
                               $"Defending: {_unit.IsDefending}\n" +
                               $"Stunned: {_unit.IsStunned}\n" +
                               $"Basic Attack: {basicAttack.DisplayName}\n" +
@@ -29,7 +29,13 @@ namespace _Scripts.Runtime.Combat.UI
 
             _debugText.text += "Stats:\n";
             foreach (Stat stat in _unit.Stats.Keys)
-                _debugText.text += $"{stat} = {_unit.Stats[stat].GetIntValue()}\n";
+            {
+                string statName = stat == Stat.HP ? "Health" : stat.ToString();
+                float statValue = stat == Stat.HP || stat == Stat.Energy
+                    ? _unit.Stats[stat].GetFloatValue()
+                    : _unit.Stats[stat].GetIntValue();
+                _debugText.text += $"{statName} = {statValue:0.##}\n";
+            }
 
             _debugText.text += $"Turns until: {(_unit.CombatManager.CurrentTurnUnit == _unit ? "Current" : _unit.CombatManager.TurnQueue.GetTurnsUntilUnit(_unit))}\n";
 

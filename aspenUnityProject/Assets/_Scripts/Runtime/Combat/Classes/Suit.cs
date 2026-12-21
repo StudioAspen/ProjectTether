@@ -3,7 +3,6 @@ using System.Linq;
 using _Scripts.Runtime.Combat.Global_Config;
 using _Scripts.Runtime.Combat.Status_Effects;
 using _Scripts.Runtime.Combat.Units;
-using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Classes
 {
@@ -29,16 +28,12 @@ namespace _Scripts.Runtime.Combat.Classes
         public IReadOnlyList<Passive> EquippedPassives => _equippedPassives;
         private Dictionary<Passive, List<StatusEffect<Unit>>> _equippedPassiveEffectInstances = new();
         
-        public readonly BuffableFloat MaxEnergy = null;
-        public int CurrentEnergy { get; private set; } = 0;
-
         public Suit(GlobalSuitConstantsSO constants)
         {
             _constants = constants;
 
             MaxAbilityCapacity = new BuffableFloat(constants.BaseMaxAbilityCapacity);
             MaxPassiveCapacity = new BuffableFloat(constants.BaseMaxPassiveCapacity);
-            MaxEnergy = new BuffableFloat(constants.BaseEnergyValue);
         }
         
         public void UnlockClass(ClassData classData)
@@ -71,22 +66,7 @@ namespace _Scripts.Runtime.Combat.Classes
             if (!CanEquipClass(classData))
                 return;
             
-            UnequipCurrentClass();
             EquippedClassData = classData;
-            
-            // Apply bonus energy
-            MaxEnergy.AddFlatAmount(classData.BonusEnergy, classData);
-        }
-
-        private void UnequipCurrentClass()
-        {
-            if (EquippedClassData == null)
-                return;
-            
-            // Remove bonus energy
-            MaxEnergy.ClearBuffsFromSource(EquippedClassData);
-            
-            EquippedClassData = null;
         }
 
         public bool CanEquipAbility(ClassData classData, Ability ability)
@@ -224,48 +204,14 @@ namespace _Scripts.Runtime.Combat.Classes
             _equippedPassiveEffectInstances.Clear();
         }
 
-        public void RefillEnergyToMax()
-        {
-            CurrentEnergy = MaxEnergy.GetIntValue();
-        }
-
-        public void RegenerateEnergy(int amount)
-        {
-            if (amount <= 0)
-                return;
-            
-            if (CurrentEnergy >= MaxEnergy.GetIntValue())
-                return;
-            
-            CurrentEnergy = Mathf.Clamp(CurrentEnergy + amount, 0, MaxEnergy.GetIntValue());
-        }
-        
-        public bool CanUseAbility(Ability sourceAbility, bool requireFullCost = true)
+        public bool HasAbilityEquipped(Ability sourceAbility)
         {
             if (sourceAbility == null)
                 return false;
 
-            bool isClassAbility = ReferenceEquals(sourceAbility, EquippedClassData?.BasicAttackAbility?.Object) ||
-                                  ReferenceEquals(sourceAbility, EquippedClassData?.DefendAbility?.Object);
-            if (!isClassAbility && !_equippedAbilities.Contains(sourceAbility))
-                return false;
-
-            if (!requireFullCost)
-                return true;
-            
-            if (CurrentEnergy - sourceAbility.EnergyCost < 0)
-                return false;
-
-            return true;
-        }
-
-        public bool TryConsumeAbilityCost(Ability sourceAbility, bool requireFullCost = true)
-        {
-            if (!CanUseAbility(sourceAbility, requireFullCost))
-                return false;
-            
-            CurrentEnergy = Mathf.Clamp(CurrentEnergy - sourceAbility.EnergyCost, 0, MaxEnergy.GetIntValue());
-            return true;
+            return ReferenceEquals(sourceAbility, EquippedClassData?.BasicAttackAbility?.Object) ||
+                   ReferenceEquals(sourceAbility, EquippedClassData?.DefendAbility?.Object) ||
+                   _equippedAbilities.Contains(sourceAbility);
         }
     }
 }

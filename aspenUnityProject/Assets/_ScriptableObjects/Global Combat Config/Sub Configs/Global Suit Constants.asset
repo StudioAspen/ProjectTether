@@ -14,4 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Runtime.Combat.Global_Config.GlobalSuitConstantsSO
   <BaseMaxAbilityCapacity>k__BackingField: 6
   <BaseMaxPassiveCapacity>k__BackingField: 2
-  <BaseEnergyValue>k__BackingField: 50

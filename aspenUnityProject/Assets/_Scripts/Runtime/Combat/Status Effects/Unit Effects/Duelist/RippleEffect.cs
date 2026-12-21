@@ -12,6 +12,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         [SerializeField] private Element _basicAttackElement;
         
+        public RippleEffect()
+        {
+            DisplayName = "Ripple";
+        }
+
         private protected override void ApplyEffect()
         {
             base.ApplyEffect();

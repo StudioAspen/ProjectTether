@@ -17,6 +17,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private StatusEffect<Unit> _currentStanceEffectInstance;
 
+        public BogyuHeAssaultPassiveEffect()
+        {
+            DisplayName = "Bōgyu Hé Assault";
+        }
+
         private protected override void OnApply()
         {
             Owner.OnAbilityStartedCasting += OnAbilityStartedCasting;

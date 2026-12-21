@@ -13,6 +13,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
         private float _pendingSpeedMultiplier;
 
+        public DefendEffect()
+        {
+            DisplayName = "Defend";
+        }
+
         private protected override void ApplyEffect()
         {
             CombatManager.OnUnitDamaged += OnUnitDamaged;

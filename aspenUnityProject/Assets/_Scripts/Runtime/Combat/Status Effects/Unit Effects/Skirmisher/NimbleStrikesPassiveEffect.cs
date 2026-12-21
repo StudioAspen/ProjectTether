@@ -12,6 +12,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher
         [SerializeField, Min(0)] private int _startingNimbleStacks = 2;
         [SerializeField] private StatusEffectAssetSO<Unit> _nimbleEffect;
         
+        public NimbleStrikesPassiveEffect()
+        {
+            DisplayName = "Nimble Strikes";
+        }
+
         private protected override void OnApply()
         {
             CombatManager.OnUnitDamaged += OnUnitDamaged;

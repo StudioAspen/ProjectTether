@@ -9,6 +9,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     {
         public BuffType BuffType => BuffType.Debuff;
         public override bool IsStackable => false;
+
+        public DampEffect()
+        {
+            DisplayName = "Damp";
+        }
     }
     
     [System.Serializable]

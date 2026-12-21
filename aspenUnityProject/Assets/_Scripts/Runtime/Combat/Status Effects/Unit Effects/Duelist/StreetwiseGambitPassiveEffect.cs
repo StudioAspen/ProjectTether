@@ -14,6 +14,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private bool _hasTakenDamage;
 
+        public StreetwiseGambitPassiveEffect()
+        {
+            DisplayName = "Streetwise Gambit";
+        }
+
         private protected override void OnApply()
         {
             _hasTakenDamage = false;

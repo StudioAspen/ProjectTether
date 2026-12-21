@@ -17,6 +17,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         [SerializeField, Min(0f)] private float _energyRegenMultiplier = 1.5f;
         [SerializeReference] private TileTargetingStrategy _areaTargetingStrategy;
 
+        public WideCoveragePassiveEffect()
+        {
+            DisplayName = "Wide Coverage";
+        }
+
         private protected override void OnApply() { }
         public override void OnRemove() { }
 

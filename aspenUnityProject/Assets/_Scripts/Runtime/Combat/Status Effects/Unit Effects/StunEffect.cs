@@ -10,6 +10,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
         private bool _hasSkippedTurn;
 
+        public StunEffect()
+        {
+            DisplayName = "Stun";
+        }
+
         private protected override void OnApply()
         {
             _hasSkippedTurn = false;

@@ -13,6 +13,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private bool _performedCounter;
         
+        public BogyuStanceEffect()
+        {
+            DisplayName = "Bōgyu Stance";
+        }
+
         private protected override void OnApply()
         {
             _performedCounter = false;

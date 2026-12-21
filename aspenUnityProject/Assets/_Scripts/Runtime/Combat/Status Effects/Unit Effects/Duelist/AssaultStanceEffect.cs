@@ -11,6 +11,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         [SerializeField] private HuntEffect _huntEffect;
         
+        public AssaultStanceEffect()
+        {
+            DisplayName = "Assault Stance";
+        }
+
         private protected override void OnApply()
         {
             CombatManager.OnUnitDamaged += OnUnitDamaged;

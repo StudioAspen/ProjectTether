@@ -14,6 +14,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         [SerializeField] private int _maxStacks = 2;
         [SerializeField] private float _additionalDamagePercentPerStack = 0.1f;
         
+        public HuntEffect()
+        {
+            DisplayName = "Hunt";
+        }
+
         private protected override void OnApply()
         {
             IncreaseIncomingDamage();

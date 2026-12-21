@@ -16,6 +16,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         [SerializeReference] private TileTargetingStrategy _areaTargetingStrategy = new RangeTargetingStrategy(
             TileTargetingStrategy.UnitTargetType.Any, 1);
 
+        public SplashEffect()
+        {
+            DisplayName = "Splash";
+        }
+
         private protected override void OnApply()
         {
             Owner.OnAbilityStartedCasting += OnAbilityStartedCasting;

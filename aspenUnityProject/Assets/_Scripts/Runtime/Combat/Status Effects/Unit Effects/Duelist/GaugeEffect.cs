@@ -9,6 +9,11 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     {
         public override bool AllowMultiple => false;
 
+        public GaugeEffect()
+        {
+            DisplayName = "Gauge";
+        }
+
         private protected override void OnApply()
         {
 

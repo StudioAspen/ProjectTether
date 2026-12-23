@@ -231,5 +231,8 @@ MonoBehaviour:
       type: {class: DefendEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        <Description>k__BackingField: "Accelerates the next turn and restores Energy when taking damage."
+        _tooltip:
+          _text: "Pending next-turn speed bonus: <b>{speedBonus:0.##%}</b>.\nTaking damage restores <b>{energyOnHit}</b> Energy."
         _speedMultiplier: 1.2
         _onHitEnergyRegen: 1

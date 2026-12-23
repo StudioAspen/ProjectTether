@@ -54,6 +54,9 @@ MonoBehaviour:
       type: {class: HunkerEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Hunker
+        <Description>k__BackingField: "Increases the affected stat for a duration."
+        _tooltip:
+          _text: "{stat}: <b>{percentChange:+0.##%;-0.##%;0%}</b>."
         _isInfinite: 0
         _duration: 1
         _stat: 3
@@ -63,6 +66,9 @@ MonoBehaviour:
       type: {class: RippleEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Ripple
+        <Description>k__BackingField: "Modifies a stat and the element of basic attacks for a duration."
+        _tooltip:
+          _text: "{stat}: <b>{percentChange:+0.##%;-0.##%;0%}</b>.\nBasic attacks deal {attackElement} damage while active."
         _isInfinite: 0
         _duration: 1
         _expirationTiming: 0

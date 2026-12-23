@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Units;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -22,6 +23,18 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
 
         public bool IsInfinite => _isInfinite;
         public int RemainingTurns { get; private set; }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            int remainingTurns = RemainingTurns;
+            if (Owner == null && !IsInfinite)
+                remainingTurns = Mathf.Max(1, _duration);
+
+            values["isInfinite"] = IsInfinite;
+            values["remainingTurns"] = remainingTurns;
+            return values;
+        }
 
         private bool _countCurrentTurnAtEnd;
 

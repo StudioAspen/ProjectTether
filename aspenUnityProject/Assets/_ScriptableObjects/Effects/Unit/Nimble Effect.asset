@@ -21,5 +21,8 @@ MonoBehaviour:
       type: {class: NimbleEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Nimble
+        <Description>k__BackingField: "Each stack increases Strength and Dodge Chance."
+        _tooltip:
+          _text: "Strength increased by <b>{strengthBonus:0.##%}</b>.\nDodge Chance increased by <b>{dodgeBonus:0.##%}</b>."
         _strengthPercentIncreasePerStack: 0.05
         _dodgeChancePerStack: 0.075

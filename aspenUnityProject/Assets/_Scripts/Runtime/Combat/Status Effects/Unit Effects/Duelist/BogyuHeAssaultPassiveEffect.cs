@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Combat_States;
@@ -37,7 +38,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         {
             if (!abilityState.Cause.IsOriginal)
                 return;
-            
+
             ResolvedAbility ability = abilityState.ResolvedAbility;
             Faction faction = Owner.Data.Faction;
 
@@ -48,20 +49,33 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
             ChangeStance(isAssault ? _assaultStanceEffect : _bogyuStanceEffect);
         }
-        
+
         private void ChangeStance(StatusEffect<Unit> stanceEffect)
         {
             // Check by type since param is a template and not runtime instance
-            if (_currentStanceEffectInstance?.GetType() == stanceEffect.GetType())
+            if (_currentStanceEffectInstance != null && _currentStanceEffectInstance.GetType() == stanceEffect.GetType())
                 return;
-            
+
             if (_currentStanceEffectInstance != null)
             {
                 Owner.StatusEffects.RemoveStatusEffect(_currentStanceEffectInstance);
                 _currentStanceEffectInstance = null;
             }
-            
+
             _currentStanceEffectInstance = Owner.StatusEffects.ApplyStatusEffect(stanceEffect, Cause);
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            string currentStance = string.Empty;
+            if (_currentStanceEffectInstance != null && _currentStanceEffectInstance.DisplayName != null)
+                currentStance = _currentStanceEffectInstance.DisplayName;
+            else if (_assaultStanceEffect != null && _assaultStanceEffect.DisplayName != null)
+                currentStance = _assaultStanceEffect.DisplayName;
+
+            values["currentStance"] = currentStance;
+            return values;
         }
     }
 }

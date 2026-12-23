@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Status_Effects.Tile_Effects;
@@ -11,7 +12,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         public override BuffType BuffType => BuffType.Buff;
 
         [SerializeField] private Element _basicAttackElement;
-        
+
         public RippleEffect()
         {
             DisplayName = "Ripple";
@@ -39,6 +40,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 .OfType<BasicAttackWithUnitTileEffect>();
             foreach (var effect in basicAttackEffects)
                 effect.SetElement(_basicAttackElement);
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["attackElement"] = _basicAttackElement;
+            return values;
         }
     }
 }

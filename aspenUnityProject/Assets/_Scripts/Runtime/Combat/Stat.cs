@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace _Scripts.Runtime.Combat
 {
     public enum Stat
@@ -29,5 +27,20 @@ namespace _Scripts.Runtime.Combat
         /// </summary>
         SPE,
         Energy
+    }
+
+    public static class StatUtils
+    {
+        public static string GetDisplayName(this Stat stat) => stat switch
+        {
+            Stat.HP => "Health",
+            Stat.STR => "Strength",
+            Stat.TEC => "Tech",
+            Stat.DEF => "Defense",
+            Stat.RES => "Resistance",
+            Stat.SPE => "Speed",
+            Stat.Energy => "Energy",
+            _ => stat.ToString()
+        };
     }
 }

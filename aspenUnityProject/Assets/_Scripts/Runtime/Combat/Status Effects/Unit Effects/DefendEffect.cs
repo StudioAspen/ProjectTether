@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -52,6 +53,18 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         private protected override void RemoveEffect()
         {
             CombatManager.OnUnitDamaged -= OnUnitDamaged;
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            float pendingMultiplier = _pendingSpeedMultiplier;
+            if (Owner == null)
+                pendingMultiplier = _speedMultiplier;
+
+            values["speedBonus"] = pendingMultiplier - 1f;
+            values["energyOnHit"] = _onHitEnergyRegen;
+            return values;
         }
     }
 }

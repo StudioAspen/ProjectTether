@@ -45,3 +45,8 @@ MonoBehaviour:
       type: {class: StunTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Stun
+        _stunEffect:
+          <DisplayName>k__BackingField: Stun
+          <Description>k__BackingField: "Skips the affected unit's next turn."
+          _tooltip:
+            _text: "Skips the unit's next turn."

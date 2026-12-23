@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         [SerializeField] private float _strengthIncreasePerKill = 0.3f;
 
         private bool _hasTakenDamage;
+        private float StrengthBonus => _strengthIncreasePerKill * StackCount;
 
         public StreetwiseGambitPassiveEffect()
         {
@@ -43,7 +45,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private void OnUnitKilled(ResolvedDamageResult result)
         {
-            if (_hasTakenDamage || !ReferenceEquals(result.Cause?.Source, Owner))
+            if (_hasTakenDamage || result.Cause == null || !ReferenceEquals(result.Cause.Source, Owner))
                 return;
 
             if (result.Target.Data.Faction == Owner.Data.Faction)
@@ -53,7 +55,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             BuffableFloat strength = Owner.Stats[Stat.STR];
             // Apply after the class's flat stat bonuses.
             strength.ClearBuffsFromSource(this);
-            strength.AddMultiplier(1f + _strengthIncreasePerKill * StackCount, this, 1);
+            strength.AddMultiplier(1f + StrengthBonus, this, 1);
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["strengthBonus"] = StrengthBonus;
+            values["strengthPerKill"] = _hasTakenDamage ? 0f : _strengthIncreasePerKill;
+            return values;
         }
     }
 }

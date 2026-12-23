@@ -21,20 +21,24 @@ MonoBehaviour:
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Rising Tide
-        _hideCosts: 0
         <EnergyCost>k__BackingField: 10
         <CapacityCost>k__BackingField: 1
         <UseAccuracy>k__BackingField: 0
+        <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774125985409531987
+        <AreaTargetingStrategy>k__BackingField:
+          rid: 7774126072018763929
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
+          <ConsiderDodge>k__BackingField: 1
           _centerTileEffects: []
           _areaTileEffects: []
           _selfUnitEffects: []
         <UsesImpacts>k__BackingField: 1
         _impactEffects:
-        - _centerTileEffects:
+        - <ConsiderDodge>k__BackingField: 1
+          _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774125985409531999
@@ -49,26 +53,43 @@ MonoBehaviour:
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 4
+        <IncludeCenter>k__BackingField: 1
         _range: 1
     - rid: 7774125985409531997
       type: {class: ApplyElementAffinityOverrideEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        <DisplayImage>k__BackingField: {fileID: 0}
+        _tooltip:
+          _text: 
         _overrideEffect:
           rid: 7774125985409531998
     - rid: 7774125985409531998
       type: {class: DampEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Damp
+        <DisplayImage>k__BackingField: {fileID: 0}
+        _tooltip:
+          _text: '{element} affinity is <b>{affinity}</b>.'
         _isInfinite: 1
         _duration: 1
+        _expirationTiming: 0
         _element: 4
         _affinity: 1
     - rid: 7774125985409531999
       type: {class: DamageTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        <DisplayImage>k__BackingField: {fileID: 0}
+        _tooltip:
+          _text: 
         _power: 40
         _type: 0
         _element: 4
         _powerBonuses: []
+    - rid: 7774126072018763929
+      type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
+      data:
+        _targetType: 0
+        <IncludeCenter>k__BackingField: 1
+        _range: 0

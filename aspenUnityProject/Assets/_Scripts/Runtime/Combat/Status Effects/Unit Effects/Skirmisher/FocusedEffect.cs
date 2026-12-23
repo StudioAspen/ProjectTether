@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Units;
@@ -37,6 +38,13 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher
         private void OnAbilityStartedCasting(ExecuteAbilityState state)
         {
             RemoveSelfFromOwner();
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["accuracyBonus"] = _accuracyBonus;
+            return values;
         }
     }
 }

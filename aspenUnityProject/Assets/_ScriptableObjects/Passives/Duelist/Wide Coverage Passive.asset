@@ -31,6 +31,9 @@ MonoBehaviour:
       type: {class: WideCoveragePassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Wide Coverage
+        <Description>k__BackingField: "Basic attacks gain an area hit and increased Energy regeneration."
+        _tooltip:
+          _text: "Area hits use <b>{areaPowerMultiplier:0.##%}</b> of basic attack Power.\nEnergy regeneration increased by <b>{energyRegenBonus:0.##%}</b>."
         _areaPowerMultiplier: 0.5
         _energyRegenMultiplier: 1.5
         _areaTargetingStrategy:

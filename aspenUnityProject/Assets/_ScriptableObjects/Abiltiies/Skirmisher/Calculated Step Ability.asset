@@ -61,6 +61,9 @@ MonoBehaviour:
       type: {class: FocusedEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Focused
+        <Description>k__BackingField: "The next ability gains bonus Accuracy."
+        _tooltip:
+          _text: "The next ability gains <b>{accuracyBonus:0.##%}</b> Accuracy."
         _accuracyBonus: 0.15
     - rid: 7774126047365431296
       type: {class: LineTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}

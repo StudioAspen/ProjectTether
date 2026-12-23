@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -13,7 +14,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         [SerializeField] private int _maxStacks = 2;
         [SerializeField] private float _additionalDamagePercentPerStack = 0.1f;
-        
+        public float AdditionalDamagePercentPerStack => _additionalDamagePercentPerStack;
+        private float IncomingDamageBonus => AdditionalDamagePercentPerStack * StackCount;
+
         public HuntEffect()
         {
             DisplayName = "Hunt";
@@ -21,7 +24,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
 
         private protected override void OnApply()
         {
-            IncreaseIncomingDamage();
+            UpdateIncomingDamageBonus();
         }
 
         public override void OnRemove()
@@ -32,7 +35,7 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
         private protected override void OnStack(StatusEffect<Unit> effect, CombatCause cause)
         {
             base.OnStack(effect, cause);
-            
+
             if (StackCount >= _maxStacks + 1)
             {
                 ReplayAttack();
@@ -40,14 +43,15 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 return;
             }
 
-            IncreaseIncomingDamage();
+            UpdateIncomingDamageBonus();
         }
 
-        private void IncreaseIncomingDamage()
+        private void UpdateIncomingDamageBonus()
         {
-            Owner.IncomingDamageMultiplier.AddFlatAmount(_additionalDamagePercentPerStack, this);
+            Owner.IncomingDamageMultiplier.ClearBuffsFromSource(this);
+            Owner.IncomingDamageMultiplier.AddFlatAmount(IncomingDamageBonus, this);
         }
-        
+
         private void ReplayAttack()
         {
             if (Cause is not AbilityCause originalCause)
@@ -61,10 +65,20 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
                 affectedTile,
                 originalCause.SourceAbility,
                 false); // Not the original attack anymore since its replayed
-            
+
             ExecuteAbilityState abilityState = new ExecuteAbilityState(CombatManager.StateMachine, CombatManager, replayCause);
             var deduplicationKey = (typeof(HuntEffect), originalCause);
             CombatManager.ProcessReactionsState.QueueReactionOnce(deduplicationKey, abilityState);
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["incomingDamageBonus"] = IncomingDamageBonus;
+            values["incomingDamagePerStack"] = _additionalDamagePercentPerStack;
+            values["maxStacks"] = _maxStacks;
+            values["stacksUntilReplay"] = Mathf.Max(0, _maxStacks + 1 - StackCount);
+            return values;
         }
     }
 }

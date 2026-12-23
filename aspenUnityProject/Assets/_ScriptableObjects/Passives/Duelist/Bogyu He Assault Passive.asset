@@ -31,11 +31,23 @@ MonoBehaviour:
       type: {class: BogyuHeAssaultPassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: "B\u014Dgyu H\xE9 Assault Passive"
+        <Description>k__BackingField: "Offensive abilities switch to Assault Stance and defensive abilities switch to Bogyu Stance."
+        _tooltip:
+          _text: "Current stance: <b>{currentStance}</b>.\nOffensive and defensive abilities switch stances."
         _assaultStanceEffect:
           <DisplayName>k__BackingField: Assault Stance
+          <Description>k__BackingField: "Damaging abilities apply Hunt to their targets."
+          _tooltip:
+            _text: "Damaging abilities apply Hunt. Each Hunt stack increases incoming damage by <b>{incomingDamagePerStack:0.##%}</b>."
           _huntEffect:
             <DisplayName>k__BackingField: Hunt
+            <Description>k__BackingField: "Each stack increases incoming damage. Reapplying at maximum stacks replays the triggering attack."
+            _tooltip:
+              _text: "Incoming damage increased by <b>{incomingDamageBonus:0.##%}</b>.\nAdditional applications until replay: <b>{stacksUntilReplay}</b>."
             _maxStacks: 2
             _additionalDamagePercentPerStack: 0.1
         _bogyuStanceEffect:
           <DisplayName>k__BackingField: "B\u014Dgyu Stance"
+          <Description>k__BackingField: "When damaged by an adjacent attacker, counterattacks once per turn."
+          _tooltip:
+            _text: "Counterattacks available this turn: <b>{counterattacksRemaining}</b>.\nTaking damage from an adjacent attacker can trigger a basic attack."

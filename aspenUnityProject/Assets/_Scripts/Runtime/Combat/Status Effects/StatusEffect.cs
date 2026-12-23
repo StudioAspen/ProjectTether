@@ -1,25 +1,30 @@
+using System.Collections.Generic;
+using _Scripts.Runtime.UI;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects
 {
     [System.Serializable]
-    public abstract class StatusEffect<TOwner> where TOwner : IStatusEffectOwner<TOwner>
+    public abstract class StatusEffect<TOwner> : IHasTooltipValue where TOwner : IStatusEffectOwner<TOwner>
     {
         public TOwner Owner { get; private set; }
         public CombatManager CombatManager { get; private set; }
         public CombatCause Cause { get; private set; }
+        
+        public int StackCount { get; protected set; } = 1;
 
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public abstract bool AllowMultiple { get; }
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal")] public virtual bool IsStackable => !AllowMultiple;
-        public int StackCount { get; protected set; } = 1;
-        [ShowInInspector, ReadOnly, FoldoutGroup("Display")] public virtual bool ShowStacks => StackCount > 1;
 
         [ShowInInspector, ReadOnly, FoldoutGroup("Internal"), LabelText("Buff Type"), ShowIf("@this is IHasBuffType")]
         private BuffType InspectorBuffType => (this as IHasBuffType)?.BuffType ?? default;
         
-        [field: FoldoutGroup("Display")]
-        [field: SerializeField] public string DisplayName { get; private protected set; } = "Effect";
+        [field: SerializeField, FoldoutGroup("Display")] public string DisplayName { get; private protected set; } = "Effect";
+        [field: SerializeField, FoldoutGroup("Display")] public Sprite DisplayImage { get; private protected set; }
+        [ShowInInspector, ReadOnly, FoldoutGroup("Display")] public virtual bool ShowStacks => StackCount > 1;
+
+        [SerializeField, HideLabel, FoldoutGroup("Display/Tooltip")] private TextTemplate _tooltip = new();
         
         public T GetRuntimeInstance<T>() where T : StatusEffect<TOwner>
         {
@@ -66,6 +71,22 @@ namespace _Scripts.Runtime.Combat.Status_Effects
         private protected void RemoveSelfFromOwner(bool triggerOnRemoveCallback = true)
         {
             Owner.StatusEffects.RemoveStatusEffect(this, triggerOnRemoveCallback);
+        }
+
+        public string GetTooltipString()
+        {
+            if (_tooltip == null)
+                return null;
+
+            return _tooltip.Render(GetTooltipValues());
+        }
+
+        public virtual Dictionary<string, object> GetTooltipValues()
+        {
+            return new Dictionary<string, object>
+            {
+                { "stacks", StackCount }
+            };
         }
     }
 }

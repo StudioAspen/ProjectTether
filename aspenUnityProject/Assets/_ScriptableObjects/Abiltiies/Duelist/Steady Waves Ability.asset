@@ -60,9 +60,12 @@ MonoBehaviour:
         - rid: 7774125985409532003
     - rid: 7774125985409532003
       type: {class: GaugePowerBonus, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
-      data:
-        _bonusPerStack: 10
+      data: {}
     - rid: 7774125985409532004
       type: {class: GaugeEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Gauge
+        _bonusPerStack: 10
+        <Description>k__BackingField: "Each Gauge stack increases the Power of Steady Waves."
+        _tooltip:
+          _text: "Steady Waves gains <b>{powerBonus}</b> Power ({powerPerStack} per stack)."

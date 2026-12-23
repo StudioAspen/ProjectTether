@@ -54,6 +54,9 @@ MonoBehaviour:
       type: {class: SplashEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Splash
+        <Description>k__BackingField: "The next basic attack hits units in its area."
+        _tooltip:
+          _text: "The next basic attack hits units in its area."
         _areaTargetingStrategy:
           rid: 1004
     - rid: 1004

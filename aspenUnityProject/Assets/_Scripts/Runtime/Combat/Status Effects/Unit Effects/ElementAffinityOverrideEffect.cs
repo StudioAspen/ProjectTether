@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
@@ -12,6 +13,14 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         {
             affinity = _affinity;
             return element == _element;
+        }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["element"] = _element;
+            values["affinity"] = _affinity;
+            return values;
         }
     }
 }

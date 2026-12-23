@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Classes;
 using _Scripts.Runtime.Combat.Status_Effects;
-using _Scripts.Runtime.Combat.Status_Effects.Unit_Effects;
 using _Scripts.Runtime.Combat.Units;
+using _Scripts.Runtime.UI;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace _Scripts.Runtime.Combat.UI
 {
@@ -13,7 +15,11 @@ namespace _Scripts.Runtime.Combat.UI
         private Unit _unit;
 
         [SerializeField, Required] private TMP_Text _debugText;
-        
+        [SerializeField, Required] private Transform _statusEffectGrid;
+        [SerializeField, Required] private UnitStatusEffectUI _statusEffectUIPrefab;
+
+        private readonly List<UnitStatusEffectUI> _spawnedStatusEffectUIs = new();
+
         public void SetData(Unit unit)
         {
             _unit = unit;
@@ -40,24 +46,34 @@ namespace _Scripts.Runtime.Combat.UI
             _debugText.text += $"Dodge Chance = {Mathf.Clamp01(_unit.DodgeChance.GetFloatValue()) * 100f:0.##}%\n";
 
             _debugText.text += $"Turns until: {(_unit.CombatManager.CurrentTurnUnit == _unit ? "Current" : _unit.CombatManager.TurnQueue.GetTurnsUntilUnit(_unit))}\n";
+            
+            RebuildStatusEffects();
+        }
 
-            _debugText.text += "Status Effects:\n";
-            if (_unit.StatusEffects.Effects.Count == 0)
-                _debugText.text += "None";
-            else
+        private void RebuildStatusEffects()
+        {
+            _spawnedStatusEffectUIs.Clear();
+            foreach (Transform child in _statusEffectGrid)
             {
-                for (int i = 0; i < _unit.StatusEffects.Effects.Count; i++)
-                {
-                    StatusEffect<Unit> statusEffect = _unit.StatusEffects.Effects[i];
-                    _debugText.text += statusEffect.DisplayName;
-                    if (statusEffect.ShowStacks)
-                        _debugText.text += $" x{statusEffect.StackCount}";
-                    if (statusEffect is TurnDurationStatusEffect turnEffect && !turnEffect.IsInfinite)
-                        _debugText.text += $" ({turnEffect.RemainingTurns} {(turnEffect.RemainingTurns == 1 ? "turn" : "turns")})";
-                    if (i != _unit.StatusEffects.Effects.Count - 1)
-                        _debugText.text += ", ";
-                }
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
             }
+
+            foreach (StatusEffect<Unit> statusEffect in _unit.StatusEffects.Effects)
+            {
+                var spawnedStatusEffectUI = Instantiate(_statusEffectUIPrefab, _statusEffectGrid);
+                spawnedStatusEffectUI.Init(statusEffect);
+                _spawnedStatusEffectUIs.Add(spawnedStatusEffectUI);
+            }
+        }
+
+        public void SelectFirstStatusEffect()
+        {
+            Selectable first = null;
+            if (_spawnedStatusEffectUIs.Count > 0)
+                first = _spawnedStatusEffectUIs[0].GetComponent<Selectable>();
+
+            Menu.ChangeCurrentSelectedObject(first);
         }
     }
 }

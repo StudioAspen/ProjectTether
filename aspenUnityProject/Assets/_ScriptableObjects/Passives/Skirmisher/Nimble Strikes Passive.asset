@@ -31,5 +31,8 @@ MonoBehaviour:
       type: {class: NimbleStrikesPassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Skirmisher, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Nimble Strikes Passive
+        <Description>k__BackingField: "Starts with Nimble stacks, gains stacks from damaging attacks and loses one when damaged."
+        _tooltip:
+          _text: "Damaging attacks grant Nimble. Each stack grants <b>{strengthPerStack:0.##%}</b> Strength and <b>{dodgePerStack:0.##%}</b> Dodge Chance.\nTaking damage removes a stack."
         _startingNimbleStacks: 2
         _nimbleEffect: {fileID: 11400000, guid: 6391446bcfbb456d93f2dba3310f3731, type: 2}

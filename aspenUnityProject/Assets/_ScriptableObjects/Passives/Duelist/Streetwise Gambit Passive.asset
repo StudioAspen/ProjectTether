@@ -31,4 +31,7 @@ MonoBehaviour:
       type: {class: StreetwiseGambitPassiveEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Streetwise Gambit
+        <Description>k__BackingField: "Killing enemies grants Strength until the unit takes damage."
+        _tooltip:
+          _text: "Strength increased by <b>{strengthBonus:0.##%}</b>.\nStrength gained per enemy kill: <b>{strengthPerKill:0.##%}</b>."
         _strengthIncreasePerKill: 0.3

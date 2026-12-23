@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Status_Effects.Tile_Effects;
 using _Scripts.Runtime.Combat.Units;
 using UnityEngine;
@@ -8,6 +9,9 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
     public class GaugeEffect : StatusEffect<Unit>
     {
         public override bool AllowMultiple => false;
+
+        [SerializeField] private int _bonusPerStack = 10;
+        public int PowerBonus => StackCount * _bonusPerStack;
 
         public GaugeEffect()
         {
@@ -23,25 +27,29 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects
         {
 
         }
+
+        public override Dictionary<string, object> GetTooltipValues()
+        {
+            Dictionary<string, object> values = base.GetTooltipValues();
+            values["powerPerStack"] = _bonusPerStack;
+            values["powerBonus"] = PowerBonus;
+            return values;
+        }
     }
 
     [System.Serializable]
     public class GaugePowerBonus : DamagePowerBonus
     {
-        [SerializeField] private int _bonusPerStack = 10;
-
         public override int GetBonus(Unit target, CombatCause cause)
         {
-            if (cause?.Source is not Unit source)
+            if (cause == null || cause.Source is not Unit source)
                 return 0;
 
-            foreach (StatusEffect<Unit> effect in source.StatusEffects.Effects)
-            {
-                if (effect is GaugeEffect gauge)
-                    return gauge.StackCount * _bonusPerStack;
-            }
+            GaugeEffect gauge = source.StatusEffects.GetEffect<GaugeEffect>();
+            if (gauge == null)
+                return 0;
 
-            return 0;
+            return gauge.PowerBonus;
         }
     }
 }

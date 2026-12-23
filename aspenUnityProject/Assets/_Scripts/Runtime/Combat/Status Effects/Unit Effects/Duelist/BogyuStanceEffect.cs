@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using _Scripts.Runtime.Combat.Combat_States;
 using _Scripts.Runtime.Combat.Tiles;
 using _Scripts.Runtime.Combat.Units;
@@ -66,13 +65,6 @@ namespace _Scripts.Runtime.Combat.Status_Effects.Unit_Effects.Duelist
             CombatManager.ProcessReactionsState.QueueReaction(abilityState);
 
             _performedCounter = true;
-        }
-
-        public override Dictionary<string, object> GetTooltipValues()
-        {
-            Dictionary<string, object> values = base.GetTooltipValues();
-            values["counterattacksRemaining"] = _performedCounter ? 0 : 1;
-            return values;
         }
     }
 }

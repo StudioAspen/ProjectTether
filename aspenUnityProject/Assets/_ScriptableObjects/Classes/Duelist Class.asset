@@ -142,6 +142,10 @@ MonoBehaviour:
         - _isAsset: 1
           _inlineVersion:
             rid: -2
+          _assetVersion: {fileID: 11400000, guid: 766555566b3f42a4bdf51da58ffe1d7c, type: 2}
+        - _isAsset: 1
+          _inlineVersion:
+            rid: -2
           _assetVersion: {fileID: 11400000, guid: efee37da3b1a906429c9fe096bf063da, type: 2}
         - _isAsset: 1
           _inlineVersion:
@@ -151,14 +155,11 @@ MonoBehaviour:
           _inlineVersion:
             rid: 7774126027571724370
           _assetVersion: {fileID: 11400000, guid: 447bc67bef40c5d41bdc0414820c9c48, type: 2}
-        - _isAsset: 1
-          _inlineVersion:
-            rid: -2
-          _assetVersion: {fileID: 11400000, guid: 766555566b3f42a4bdf51da58ffe1d7c, type: 2}
     - rid: 7774125868174016619
       type: {class: MovableRangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 0
+        <IncludeCenter>k__BackingField: 0
         _range: 1
     - rid: 7774126027571724370
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
@@ -166,6 +167,7 @@ MonoBehaviour:
         <DisplayName>k__BackingField: New Ability
         <EnergyCost>k__BackingField: 1
         <CapacityCost>k__BackingField: 1
+        <UseAccuracy>k__BackingField: 1
         <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774126027571724371
@@ -173,6 +175,7 @@ MonoBehaviour:
           rid: 7774126027571724533
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
+          <ConsiderDodge>k__BackingField: 1
           _centerTileEffects: []
           _areaTileEffects: []
           _selfUnitEffects: []
@@ -182,6 +185,7 @@ MonoBehaviour:
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 0
+        <IncludeCenter>k__BackingField: 1
         _range: 1
     - rid: 7774126027571724377
       type: {class: Ability, ns: _Scripts.Runtime.Combat.Classes, asm: Assembly-CSharp}
@@ -189,6 +193,7 @@ MonoBehaviour:
         <DisplayName>k__BackingField: Basic Attack
         <EnergyCost>k__BackingField: 0
         <CapacityCost>k__BackingField: 0
+        <UseAccuracy>k__BackingField: 1
         <Accuracy>k__BackingField: 1
         <AimTargetingStrategy>k__BackingField:
           rid: 7774126027571724378
@@ -196,6 +201,7 @@ MonoBehaviour:
           rid: 7774126027571724532
         <AbilityPresentationPrefab>k__BackingField: {fileID: 0}
         <CompleteEffects>k__BackingField:
+          <ConsiderDodge>k__BackingField: 1
           _centerTileEffects: []
           _areaTileEffects: []
           _selfUnitEffects:
@@ -205,7 +211,8 @@ MonoBehaviour:
             _assetVersion: {fileID: 0}
         <UsesImpacts>k__BackingField: 1
         _impactEffects:
-        - _centerTileEffects:
+        - <ConsiderDodge>k__BackingField: 1
+          _centerTileEffects:
           - _isAsset: 0
             _inlineVersion:
               rid: 7774126027571724380
@@ -216,16 +223,23 @@ MonoBehaviour:
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 3
+        <IncludeCenter>k__BackingField: 1
         _range: 1
     - rid: 7774126027571724379
       type: {class: RegenerateEnergyEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Unit_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        <DisplayImage>k__BackingField: {fileID: 0}
+        _tooltip:
+          _text: 
         _percent: 0.15
     - rid: 7774126027571724380
       type: {class: BasicAttackWithUnitTileEffect, ns: _Scripts.Runtime.Combat.Status_Effects.Tile_Effects, asm: Assembly-CSharp}
       data:
         <DisplayName>k__BackingField: Effect
+        <DisplayImage>k__BackingField: {fileID: 0}
+        _tooltip:
+          _text: 
         _power: 10
         _type: 0
         _element: 1
@@ -233,9 +247,11 @@ MonoBehaviour:
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 0
+        <IncludeCenter>k__BackingField: 1
         _range: 0
     - rid: 7774126027571724533
       type: {class: RangeTargetingStrategy, ns: _Scripts.Runtime.Combat.Tile_Targeting_Strategies, asm: Assembly-CSharp}
       data:
         _targetType: 0
+        <IncludeCenter>k__BackingField: 1
         _range: 0
